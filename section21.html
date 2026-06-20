@@ -1,0 +1,763 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 21 — Interview Preparation Masterclass | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+/* hero */
+.section-hero{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* section headings */
+.content-section{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.6rem;margin-bottom:2rem;}
+.content-section h2{font-size:1.15rem;font-weight:800;color:var(--accent3);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+.content-section p{font-size:0.88rem;color:var(--text-2);line-height:1.8;margin-bottom:0.75rem;}
+.content-section strong{color:var(--text-1);}
+.content-section code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+/* steps */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent6));color:#000;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.7;}
+.step-text strong{color:var(--text-1);}
+/* iboxes */
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul,.ibox ol{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.3rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.good{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.good::before{content:'✅ ';}
+.ibox.bad{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.bad::before{content:'❌ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+/* comparison */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.compare-col{border-radius:10px;padding:1rem 1.1rem;}
+.compare-col.good-col{background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.25);}
+.compare-col.bad-col{background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.25);}
+.compare-col h4{font-size:0.85rem;font-weight:700;margin-bottom:0.6rem;}
+.compare-col.good-col h4{color:var(--accent3);}
+.compare-col.bad-col h4{color:var(--accent5);}
+.compare-col p,.compare-col ul{font-size:0.8rem;color:var(--text-2);line-height:1.6;margin:0;padding-left:1rem;}
+.compare-col li{margin-bottom:0.3rem;}
+/* score table */
+.score-table{width:100%;border-collapse:collapse;font-size:0.83rem;margin:1rem 0;}
+.score-table th{background:rgba(52,211,153,0.1);color:var(--accent3);padding:0.6rem 0.85rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(52,211,153,0.2);}
+.score-table td{padding:0.55rem 0.85rem;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top;}
+.score-table tr:hover td{background:rgba(52,211,153,0.03);}
+.score-table td:first-child{color:var(--text-1);font-weight:600;}
+/* code block */
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent3);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+/* mock interview */
+.mock-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.mock-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(52,211,153,0.05),rgba(124,106,245,0.03));}
+.mock-company{font-size:0.72rem;font-weight:700;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem;}
+.mock-title{font-size:1.05rem;font-weight:800;color:var(--text-1);margin-bottom:0.5rem;}
+.mock-diff{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.diff-badge{font-size:0.7rem;font-weight:700;padding:0.18rem 0.6rem;border-radius:100px;}
+.diff-hard{background:rgba(248,113,113,0.12);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);}
+.diff-med{background:rgba(245,158,11,0.12);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.diff-dp{background:rgba(52,211,153,0.12);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.mock-body{padding:1.4rem;}
+/* dialogue */
+.dialogue{display:flex;flex-direction:column;gap:0.85rem;margin:1rem 0;}
+.msg{display:flex;gap:0.75rem;align-items:flex-start;}
+.msg-avatar{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.msg.interviewer .msg-avatar{background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.3);}
+.msg.candidate .msg-avatar{background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);}
+.msg-bubble{flex:1;border-radius:10px;padding:0.75rem 1rem;font-size:0.84rem;line-height:1.65;}
+.msg.interviewer .msg-bubble{background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.15);color:var(--text-2);}
+.msg.candidate .msg-bubble{background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.15);color:var(--text-2);}
+.msg-who{font-size:0.7rem;font-weight:700;margin-bottom:0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.msg.interviewer .msg-who{color:var(--accent6);}
+.msg.candidate .msg-who{color:var(--accent3);}
+.msg-bubble strong{color:var(--text-1);}
+.msg-bubble code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.83em;}
+/* checklist */
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;line-height:1.5;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+/* collapsible */
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-2);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(52,211,153,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent3);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-card);}
+.collapsible.open .collapsible-body{display:block;}
+/* takeaway */
+.takeaway{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.04));border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent3);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.compare-grid{grid-template-columns:1fr;}.score-table{font-size:0.75rem;}.mock-body{padding:1rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 21</span><span>›</span><span>Interview Masterclass</span></div></div>
+  <div class="nav-right">
+    <a href="section20.html" class="nav-pill">← Section 20</a>
+    <a href="section22.html" class="nav-pill primary">Section 22 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section20.html">← Section 20: DP Optimizations</a>
+  <a href="section22.html">Section 22: DP Roadmap →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#framework">1. The Interview Framework</a>
+  <a class="toc-item" href="#whiteboard">2. Whiteboard Approach</a>
+  <a class="toc-item" href="#scoring">3. How Interviewers Score</a>
+  <a class="toc-item" href="#communicate">4. How to Communicate</a>
+  <a class="toc-item" href="#mistakes">5. Common Mistakes</a>
+  <a class="toc-item" href="#debug">6. Debugging DP Live</a>
+  <a class="toc-item" href="#mock1">Mock Interview 1: Coins</a>
+  <a class="toc-item" href="#mock2">Mock Interview 2: Stocks</a>
+  <a class="toc-item" href="#mock3">Mock Interview 3: Grid</a>
+  <a class="toc-item" href="#mock4">Mock Interview 4: LCS</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section20.html">20 · DP Optimizations</a>
+  <a class="toc-item active" href="section21.html">21 · Interview Masterclass</a>
+  <a class="toc-item" href="section22.html">22 · DP Roadmap</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 21 of 24 · Interview Masterclass · Framework + 4 Mock Interviews</div>
+  <h1>Interview Preparation Masterclass</h1>
+  <p>Knowing DP theory is not enough. Interviews test how you <em>think out loud</em>, how you handle hints, and how you communicate each step. This section teaches the exact process interviewers expect, what they score, the most common mistakes, and walks through four complete mock interviews with real dialogue.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">🎯 8-step framework</div>
+    <div class="hero-chip">🎤 4 mock interviews</div>
+    <div class="hero-chip">📊 Scoring rubric</div>
+    <div class="hero-chip">🐛 Live debugging</div>
+  </div>
+</div>
+
+<!-- 1. THE INTERVIEW FRAMEWORK -->
+<div class="content-section" id="framework">
+  <h2>📋 1. The 8-Step Interview Framework for DP</h2>
+  <p>Every DP interview follows the same structure. Internalise this order. Say each step out loud — interviewers are scoring your thought process, not just your final code.</p>
+  <div class="steps">
+    <div class="step"><div class="step-text"><strong>Understand the problem (2 min).</strong> Repeat the problem in your own words. Clarify ambiguities. Ask: "Is the array sorted? Can values be negative? What's the output when n=0?" Never code before you fully understand.</div></div>
+    <div class="step"><div class="step-text"><strong>Work a small example (2 min).</strong> Trace through a tiny input manually. This reveals the structure and often exposes the recurrence relation naturally. Say: "Let me try n=4 to see the pattern."</div></div>
+    <div class="step"><div class="step-text"><strong>Identify if it's DP (1 min).</strong> Say: "I notice the problem asks for [maximum/count/feasibility], and I can see overlapping subproblems here. I'll use dynamic programming." Name the pattern if you recognise it.</div></div>
+    <div class="step"><div class="step-text"><strong>Define the state in English (1 min).</strong> Say: "Let dp[i] represent the [maximum/count/boolean] for the first i elements." This single sentence is the most important line in your solution.</div></div>
+    <div class="step"><div class="step-text"><strong>Write the recurrence (2 min).</strong> Derive it from the state. Apply the "last step trick" or "choice trick". Write it as a formula: <code>dp[i] = max(dp[i-1], nums[i] + dp[i-2])</code>. Verify with your small example.</div></div>
+    <div class="step"><div class="step-text"><strong>State the base cases (30 sec).</strong> "The base cases are dp[0]=… because… and dp[1]=… because…" Always say WHY, not just what.</div></div>
+    <div class="step"><div class="step-text"><strong>Code it (5–8 min).</strong> Start with memoization if the recursion is clear. Write clean code: meaningful variable names, proper base case handling. Run your small example through the code mentally.</div></div>
+    <div class="step"><div class="step-text"><strong>Analyse and offer optimisation (2 min).</strong> State time and space complexity. If space can be reduced, say: "I can optimize from O(n) to O(1) by keeping only the last two values." Mention edge cases you've handled.</div></div>
+  </div>
+</div>
+
+<!-- 2. WHITEBOARD APPROACH -->
+<div class="content-section" id="whiteboard">
+  <h2>🖊️ 2. The Whiteboard / Screen Approach</h2>
+  <p>Whether you're on a physical whiteboard or sharing a screen, organize your space deliberately. Interviewers notice structure and clarity.</p>
+
+  <div class="ibox info">
+    <p><strong>Whiteboard layout:</strong></p>
+    <ul>
+      <li><strong>Top-left:</strong> Problem restatement (1–2 sentences)</li>
+      <li><strong>Top-centre:</strong> Small example worked by hand (3–5 elements)</li>
+      <li><strong>Middle:</strong> State definition + recurrence formula (clearest part of the board)</li>
+      <li><strong>Right side:</strong> Code (Java/Python)</li>
+      <li><strong>Bottom:</strong> Complexity analysis</li>
+    </ul>
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-col good-col">
+      <h4>✅ Do This</h4>
+      <ul>
+        <li>Write state in English BEFORE code</li>
+        <li>Draw the recursive tree for a tiny input</li>
+        <li>Label what each variable represents</li>
+        <li>Say "Let me verify with my example" before finishing</li>
+        <li>Leave space for the interviewer to write hints</li>
+        <li>Pause after each step to check if they're following</li>
+        <li>Erase and redo if you made a mistake — that shows adaptability</li>
+      </ul>
+    </div>
+    <div class="compare-col bad-col">
+      <h4>❌ Avoid This</h4>
+      <ul>
+        <li>Starting to code immediately without explanation</li>
+        <li>Writing variables named a, b, c, x, y</li>
+        <li>Silently staring at the board for 2+ minutes</li>
+        <li>Writing code faster than you can explain it</li>
+        <li>Saying "I know this problem — it's Fibonacci" without deriving</li>
+        <li>Forgetting complexity analysis at the end</li>
+        <li>Not testing your code on your own example</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ibox tip">
+    <p><strong>Screen sharing tip:</strong> Use a large font (16pt minimum). Comment every major section: // Base case, // Recurrence, // Return answer. The interviewer is watching a small window — make it readable.</p>
+  </div>
+</div>
+
+<!-- 3. SCORING RUBRIC -->
+<div class="content-section" id="scoring">
+  <h2>📊 3. How Interviewers Score DP Answers</h2>
+  <p>Different interviewers weight things differently, but this rubric is representative of what Google, Amazon, Meta, and Microsoft look for.</p>
+
+  <table class="score-table">
+    <thead><tr><th>Criterion</th><th>Weight</th><th>What earns full marks</th><th>What loses marks</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Problem Recognition</td>
+        <td class="g">High</td>
+        <td>Explicitly says "overlapping subproblems" or "optimal substructure". Names the DP pattern.</td>
+        <td>Jumps to code without identifying why DP applies.</td>
+      </tr>
+      <tr>
+        <td>State Definition</td>
+        <td class="g">High</td>
+        <td>States clearly: "dp[i] represents the maximum X for the first i elements".</td>
+        <td>Never defines what dp[i] means — just writes code.</td>
+      </tr>
+      <tr>
+        <td>Recurrence Relation</td>
+        <td class="g">High</td>
+        <td>Derives the recurrence logically using last-step or choice trick. Verifies with example.</td>
+        <td>Copies memorised formula without explanation.</td>
+      </tr>
+      <tr>
+        <td>Base Cases</td>
+        <td class="y">Medium</td>
+        <td>States and explains all base cases. Handles edge cases (n=0, n=1, empty array).</td>
+        <td>Misses a base case; code crashes on edge inputs.</td>
+      </tr>
+      <tr>
+        <td>Code Quality</td>
+        <td class="y">Medium</td>
+        <td>Clean, readable, meaningful names. No off-by-one errors. Runs correctly on the worked example.</td>
+        <td>Single-letter variables, off-by-ones, doesn't test.</td>
+      </tr>
+      <tr>
+        <td>Complexity Analysis</td>
+        <td class="y">Medium</td>
+        <td>States O(n) time and O(n) space. Proactively mentions space optimization to O(1).</td>
+        <td>Skips complexity or gives wrong answer.</td>
+      </tr>
+      <tr>
+        <td>Communication</td>
+        <td class="y">Medium</td>
+        <td>Thinks out loud at every step. Responds well to hints. Asks clarifying questions.</td>
+        <td>Silent for long periods. Gets defensive about mistakes.</td>
+      </tr>
+      <tr>
+        <td>Optimisation Awareness</td>
+        <td class="g">Bonus</td>
+        <td>Offers to reduce space. Discusses tabulation vs memoization tradeoffs.</td>
+        <td>Only knows one approach, can't discuss alternatives.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 4. HOW TO COMMUNICATE -->
+<div class="content-section" id="communicate">
+  <h2>🎤 4. Exact Words to Say at Each Step</h2>
+  <p>Interviewers want to hear your reasoning. Here are the exact phrases that signal competence at each stage. Practise saying these out loud until they're natural.</p>
+
+  <div class="collapsible open" id="c1">
+    <div class="collapsible-header" onclick="toggleCollapse('c1')">
+      <h4>🔍 When Identifying DP</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"I notice this problem asks for [maximum/count/feasibility]. Let me check for DP structure. If I solve this recursively, I'd compute the same subproblems multiple times — here [give example]. That's overlapping subproblems. And the optimal answer can be built from optimal answers to subproblems — that's optimal substructure. So DP applies here."</strong></p>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c2">
+    <div class="collapsible-header" onclick="toggleCollapse('c2')">
+      <h4>📝 When Defining the State</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"Let me define my DP state. Let dp[i] represent the [maximum profit / number of ways / minimum cost] considering only the first i elements. The key insight is that [explain why this state captures everything we need to make the next decision without looking at earlier decisions]."</strong></p>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c3">
+    <div class="collapsible-header" onclick="toggleCollapse('c3')">
+      <h4>⚡ When Writing the Recurrence</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"Now for the recurrence. At each position i, I have [two/three] choices: [enumerate each choice and its cost]. So dp[i] = [formula]. Let me verify with my example: for i=3 with [values], dp[3] = max([calculation]) = [result]. That matches."</strong></p>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c4">
+    <div class="collapsible-header" onclick="toggleCollapse('c4')">
+      <h4>🔢 When Stating Complexity</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"Time complexity is O(n) because we compute each of the n states exactly once, and each takes O(1) work. Space complexity is O(n) for the dp array. However, I notice that dp[i] only depends on dp[i-1] and dp[i-2], so I can optimize space to O(1) using just two variables. Would you like me to do that?"</strong></p>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c5">
+    <div class="collapsible-header" onclick="toggleCollapse('c5')">
+      <h4>🔧 When the Interviewer Gives a Hint</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"That's a good point. So you're suggesting that [restate the hint]. That means my recurrence needs to account for [the thing the hint reveals]. Let me adjust: dp[i] = [new formula]. Does that look right to you?"</strong><br><br>
+      Never say "I was going to do that anyway." Always acknowledge the hint and show you understood it.</p>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c6">
+    <div class="collapsible-header" onclick="toggleCollapse('c6')">
+      <h4>🐛 When Your Code Has a Bug</h4>
+      <span class="collapsible-arrow">▶</span>
+    </div>
+    <div class="collapsible-body">
+      <p>Say: <strong>"Let me trace through my example step by step. I expect dp[3] to be 7, but my code gives 5. Let me check… ah, I see the issue — my base case for dp[1] is wrong. It should be [correct value] because [reason]. Let me fix that."</strong><br><br>
+      Methodical debugging while narrating shows strong problem-solving ability. Never freeze silently.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 5. COMMON MISTAKES -->
+<div class="content-section" id="mistakes">
+  <h2>⚠️ 5. The 12 Most Common DP Interview Mistakes</h2>
+
+  <div class="ibox bad">
+    <ul>
+      <li><strong>1. Jumping straight to code.</strong> No state definition, no recurrence, just code. Loses all "recognition" and "state" marks even if the code is correct.</li>
+      <li><strong>2. Using 0 as the "not computed" sentinel.</strong> If 0 is a valid answer (e.g., 0 coins to make amount 0), your cache will return false hits. Use -1 or Integer.MIN_VALUE.</li>
+      <li><strong>3. Off-by-one in dp array size.</strong> If you access dp[n], your array must be size n+1. This crashes at runtime — very bad in interviews.</li>
+      <li><strong>4. Wrong fill order in tabulation.</strong> dp[i] must only depend on already-computed values. If you fill left-to-right but need values from the right, your solution is wrong.</li>
+      <li><strong>5. Not handling the "skip self" case.</strong> In problems like House Robber, forgetting the "do nothing" transition — not every element must be included.</li>
+      <li><strong>6. Using int instead of long.</strong> F(50) = 12,586,269,025 overflows int. Coin change with large amounts overflows. Always think about whether you need long.</li>
+      <li><strong>7. Not handling n=0 or n=1 edge cases.</strong> Many DP solutions crash or return wrong values for these. Always test.</li>
+      <li><strong>8. Confusing tabulation fill direction for 0/1 vs unbounded knapsack.</strong> 0/1 needs right-to-left, unbounded needs left-to-right. Mixing them gives wrong answers silently.</li>
+      <li><strong>9. Returning dp[n-1] instead of max(dp[]).</strong> In LIS, the answer is the maximum across all dp[i], not the last element.</li>
+      <li><strong>10. Integer overflow in intermediate computations.</strong> A[i]*A[j] where A is large overflows int — cast to long BEFORE multiplying.</li>
+      <li><strong>11. Silent debugging.</strong> If your code is wrong, narrate your debugging process. "Let me trace through dp[3]… I get 5 but expected 7… ah, I see — my base case is wrong here."</li>
+      <li><strong>12. Not mentioning space optimisation.</strong> Even if not asked, always say: "I can reduce this to O(1) space by using just two variables." It shows mastery.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6. DEBUGGING DP LIVE -->
+<div class="content-section" id="debug">
+  <h2>🐛 6. Debugging DP Live in an Interview</h2>
+  <p>When your code produces the wrong answer, use this systematic process. Never stare silently for more than 30 seconds.</p>
+
+  <div class="steps">
+    <div class="step"><div class="step-text"><strong>Print the dp table for your small example.</strong> Add a debug print statement showing dp[] after each fill. Compare each cell to what you computed by hand.</div></div>
+    <div class="step"><div class="step-text"><strong>Verify the base cases first.</strong> Most bugs live in the base case. Is dp[0] correct? dp[1]? Does your code crash on n=0?</div></div>
+    <div class="step"><div class="step-text"><strong>Check the loop bounds.</strong> Is the loop starting at 0 or 1? Is it going to n or n-1? Off-by-one errors are the #1 DP bug.</div></div>
+    <div class="step"><div class="step-text"><strong>Verify the recurrence with n=2.</strong> Compute dp[2] by hand, then trace what your code gives. The first wrong value reveals the bug.</div></div>
+    <div class="step"><div class="step-text"><strong>Check the final return value.</strong> Are you returning dp[n], dp[n-1], max(dp[]), or something else? This is a frequent source of wrong answers.</div></div>
+  </div>
+
+  <div class="cb">
+    <div class="cb-head"><span class="cb-lang">Java</span><span class="cb-lbl">Debug template — add this to find bugs quickly</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+<pre class="cb-pre"><span class="cm">// Debug template: print dp[] after filling</span>
+<span class="kw">static void</span> <span class="fn">debugDP</span>(<span class="kw">int</span>[] dp, <span class="kw">int</span> n) {
+    <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"dp: "</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> i=<span class="num">0</span>; i&lt;=n; i++) {
+        <span class="cls">System</span>.out.<span class="fn">print</span>(dp[i] == <span class="cls">Integer</span>.MAX_VALUE ? <span class="str">"INF"</span> : dp[i]);
+        <span class="kw">if</span> (i&lt;n) <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">", "</span>);
+    }
+    <span class="cls">System</span>.out.<span class="fn">println</span>();
+}
+
+<span class="cm">// Inside your DP after each step:</span>
+<span class="kw">for</span> (<span class="kw">int</span> i=<span class="num">1</span>; i&lt;=n; i++) {
+    <span class="cm">// ... compute dp[i] ...</span>
+    <span class="fn">debugDP</span>(dp, n); <span class="cm">// add this to see state after each step</span>
+}
+
+<span class="cm">// Remove before final submission</span></pre>
+  </div>
+
+  <div class="ibox tip">
+    <p><strong>Interview trick:</strong> When debugging in an interview, say "Let me add a debug print to trace the DP table." Then manually compute what each cell should be and circle the first mismatch. Say: "dp[3] should be 7 but my code gives 5. Looking at the recurrence here... ah, I see — I forgot to handle the case where i==1." This shows systematic thinking even when stuck.</p>
+  </div>
+</div>
+
+<!-- MOCK INTERVIEW 1 -->
+<div class="mock-card" id="mock1">
+  <div class="mock-header">
+    <div class="mock-company">🏢 Amazon / Google — Phone Screen</div>
+    <div class="mock-title">Mock Interview 1: Coin Change — Minimum Coins</div>
+    <div class="mock-diff">
+      <span class="diff-badge diff-med">Medium</span>
+      <span class="diff-badge diff-dp">1D DP</span>
+      <span class="diff-badge diff-dp">Unbounded Knapsack</span>
+    </div>
+  </div>
+  <div class="mock-body">
+    <div class="ibox info"><p><strong>Problem:</strong> Given coin denominations [1,5,6,9] and amount=11, find the minimum number of coins to make exactly that amount. Return -1 if impossible.</p></div>
+    <div class="dialogue">
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Go ahead and solve this. Take your time.</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Let me start by understanding the problem. I need to make amount 11 using coins [1,5,6,9] and I can use any coin any number of times. I want the minimum coins.<br><br>
+      Let me try a small example first: amount=6. I can do [6] (1 coin) or [1,5] (2 coins) or [1,1,1,1,1,1] (6 coins). The minimum is 1 coin using denomination 6. Good.<br><br>
+      I notice that to find the minimum coins for amount 11, I need to know the minimum coins for amounts 10, 6, 5, and 2 (11 minus each coin). Those are smaller subproblems and they'll be computed multiple times if I recurse naively. That's overlapping subproblems — so I'll use dynamic programming.<br><br>
+      <strong>State:</strong> Let <code>dp[a]</code> = minimum coins needed to make exactly amount <code>a</code>.<br>
+      <strong>Recurrence:</strong> <code>dp[a] = 1 + min(dp[a-c]) for each coin c where c ≤ a</code>.<br>
+      <strong>Base case:</strong> <code>dp[0] = 0</code> — zero coins to make amount 0.<br>
+      <strong>Initial:</strong> dp[a] = amount+1 as "infinity" for all a > 0.<br><br>
+      This is unbounded knapsack since coins are reusable — I fill left to right.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Good. Go ahead and code it.</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Sure. Let me write the tabulation version:</div></div>
+    </div>
+    <div class="cb">
+      <div class="cb-head"><span class="cb-lang">Java</span><span class="cb-lbl">Mock Interview 1 — Complete Solution</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+<pre class="cb-pre"><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+<span class="kw">public class</span> <span class="cls">CoinChangeMock</span> {
+    <span class="kw">static int</span> <span class="fn">coinChange</span>(<span class="kw">int</span>[] coins, <span class="kw">int</span> amount) {
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[amount + <span class="num">1</span>];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(dp, amount + <span class="num">1</span>); <span class="cm">// sentinel "infinity"</span>
+        dp[<span class="num">0</span>] = <span class="num">0</span>;                      <span class="cm">// base case</span>
+        <span class="kw">for</span> (<span class="kw">int</span> a = <span class="num">1</span>; a &lt;= amount; a++)
+            <span class="kw">for</span> (<span class="kw">int</span> coin : coins)
+                <span class="kw">if</span> (coin &lt;= a)
+                    dp[a] = <span class="cls">Math</span>.<span class="fn">min</span>(dp[a], dp[a - coin] + <span class="num">1</span>);
+        <span class="kw">return</span> dp[amount] &gt; amount ? -<span class="num">1</span> : dp[amount];
+    }
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">coinChange</span>(<span class="kw">new int</span>[]{<span class="num">1</span>,<span class="num">5</span>,<span class="num">6</span>,<span class="num">9</span>}, <span class="num">11</span>)); <span class="cm">// 2</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">coinChange</span>(<span class="kw">new int</span>[]{<span class="num">2</span>}, <span class="num">3</span>));           <span class="cm">// -1</span>
+    }
+}</pre>
+    </div>
+    <div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">2
+-1</pre></div>
+    <div class="dialogue">
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Let me trace for amount=11: dp[5]=1 (one 5-coin), dp[6]=1 (one 6-coin), dp[10]=2 (5+5), dp[11]=min(dp[10]+1, dp[6]+1, dp[5]+dp[6]?)... actually dp[11]=min(dp[10]+1, dp[5]+1, dp[2]+1) = min(3, dp[5]+coin_6? dp[6]+1=2, dp[5]+1=2...) = 2. ✓<br><br>
+      Time: O(amount × coins). Space: O(amount). Could not reduce space further since each dp[a] depends on values at arbitrary distances.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Perfect. What's the difference between this and 0/1 Knapsack?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Great question. In 0/1 Knapsack, each item is used at most once — so when updating dp[w], we need to ensure we're reading the OLD value of dp[w-weight], meaning we fill right-to-left to prevent reuse. Here, coins can be reused unlimited times — that's Unbounded Knapsack — so we fill left-to-right. When we read dp[a-coin], it may already include this coin used once before in this same pass, and that's exactly what we want.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Excellent. That's the kind of depth we're looking for.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOCK INTERVIEW 2 -->
+<div class="mock-card" id="mock2">
+  <div class="mock-header">
+    <div class="mock-company">🏢 Meta / Microsoft — Onsite Round 2</div>
+    <div class="mock-title">Mock Interview 2: Best Time to Buy and Sell Stock with Cooldown</div>
+    <div class="mock-diff">
+      <span class="diff-badge diff-hard">Hard</span>
+      <span class="diff-badge diff-dp">State Machine DP</span>
+    </div>
+  </div>
+  <div class="mock-body">
+    <div class="ibox info"><p><strong>Problem:</strong> Prices array. Unlimited transactions. After selling, you must wait 1 day (cooldown) before buying again. Maximize profit.</p></div>
+    <div class="dialogue">
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>How would you approach this?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Let me think about what information I need at each day. At any given day, I can be in one of three states:
+      <br>• <strong>REST</strong>: Not holding a stock, free to buy
+      <br>• <strong>HOLD</strong>: Currently holding a stock
+      <br>• <strong>COOL</strong>: Just sold, in cooldown — cannot buy yet<br><br>
+      This is State Machine DP. The transitions are:
+      <br>• REST → HOLD (buy), REST → REST (do nothing)
+      <br>• HOLD → COOL (sell), HOLD → HOLD (keep holding)
+      <br>• COOL → REST (wait one day)<br><br>
+      So I need three variables: <code>rest</code>, <code>hold</code>, <code>cool</code>. I'll track the maximum profit in each state.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Good. How do the transitions work mathematically?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>For day i with price p:
+      <br>• <code>new_rest = max(rest, cool)</code> — was resting or just came off cooldown
+      <br>• <code>new_hold = max(hold, rest - p)</code> — keep holding or buy today (can only buy from REST)
+      <br>• <code>new_cool = hold + p</code> — sold today (always from HOLD state)<br><br>
+      Critical: I must save the OLD rest value before updating, because new_hold uses the old rest.</div></div>
+    </div>
+    <div class="cb">
+      <div class="cb-head"><span class="cb-lang">Java</span><span class="cb-lbl">Mock Interview 2 — State Machine DP</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+<pre class="cb-pre"><span class="kw">public class</span> <span class="cls">StockCooldownMock</span> {
+    <span class="kw">static int</span> <span class="fn">maxProfit</span>(<span class="kw">int</span>[] prices) {
+        <span class="kw">int</span> rest = <span class="num">0</span>;
+        <span class="kw">int</span> hold = <span class="cls">Integer</span>.MIN_VALUE; <span class="cm">// haven't bought yet — invalid state</span>
+        <span class="kw">int</span> cool = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> price : prices) {
+            <span class="kw">int</span> prevRest = rest; <span class="cm">// save BEFORE overwriting</span>
+            rest = <span class="cls">Math</span>.<span class="fn">max</span>(rest, cool);          <span class="cm">// rest or exit cooldown</span>
+            hold = <span class="cls">Math</span>.<span class="fn">max</span>(hold, prevRest - price); <span class="cm">// keep or buy</span>
+            cool = (hold == <span class="cls">Integer</span>.MIN_VALUE) ? <span class="num">0</span> : hold + price; <span class="cm">// sell</span>
+        }
+        <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">max</span>(rest, cool); <span class="cm">// never want to be holding at end</span>
+    }
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">maxProfit</span>(<span class="kw">new int</span>[]{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">0</span>,<span class="num">2</span>})); <span class="cm">// 3</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">maxProfit</span>(<span class="kw">new int</span>[]{<span class="num">1</span>}));              <span class="cm">// 0</span>
+    }
+}</pre>
+    </div>
+    <div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">3
+0</pre></div>
+    <div class="dialogue">
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Time: O(n), Space: O(1). The critical insight is saving <code>prevRest</code> before overwriting — without it, hold would use the updated rest (from this same day), which would let you buy and sell on the same day. My trace for [1,2,3,0,2]: buy at 1, sell at 3 (profit=2), cooldown, buy at 0, sell at 2 (profit=2). Total=3. ✓</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>What's the time and space complexity and any edge cases?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>O(n) time, O(1) space — already optimal. Edge cases: single price (return 0, can't complete a transaction), strictly decreasing prices (never buy, return 0), and I initialize hold to Integer.MIN_VALUE to represent "haven't bought yet" which correctly prevents selling before buying.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOCK INTERVIEW 3 -->
+<div class="mock-card" id="mock3">
+  <div class="mock-header">
+    <div class="mock-company">🏢 Google — Onsite Round 1 (with follow-ups)</div>
+    <div class="mock-title">Mock Interview 3: Unique Paths with Obstacles + Follow-ups</div>
+    <div class="mock-diff">
+      <span class="diff-badge diff-med">Medium → Hard</span>
+      <span class="diff-badge diff-dp">Grid DP</span>
+    </div>
+  </div>
+  <div class="mock-body">
+    <div class="ibox info"><p><strong>Problem:</strong> m×n grid, robot starts top-left, can only move right or down. Cells marked 1 are obstacles. Count paths to bottom-right. [THEN: find minimum cost path with cell weights. THEN: what if the robot can also move left/up?]</p></div>
+    <div class="dialogue">
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Start with the basic unique paths with obstacles.</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div><strong>State:</strong> dp[r][c] = number of paths to reach (r,c).<br>
+      <strong>Recurrence:</strong> dp[r][c] = 0 if obstacle, else dp[r-1][c] + dp[r][c-1].<br>
+      <strong>Base:</strong> dp[0][0]=1 if not obstacle, first row/col = 1 until first obstacle then 0.<br><br>
+      Space can be optimized to O(n) with a rolling row: dp[c] += dp[c-1].</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Now what if each cell has a cost and we want minimum cost?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>Same structure, but change "count paths" to "min cost": dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1]). First row/col become prefix sums. Same O(mn) time, O(n) space with rolling row.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>What if the robot can also move left and up? Can you still use DP?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>That's a great follow-up. With 4-directional movement, the grid is no longer a DAG — there can be cycles. You can't fill a DP table in a fixed order because dp[r][c] might depend on dp[r][c+1] which depends on dp[r][c] again — circular.<br><br>
+      For a grid with no obstacles, Bellman-Ford or BFS would work for shortest path. For counting paths in a cyclic graph, paths can be infinite. So you'd need to rephrase the problem — for example, "minimum cost path visiting each cell at most once" is NP-hard. The DP approach only works when movement is restricted enough to give a DAG structure.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Excellent reasoning. That's exactly what we wanted to hear.</div></div>
+    </div>
+    <div class="cb">
+      <div class="cb-head"><span class="cb-lang">Java</span><span class="cb-lbl">Mock Interview 3 — Grid DP + Min Cost</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+<pre class="cb-pre"><span class="kw">public class</span> <span class="cls">GridDPMock</span> {
+    <span class="cm">// Part 1: Count paths with obstacles</span>
+    <span class="kw">static int</span> <span class="fn">uniquePathsWithObstacles</span>(<span class="kw">int</span>[][] grid) {
+        <span class="kw">int</span> m=grid.length, n=grid[<span class="num">0</span>].length;
+        <span class="kw">if</span>(grid[<span class="num">0</span>][<span class="num">0</span>]==<span class="num">1</span>||grid[m-<span class="num">1</span>][n-<span class="num">1</span>]==<span class="num">1</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">int</span>[] dp=<span class="kw">new int</span>[n]; dp[<span class="num">0</span>]=<span class="num">1</span>;
+        <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++) dp[c]=(grid[<span class="num">0</span>][c]==<span class="num">1</span>)?<span class="num">0</span>:dp[c-<span class="num">1</span>];
+        <span class="kw">for</span>(<span class="kw">int</span> r=<span class="num">1</span>;r&lt;m;r++){
+            <span class="kw">if</span>(grid[r][<span class="num">0</span>]==<span class="num">1</span>) dp[<span class="num">0</span>]=<span class="num">0</span>;
+            <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++)
+                dp[c]=(grid[r][c]==<span class="num">1</span>)?<span class="num">0</span>:dp[c]+dp[c-<span class="num">1</span>];
+        }
+        <span class="kw">return</span> dp[n-<span class="num">1</span>];
+    }
+    <span class="cm">// Part 2: Minimum cost path</span>
+    <span class="kw">static int</span> <span class="fn">minPathSum</span>(<span class="kw">int</span>[][] grid) {
+        <span class="kw">int</span> m=grid.length, n=grid[<span class="num">0</span>].length;
+        <span class="kw">int</span>[] dp=<span class="kw">new int</span>[n]; dp[<span class="num">0</span>]=grid[<span class="num">0</span>][<span class="num">0</span>];
+        <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++) dp[c]=dp[c-<span class="num">1</span>]+grid[<span class="num">0</span>][c];
+        <span class="kw">for</span>(<span class="kw">int</span> r=<span class="num">1</span>;r&lt;m;r++){
+            dp[<span class="num">0</span>]+=grid[r][<span class="num">0</span>];
+            <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++)
+                dp[c]=grid[r][c]+<span class="cls">Math</span>.<span class="fn">min</span>(dp[c],dp[c-<span class="num">1</span>]);
+        }
+        <span class="kw">return</span> dp[n-<span class="num">1</span>];
+    }
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePathsWithObstacles</span>(
+            <span class="kw">new int</span>[][]{{<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>},{<span class="num">0</span>,<span class="num">1</span>,<span class="num">0</span>},{<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>}})); <span class="cm">// 2</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minPathSum</span>(
+            <span class="kw">new int</span>[][]{{<span class="num">1</span>,<span class="num">3</span>,<span class="num">1</span>},{<span class="num">1</span>,<span class="num">5</span>,<span class="num">1</span>},{<span class="num">4</span>,<span class="num">2</span>,<span class="num">1</span>}})); <span class="cm">// 7</span>
+    }
+}</pre>
+    </div>
+    <div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">2
+7</pre></div>
+  </div>
+</div>
+
+<!-- MOCK INTERVIEW 4 -->
+<div class="mock-card" id="mock4">
+  <div class="mock-header">
+    <div class="mock-company">🏢 Adobe / Atlassian — System Design + Coding</div>
+    <div class="mock-title">Mock Interview 4: Longest Common Subsequence + Reconstruction</div>
+    <div class="mock-diff">
+      <span class="diff-badge diff-med">Medium</span>
+      <span class="diff-badge diff-dp">2D DP / String DP</span>
+    </div>
+  </div>
+  <div class="mock-body">
+    <div class="ibox info"><p><strong>Problem:</strong> Given two strings, find the length of their longest common subsequence. Then: "Can you also print the actual subsequence?" Then: "What's the real-world application of this?"</p></div>
+    <div class="dialogue">
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Start with the LCS length.</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div><strong>State:</strong> dp[i][j] = LCS length of s1[0..i-1] and s2[0..j-1].<br>
+      <strong>Recurrence:</strong> If s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]. Else: max(dp[i-1][j], dp[i][j-1]).<br>
+      <strong>Base:</strong> dp[i][0]=dp[0][j]=0.<br>
+      Space optimize: O(n) rolling row with diagonal "prev" variable.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Now print the actual LCS string.</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>I need the full 2D dp table to reconstruct. Trace from dp[m][n] backwards: if s1[i-1]==s2[j-1], that character is in the LCS — go to dp[i-1][j-1]. If dp[i-1][j] > dp[i][j-1], go up. Else go left. Collect characters, reverse at the end.</div></div>
+      <div class="msg interviewer"><div class="msg-avatar">👔</div><div class="msg-bubble"><div class="msg-who">Interviewer</div>Real-world application?</div></div>
+      <div class="msg candidate"><div class="msg-avatar">👨‍💻</div><div class="msg-bubble"><div class="msg-who">You</div>LCS is the foundation of <strong>diff tools</strong> like <code>git diff</code> — the lines that are in common are the LCS, and added/removed lines are the differences. Also used in <strong>DNA sequence alignment</strong> in bioinformatics to find genetic similarities, and in <strong>spell checkers</strong> (via Edit Distance, which builds on LCS). The Unix <code>diff</code> command literally runs LCS.</div></div>
+    </div>
+    <div class="cb">
+      <div class="cb-head"><span class="cb-lang">Java</span><span class="cb-lbl">Mock Interview 4 — LCS + Reconstruction</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+<pre class="cb-pre"><span class="kw">public class</span> <span class="cls">LCSMock</span> {
+    <span class="cm">// Part 1: LCS length with O(n) space</span>
+    <span class="kw">static int</span> <span class="fn">lcsLength</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m=s1.length(), n=s2.length();
+        <span class="kw">int</span>[] dp=<span class="kw">new int</span>[n+<span class="num">1</span>];
+        <span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">1</span>;i&lt;=m;i++){
+            <span class="kw">int</span> prev=<span class="num">0</span>;
+            <span class="kw">for</span>(<span class="kw">int</span> j=<span class="num">1</span>;j&lt;=n;j++){
+                <span class="kw">int</span> temp=dp[j];
+                dp[j]=(s1.charAt(i-<span class="num">1</span>)==s2.charAt(j-<span class="num">1</span>))?prev+<span class="num">1</span>:<span class="cls">Math</span>.<span class="fn">max</span>(dp[j],dp[j-<span class="num">1</span>]);
+                prev=temp;
+            }
+        }
+        <span class="kw">return</span> dp[n];
+    }
+    <span class="cm">// Part 2: Reconstruct actual LCS string</span>
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">lcsString</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m=s1.length(), n=s2.length();
+        <span class="kw">int</span>[][] dp=<span class="kw">new int</span>[m+<span class="num">1</span>][n+<span class="num">1</span>];
+        <span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">1</span>;i&lt;=m;i++)
+            <span class="kw">for</span>(<span class="kw">int</span> j=<span class="num">1</span>;j&lt;=n;j++)
+                dp[i][j]=(s1.charAt(i-<span class="num">1</span>)==s2.charAt(j-<span class="num">1</span>))?
+                    dp[i-<span class="num">1</span>][j-<span class="num">1</span>]+<span class="num">1</span>:<span class="cls">Math</span>.<span class="fn">max</span>(dp[i-<span class="num">1</span>][j],dp[i][j-<span class="num">1</span>]);
+        <span class="cls">StringBuilder</span> sb=<span class="kw">new</span> <span class="cls">StringBuilder</span>();
+        <span class="kw">int</span> i=m, j=n;
+        <span class="kw">while</span>(i&gt;<span class="num">0</span>&&j&gt;<span class="num">0</span>)
+            <span class="kw">if</span>(s1.charAt(i-<span class="num">1</span>)==s2.charAt(j-<span class="num">1</span>)){sb.append(s1.charAt(i-<span class="num">1</span>));i--;j--;}
+            <span class="kw">else if</span>(dp[i-<span class="num">1</span>][j]&gt;dp[i][j-<span class="num">1</span>]) i--;
+            <span class="kw">else</span> j--;
+        <span class="kw">return</span> sb.reverse().toString();
+    }
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcsLength</span>(<span class="str">"ABCBDAB"</span>,<span class="str">"BDCAB"</span>));  <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcsString</span>(<span class="str">"ABCBDAB"</span>,<span class="str">"BDCAB"</span>));  <span class="cm">// BCAB</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcsLength</span>(<span class="str">"AGGTAB"</span>,<span class="str">"GXTXAYB"</span>)); <span class="cm">// 4</span>
+    }
+}</pre>
+    </div>
+    <div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">4
+BCAB
+4</pre></div>
+  </div>
+</div>
+
+<div class="takeaway">
+  <h4>🏆 Section 21 — Key Takeaways</h4>
+  <ul>
+    <li>The 8-step framework: Understand → Example → Identify DP → Define State → Recurrence → Base Cases → Code → Analyse</li>
+    <li>State definition in plain English is the single most important sentence in your solution</li>
+    <li>Always derive the recurrence live — don't just recite memorised formulas</li>
+    <li>Save "prevRest" and similar variables before overwriting — this prevents using same-day updated values</li>
+    <li>Whiteboard layout: problem top-left, example top-centre, state+recurrence middle, code right</li>
+    <li>When stuck: say what you're thinking. "Let me trace through dp[3]..." Never go silent for more than 30 seconds</li>
+    <li>Follow-up readiness: always expect "can you optimise space?", "print the actual path?", "what if [constraint changed]?"</li>
+    <li>Bug-finding: start from base cases, verify recurrence with n=2, check return value</li>
+    <li>Real-world connections: LCS→git diff, Knapsack→resource allocation, Edit Distance→spell checker, TSP→logistics</li>
+    <li>Mention "left-to-right for unbounded, right-to-left for 0/1" when relevant — shows deep understanding of knapsack variants</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section20.html" class="sfooter-btn">← Section 20: DP Optimizations</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section22.html" class="sfooter-btn primary">Section 22: DP Roadmap →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(21)){d.push(21);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(21)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

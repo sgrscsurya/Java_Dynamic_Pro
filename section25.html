@@ -1,0 +1,723 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 25 — All Tips & Tricks to Solve LeetCode | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;
+  --accent5:#f87171;--accent6:#38bdf8;--accent7:#c084fc;--accent8:#fb923c;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 1.5rem 3rem;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% -5%,rgba(124,106,245,0.18) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(52,211,153,0.08) 0%,transparent 60%);pointer-events:none;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,106,245,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,245,0.04) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;}
+.hero-tag{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(124,106,245,0.12);border:1px solid rgba(124,106,245,0.3);border-radius:100px;padding:0.35rem 1rem;font-size:0.78rem;font-weight:600;color:var(--accent2);margin-bottom:1.5rem;letter-spacing:0.05em;text-transform:uppercase;}
+.hero h1{font-size:clamp(2rem,6vw,4rem);font-weight:800;line-height:1.1;margin-bottom:1rem;letter-spacing:-0.02em;}
+.hero h1 .g1{background:linear-gradient(135deg,#7c6af5,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero h1 .g2{background:linear-gradient(135deg,#34d399,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:clamp(0.95rem,2vw,1.1rem);color:var(--text-2);max-width:640px;margin:0 auto 2rem;line-height:1.75;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-bottom:2.5rem;}
+.hero-chip{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.78rem;color:var(--text-2);}
+
+/* MAIN */
+.main-content{max-width:1100px;margin:0 auto;padding:0 1.5rem 5rem;}
+
+/* SECTION HEADINGS */
+.s-heading{font-size:1.5rem;font-weight:800;margin:3rem 0 0.5rem;display:flex;align-items:center;gap:0.6rem;line-height:1.2;}
+.s-sub{font-size:0.9rem;color:var(--text-2);margin-bottom:1.5rem;line-height:1.65;}
+
+/* TIP CARDS */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;margin:1rem 0 2rem;}
+.tip-card{border-radius:13px;padding:1.2rem 1.3rem;position:relative;overflow:hidden;border:1px solid;transition:transform 0.2s,box-shadow 0.2s;}
+.tip-card:hover{transform:translateY(-3px);}
+.tip-card .tc-icon{font-size:1.5rem;margin-bottom:0.6rem;}
+.tip-card h3{font-size:0.92rem;font-weight:800;margin-bottom:0.45rem;line-height:1.3;}
+.tip-card p{font-size:0.8rem;line-height:1.65;opacity:0.85;}
+.tip-card code{font-family:monospace;font-size:0.8em;border-radius:3px;padding:0.05rem 0.3rem;}
+
+/* Visual box */
+.vis-box{border-radius:12px;padding:1.3rem 1.5rem;margin:1rem 0 2rem;border:1px solid;}
+.vis-box h4{font-size:0.88rem;font-weight:800;margin-bottom:0.75rem;}
+.vis-box p{font-size:0.83rem;line-height:1.7;margin-bottom:0.5rem;}
+.vis-box code{font-family:monospace;font-size:0.82em;border-radius:3px;padding:0.05rem 0.3rem;}
+.vis-box ul,.vis-box ol{font-size:0.82rem;padding-left:1.2rem;line-height:1.7;}
+.vis-box li{margin-bottom:0.3rem;}
+
+/* ASCII art vis */
+.ascii-vis{
+  font-family:'Cascadia Code','Fira Code','Consolas',monospace;
+  font-size:0.78rem;
+  line-height:1.7;
+  white-space:pre;          /* preserve all spaces + newlines */
+  background:rgba(0,0,0,0.35);
+  border-radius:10px;
+  padding:1rem 1.2rem;
+  margin:0.6rem 0;
+  overflow-x:auto;
+  border:1px solid var(--border);
+  color:var(--accent3);
+  scrollbar-width:thin;
+  scrollbar-color:var(--border-hi) transparent;
+}
+.ascii-vis::-webkit-scrollbar{height:4px;}
+.ascii-vis::-webkit-scrollbar-track{background:transparent;}
+.ascii-vis::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+@media(max-width:600px){.ascii-vis{white-space:pre-wrap;font-size:0.72rem;}}
+
+/* Pattern pills */
+.pill-row{display:flex;flex-wrap:wrap;gap:0.45rem;margin:0.75rem 0;}
+.pill{font-size:0.75rem;font-weight:700;padding:0.25rem 0.7rem;border-radius:100px;border:1px solid;}
+
+/* Full-width callout */
+.callout{border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;border-left:4px solid;font-size:0.87rem;line-height:1.7;}
+.callout p{opacity:0.9;margin:0;}
+.callout strong{opacity:1;}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin:0.75rem 0 1.5rem;}
+.cmp-table th{padding:0.55rem 0.8rem;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border-bottom:2px solid var(--border);}
+.cmp-table td{padding:0.5rem 0.8rem;border-bottom:1px solid var(--border);vertical-align:top;}
+.cmp-table tr:hover td{background:rgba(124,106,245,0.03);}
+.cmp-table td:first-child{font-weight:700;}
+.cmp-table code{font-family:monospace;font-size:0.82em;border-radius:3px;padding:0.05rem 0.28rem;}
+
+/* Step list */
+.step-list{display:flex;flex-direction:column;gap:0.65rem;margin:0.75rem 0 1.5rem;}
+.step-item{display:flex;gap:0.85rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step-n{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));}
+.step-text{font-size:0.85rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+.step-text code{font-family:monospace;font-size:0.82em;color:var(--accent3);background:rgba(52,211,153,0.08);border-radius:3px;padding:0.05rem 0.28rem;}
+
+/* Golden rule box */
+.golden{background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(251,146,60,0.06));border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:1.1rem 1.3rem;margin:1rem 0;}
+.golden h4{color:var(--accent4);font-size:0.88rem;font-weight:800;margin-bottom:0.4rem;}
+.golden p{font-size:0.83rem;color:var(--text-2);line-height:1.65;margin:0;}
+.golden code{color:var(--accent4);font-family:monospace;background:rgba(245,158,11,0.1);border-radius:3px;padding:0.05rem 0.3rem;font-size:0.83em;}
+
+/* scroll to top */
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+/* Completion */
+.done-card{background:linear-gradient(135deg,rgba(124,106,245,0.1),rgba(52,211,153,0.07));border:1px solid rgba(124,106,245,0.3);border-radius:16px;padding:2rem;text-align:center;margin:3rem 0;}
+.done-card h2{font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.6rem;}
+.done-card p{color:var(--text-2);font-size:0.9rem;line-height:1.75;max-width:560px;margin:0 auto;}
+
+.section-footer{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1.5px solid rgba(52,211,153,0.35);color:var(--accent3);border-radius:10px;padding:0.7rem 1.25rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.mark-done-btn:hover{background:rgba(52,211,153,0.18);}
+.mark-done-btn.is-done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+
+@media(max-width:768px){.hamburger{display:flex;}.tips-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.hero h1{font-size:1.8rem;}.hero-chips{gap:0.35rem;}.main-content{padding:0 1rem 3rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn{text-align:center;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-right">
+    <a href="section24.html" class="nav-pill">← Section 24</a>
+    <a href="index.html" class="nav-pill primary">🏠 Home</a>
+  </div>
+  <div class="hamburger" onclick="document.getElementById('mn').classList.toggle('open')"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mn">
+  <a href="index.html">🏠 Home</a>
+  <a href="section24.html">← Section 24</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">🎁 Bonus Section 25 · The Ultimate Guide</div>
+  <h1>All <span class="g1">Tips & Tricks</span><br>to Solve <span class="g2">LeetCode Problems</span></h1>
+  <p>From the very first step of reading a problem to advanced pattern shortcuts — everything you need to solve any LeetCode problem confidently. Written in simple English with visual examples.</p>
+  <div class="hero-chips">
+    <div class="hero-chip">📖 Reading Problems</div>
+    <div class="hero-chip">🔍 Pattern Recognition</div>
+    <div class="hero-chip">⏱️ Complexity</div>
+    <div class="hero-chip">↔️ Two Pointers</div>
+    <div class="hero-chip">🪟 Sliding Window</div>
+    <div class="hero-chip">🔎 Binary Search</div>
+    <div class="hero-chip">🌲 Trees & Graphs</div>
+    <div class="hero-chip">📚 Stack & Queue</div>
+    <div class="hero-chip">🔢 Bit Tricks</div>
+    <div class="hero-chip">🧮 Math</div>
+    <div class="hero-chip">🎯 Interview Strategy</div>
+  </div>
+</section>
+
+<div class="main-content" id="top">
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 1 — READING & UNDERSTANDING PROBLEMS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent2);">📖 Part 1 — How to Read & Understand Any Problem</div>
+<div class="s-sub">Before writing a single line of code, you need to fully understand what the problem is asking. Most wrong answers come from misunderstanding, not lack of knowledge.</div>
+
+<div class="tips-grid" id="readingGrid"></div>
+
+<div class="vis-box" style="background:rgba(124,106,245,0.06);border-color:rgba(124,106,245,0.25);">
+  <h4 style="color:var(--accent2);">🔑 The 5 Questions to Ask Before Coding</h4>
+  <div class="step-list">
+    <div class="step-item"><div class="step-n">1</div><div class="step-text"><strong>What is the output?</strong> A number? A boolean? A list? A string? Make sure you know exactly what to return.</div></div>
+    <div class="step-item"><div class="step-n">2</div><div class="step-text"><strong>What are the constraints?</strong> n ≤ 10? n ≤ 10⁶? This tells you what time complexity is acceptable.</div></div>
+    <div class="step-item"><div class="step-n">3</div><div class="step-text"><strong>Can there be duplicates?</strong> Are values always positive? Can array be empty? Edge cases hide in these answers.</div></div>
+    <div class="step-item"><div class="step-n">4</div><div class="step-text"><strong>What does "optimal" mean here?</strong> Minimum? Maximum? Lexicographically smallest? Count? There's always one precise goal.</div></div>
+    <div class="step-item"><div class="step-n">5</div><div class="step-text"><strong>Can I reuse elements?</strong> Can I modify the input? Can I use extra space? These determine which algorithms are allowed.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 2 — PATTERN RECOGNITION
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent3);">🔍 Part 2 — Pattern Recognition (The Most Important Skill)</div>
+<div class="s-sub">95% of LeetCode problems fall into about 15 patterns. Once you recognise the pattern, you know the approach. This is what separates fast solvers from slow ones.</div>
+
+<div class="vis-box" style="background:rgba(52,211,153,0.05);border-color:rgba(52,211,153,0.25);">
+  <h4 style="color:var(--accent3);">🗺️ The Complete Pattern Map — Constraint → Algorithm</h4>
+  <div style="overflow-x:auto;">
+  <table class="cmp-table">
+    <thead><tr style="background:rgba(52,211,153,0.08);">
+      <th style="color:var(--accent3);">Constraint / Signal</th>
+      <th style="color:var(--accent3);">Use This Pattern</th>
+      <th style="color:var(--accent3);">Time Complexity</th>
+    </tr></thead>
+    <tbody id="patternTable"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 3 — COMPLEXITY GUIDE
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent4);">⏱️ Part 3 — Time & Space Complexity Made Simple</div>
+<div class="s-sub">Knowing complexity helps you pick the right algorithm before even coding. If n=10⁶ and your solution is O(n²), it will TLE. Always estimate before coding.</div>
+
+<div class="vis-box" style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.25);">
+  <h4 style="color:var(--accent4);">🎯 Constraint → Required Complexity Cheatsheet</h4>
+  <div class="ascii-vis" id="complexityVis"></div>
+</div>
+
+<div class="tips-grid" id="complexityTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 4 — TWO POINTERS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent6);">↔️ Part 4 — Two Pointers (The Swiss Army Knife)</div>
+<div class="s-sub">Two Pointers is used to reduce O(n²) brute force to O(n). You use two index variables that move through the array — either toward each other, or both in the same direction.</div>
+
+<div class="vis-box" style="background:rgba(56,189,248,0.05);border-color:rgba(56,189,248,0.25);">
+  <h4 style="color:var(--accent6);">👁️ Visual: The 3 Types of Two Pointers</h4>
+  <div class="ascii-vis" id="tpVis"></div>
+</div>
+
+<div class="tips-grid" id="tpTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 5 — SLIDING WINDOW
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent3);">🪟 Part 5 — Sliding Window (For Subarrays & Substrings)</div>
+<div class="s-sub">Sliding Window is used for problems about contiguous subarrays or substrings. You maintain a "window" (a range [left, right]) and slide it across the array. O(n) time.</div>
+
+<div class="vis-box" style="background:rgba(52,211,153,0.05);border-color:rgba(52,211,153,0.25);">
+  <h4 style="color:var(--accent3);">👁️ Visual: Fixed vs Variable Window</h4>
+  <div class="ascii-vis" id="swVis"></div>
+</div>
+
+<div class="tips-grid" id="swTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 6 — BINARY SEARCH
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent2);">🔎 Part 6 — Binary Search (Beyond Sorted Arrays)</div>
+<div class="s-sub">Most people think Binary Search only works on sorted arrays. Wrong! Binary Search works on any "monotone" answer space — and many problems can be solved by binary searching on the ANSWER itself.</div>
+
+<div class="vis-box" style="background:rgba(124,106,245,0.05);border-color:rgba(124,106,245,0.25);">
+  <h4 style="color:var(--accent2);">👁️ The Universal Binary Search Template</h4>
+  <div class="ascii-vis" id="bsVis"></div>
+</div>
+
+<div class="tips-grid" id="bsTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 7 — HASH MAPS & SETS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent4);">🗂️ Part 7 — Hash Maps & Sets (The O(1) Lookup Magic)</div>
+<div class="s-sub">A HashMap lets you answer "have I seen this value before?" in O(1) time. This trick alone solves dozens of problems that would otherwise be O(n²).</div>
+
+<div class="tips-grid" id="hashTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 8 — STACK & QUEUE
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent5);">📚 Part 8 — Stack & Queue Tricks</div>
+<div class="s-sub">Stack and Queue are the secret behind many "optimal" solutions. The Monotonic Stack especially can reduce O(n²) to O(n) for "next greater element" style problems.</div>
+
+<div class="vis-box" style="background:rgba(248,113,113,0.05);border-color:rgba(248,113,113,0.25);">
+  <h4 style="color:var(--accent5);">👁️ Monotonic Stack — How It Works</h4>
+  <div class="ascii-vis" id="stackVis"></div>
+</div>
+
+<div class="tips-grid" id="stackTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 9 — TREES & GRAPHS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent3);">🌲 Part 9 — Trees & Graphs Tips</div>
+<div class="s-sub">Tree and graph problems all come down to traversal. Know when to use DFS (depth-first) vs BFS (breadth-first). The pattern is almost always the same — just the state changes.</div>
+
+<div class="tips-grid" id="treeTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 10 — BIT MANIPULATION
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent7);">🔢 Part 10 — Bit Manipulation Tricks</div>
+<div class="s-sub">Bit tricks make some solutions blindingly fast and elegant. These aren't magic — they're just math done at the binary level. Learn these 10 and you'll impress every interviewer.</div>
+
+<div class="vis-box" style="background:rgba(192,132,252,0.05);border-color:rgba(192,132,252,0.25);">
+  <h4 style="color:var(--accent7);">🔢 The 10 Essential Bit Tricks</h4>
+  <div style="overflow-x:auto;">
+  <table class="cmp-table">
+    <thead><tr style="background:rgba(192,132,252,0.08);">
+      <th style="color:var(--accent7);">Operation</th>
+      <th style="color:var(--accent7);">Code</th>
+      <th style="color:var(--accent7);">What it does</th>
+      <th style="color:var(--accent7);">Example</th>
+    </tr></thead>
+    <tbody id="bitTable"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 11 — MATH TRICKS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent8);">🧮 Part 11 — Math Tricks for Competitive Programming</div>
+<div class="s-sub">Math tricks let you compute answers in O(1) that would take O(n) or O(n²) with brute force. These come up regularly in LeetCode and placement tests.</div>
+
+<div class="tips-grid" id="mathTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 12 — STRING TRICKS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent6);">🔤 Part 12 — String Manipulation Tricks</div>
+<div class="s-sub">String problems look simple but hide traps. Knowing these tricks saves time and prevents bugs in competitive programming and interviews.</div>
+
+<div class="tips-grid" id="stringTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 13 — SORTING TRICKS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent4);">📊 Part 13 — Sorting Tricks & When to Sort First</div>
+<div class="s-sub">Sorting is O(n log n) — and often the first step in making a problem tractable. "Sort first, then apply a smarter algorithm" is a very common pattern.</div>
+
+<div class="tips-grid" id="sortTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 14 — GREEDY TRICKS
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent3);">⚡ Part 14 — Greedy Algorithm Tips</div>
+<div class="s-sub">Greedy means: at every step, make the locally best choice. It doesn't always work — but when it does, it's the fastest possible solution. The key is proving it works.</div>
+
+<div class="tips-grid" id="greedyTips"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PART 15 — INTERVIEW STRATEGY
+════════════════════════════════════════════════════════════ -->
+<div class="s-heading" style="color:var(--accent2);">🎯 Part 15 — Interview & Contest Strategy</div>
+<div class="s-sub">Knowing algorithms is only half the battle. The other half is strategy — how you communicate, manage time, and handle being stuck. These tips have helped thousands of candidates.</div>
+
+<div class="tips-grid" id="stratTips"></div>
+
+<!-- GOLDEN RULES -->
+<div class="golden">
+  <h4>⭐ The 10 Golden Rules of Competitive Programming</h4>
+  <div id="goldenRules" style="display:flex;flex-direction:column;gap:0.35rem;margin-top:0.5rem;"></div>
+</div>
+
+<div class="done-card">
+  <h2>🎉 You Now Have Everything You Need!</h2>
+  <p>From reading problem statements to advanced bit tricks, from greedy to DP, from tree DFS to sliding windows — you've seen every major pattern and trick. The only thing left is practice. Go solve problems, apply these patterns, and watch your speed and confidence grow.</p>
+  <br>
+  <p style="color:var(--accent3);font-weight:700;">Consistent practice beats talent every time. 💪</p>
+</div>
+
+<div class="section-footer">
+  <a href="section24.html" class="sfooter-btn">← Section 24: Revision</a>
+  <button class="mark-done-btn" id="markDoneBtn">☑ Mark as Complete</button>
+  <a href="index.html" class="sfooter-btn primary">🏠 Back to Home</a>
+</div>
+
+</div><!-- /main-content -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+window.addEventListener('scroll',function(){
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400);
+});
+
+// ── Utility: escape HTML entities safely ─────────────────────
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ── Utility: replace `backtick code` with styled <code> tags ─
+// Uses a callback function — NOT a template literal replacement string.
+// This avoids the $1 ambiguity and correctly escapes code content.
+function inlineCode(text, c){
+  return text.replace(/`([^`]+)`/g, function(_, snippet){
+    return '<code style="'
+      + 'background:' + c.code + ';'
+      + 'color:' + c.text + ';'
+      + 'font-family:monospace;'
+      + 'font-size:0.82em;'
+      + 'border-radius:3px;'
+      + 'padding:0.05rem 0.32rem;'
+      + 'font-weight:600;'
+      + '">' + esc(snippet) + '</code>';
+  });
+}
+
+// ── Color theme helpers ──────────────────────────────────────
+var C={
+  purple:{bg:'rgba(124,106,245,0.08)',border:'rgba(124,106,245,0.25)',text:'#a78bfa',code:'rgba(124,106,245,0.18)'},
+  green:{bg:'rgba(52,211,153,0.07)',border:'rgba(52,211,153,0.25)',text:'#34d399',code:'rgba(52,211,153,0.15)'},
+  amber:{bg:'rgba(245,158,11,0.07)',border:'rgba(245,158,11,0.25)',text:'#f59e0b',code:'rgba(245,158,11,0.15)'},
+  blue:{bg:'rgba(56,189,248,0.07)',border:'rgba(56,189,248,0.25)',text:'#38bdf8',code:'rgba(56,189,248,0.15)'},
+  red:{bg:'rgba(248,113,113,0.07)',border:'rgba(248,113,113,0.25)',text:'#f87171',code:'rgba(248,113,113,0.15)'},
+  violet:{bg:'rgba(192,132,252,0.07)',border:'rgba(192,132,252,0.25)',text:'#c084fc',code:'rgba(192,132,252,0.15)'},
+  orange:{bg:'rgba(251,146,60,0.07)',border:'rgba(251,146,60,0.25)',text:'#fb923c',code:'rgba(251,146,60,0.15)'},
+};
+
+// ── Card builder — uses string concat, zero template literals ─
+function card(icon, title, body, c){
+  return '<div class="tip-card" style="'
+    + 'background:' + c.bg + ';'
+    + 'border-color:' + c.border + ';'
+    + 'box-shadow:0 0 24px ' + c.bg + ';">'
+    + '<div class="tc-icon">' + icon + '</div>'
+    + '<h3 style="color:' + c.text + '">' + esc(title) + '</h3>'
+    + '<p style="color:rgba(200,200,220,0.88);font-size:0.82rem;line-height:1.7;">'
+    + inlineCode(body, c)
+    + '</p>'
+    + '</div>';
+}
+
+// ── Part 1 Reading Tips ──────────────────────────────────────
+document.getElementById('readingGrid').innerHTML=[
+  ['📌','Underline Keywords','Look for words like "minimum", "maximum", "exactly", "at most", "distinct". These words define the goal precisely. Missing one word = wrong solution.',C.purple],
+  ['🖊️','Always Write an Example','Don\'t just read the example given. CREATE your own small example (3–5 elements). Trace through it manually. This reveals the pattern 90% of the time.',C.green],
+  ['⚡','Identify the Return Type','Is it an int? A list? A string? A boolean? Read the last line of the problem. Many bugs come from returning the wrong type.',C.amber],
+  ['📏','Check Constraints First','n ≤ 20? Try bitmask. n ≤ 1000? O(n²) ok. n ≤ 10⁶? Need O(n log n) or better. Read constraints BEFORE thinking of solutions.',C.blue],
+  ['🚨','Find the Edge Cases','What if n=0? What if all elements are the same? What if the array is already sorted? Test these in your head before coding.',C.red],
+  ['🎯','Restate in Simple Words','After reading, close your eyes and say the problem in ONE sentence. "I need to find the minimum number of coins to make amount X." If you can\'t do this, re-read.',C.violet],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 2 Pattern Table ──────────────────────────────────────
+const patterns=[
+  ['Array is sorted OR can be sorted','Binary Search or Two Pointers','O(n log n) or O(n)'],
+  ['Find something in a contiguous subarray/substring','Sliding Window','O(n)'],
+  ['Find pair/triplet with given sum in sorted array','Two Pointers (left + right)','O(n)'],
+  ['Shortest path in unweighted graph','BFS (Breadth First Search)','O(V+E)'],
+  ['Shortest path in weighted graph (positive weights)','Dijkstra\'s Algorithm','O(E log V)'],
+  ['Find maximum/minimum value you can achieve','Binary Search on Answer OR Greedy','O(n log n)'],
+  ['Count/find subsets with a property','DP (Knapsack) or Backtracking','O(2ⁿ) or O(nW)'],
+  ['String matching or anagram problems','Sliding Window + HashMap','O(n)'],
+  ['Next greater/smaller element','Monotonic Stack','O(n)'],
+  ['Top K elements','Heap (Priority Queue)','O(n log k)'],
+  ['n ≤ 20, must visit all elements','Bitmask DP','O(2ⁿ × n)'],
+  ['Tree/graph traversal, must visit all nodes','DFS or BFS','O(V+E)'],
+  ['Overlapping subproblems, optimal answer','Dynamic Programming','O(n²) or O(nW)'],
+  ['Must connect all nodes with minimum cost','Union-Find or MST (Kruskal)','O(E log E)'],
+  ['"How many ways" or "Is it possible"','DP or BFS','O(n²) or O(VE)'],
+];
+document.getElementById('patternTable').innerHTML=patterns.map(function(row){
+  return '<tr>'
+    + '<td style="color:var(--text-1)">' + esc(row[0]) + '</td>'
+    + '<td style="color:var(--accent3);font-weight:700">' + esc(row[1]) + '</td>'
+    + '<td style="color:var(--accent4);font-family:monospace;font-size:0.78rem">' + esc(row[2]) + '</td>'
+    + '</tr>';
+}).join('');
+
+// ── Part 3 Complexity ─────────────────────────────────────────
+document.getElementById('complexityVis').textContent=
+`  n ≤ 10         → O(n!) or O(2ⁿ) — backtracking, bitmask DP
+  n ≤ 20         → O(2ⁿ × n)     — bitmask DP
+  n ≤ 100        → O(n³)         — triple loop, interval DP
+  n ≤ 1,000      → O(n²)         — double loop, LIS O(n²), bubble sort
+  n ≤ 100,000    → O(n log n)    — sorting, binary search, segment tree
+  n ≤ 1,000,000  → O(n)          — single pass, hash map, two pointers
+  n ≤ 10^18      → O(log n)      — binary search, matrix exponentiation`;
+
+document.getElementById('complexityTips').innerHTML=[
+  ['🎯','O(n) Solutions = Single Pass','Most O(n) solutions scan the array once with a few variables. If you need O(n), think: can I compute this in one left-to-right pass using a running variable?',C.green],
+  ['📊','O(n log n) = Sort + Linear','Most O(n log n) solutions sort the array first, then do a linear scan. Sorting unlocks binary search and two pointer techniques.',C.amber],
+  ['⚠️','Space Complexity Counts Too','If n=10⁶ and you allocate an n×n array (10¹² bytes), you\'ll get MLE. Always estimate memory: `int[n] ≈ 4n bytes`. For n=10⁶: 4MB. Fine. For n²: 4TB. Crash.',C.red],
+  ['💡','Recursion Uses Stack Space','A recursive call of depth n uses O(n) stack space. For n=10⁶, this causes StackOverflow. Switch to iterative tabulation for large n.',C.blue],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 4 Two Pointers ───────────────────────────────────────
+document.getElementById('tpVis').textContent=
+`TYPE 1 — Opposite ends (converge inward, used for pair sum):
+  [ 1,  2,  3,  5,  7,  9 ]
+    L                    R    → if sum < target: L++
+             L        R       → if sum > target: R--
+                L  R          → found! or crossed
+
+TYPE 2 — Same direction (fast/slow pointers, used for window):
+  [ a,  b,  c,  d,  e,  f ]
+    S
+    F→F→F→...  (fast moves until condition, slow tracks start)
+
+TYPE 3 — Two arrays (merge sorted arrays):
+  arr1: [ 1, 3, 5 ]   arr2: [ 2, 4, 6 ]
+              i→                    j→
+  Compare arr1[i] and arr2[j], take smaller → i++ or j++`;
+
+document.getElementById('tpTips').innerHTML=[
+  ['🧠','When to Use Two Pointers','Array/string is sorted OR you need pairs/triplets that satisfy a sum condition. The key: moving one pointer in a direction should monotonically increase or decrease the answer.',C.blue],
+  ['⚡','The Shrink-Window Pattern','For "at most k" problems: `atMost(k) - atMost(k-1)`. Sliding window with two pointers where right expands and left shrinks when condition is violated.',C.green],
+  ['🚀','Fast & Slow Pointer','For cycle detection (Floyd\'s algorithm): slow moves 1 step, fast moves 2 steps. They meet INSIDE a cycle. Also used to find the middle of a linked list.',C.purple],
+  ['🔗','Classic Problems','Two Sum (sorted), Three Sum, Container With Most Water, Valid Palindrome, Trapping Rain Water, Linked List Cycle, Remove Duplicates from Sorted Array.',C.amber],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 5 Sliding Window ─────────────────────────────────────
+document.getElementById('swVis').textContent=
+`FIXED WINDOW (size = k):
+  [ a,  b,  c,  d,  e,  f,  g ]
+    [───── k ─────]               → compute for window
+         [───── k ─────]         → slide right by 1
+              [───── k ─────]    → repeat until end
+
+VARIABLE WINDOW (shrink when condition violated):
+  [ a,  b,  c,  d,  e,  f ]
+    L                             → right expands
+    L──────────R                  → window grows
+         L─────R                  → left shrinks when condition breaks
+  Invariant: window [L..R] ALWAYS satisfies the condition.`;
+
+document.getElementById('swTips').innerHTML=[
+  ['🪟','The Two-Step Template','Step 1: expand right pointer (add element to window). Step 2: if window is invalid, shrink left pointer (remove element). Answer is always related to the valid window size.',C.blue],
+  ['🗺️','Use a HashMap for Character Count','For "longest substring with at most k distinct characters": store character counts in a map. When map size > k, shrink left. This pattern covers dozens of problems.',C.green],
+  ['📌','Classic Problems','Longest Substring Without Repeating, Minimum Window Substring, Max Consecutive Ones, Fruit Into Baskets, Permutation in String, Longest Subarray with Sum K.',C.amber],
+  ['🔑','Fixed vs Variable','Fixed window: "max sum of subarray of size k". Variable window: "longest/minimum subarray with property X". Variable window requires shrinking logic.',C.purple],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 6 Binary Search ──────────────────────────────────────
+document.getElementById('bsVis').textContent=
+`STANDARD Binary Search (find exact value):
+  lo=0, hi=n-1
+  while(lo <= hi):
+      mid = (lo+hi)/2
+      if arr[mid] == target: return mid
+      if arr[mid] < target:  lo = mid+1
+      else:                   hi = mid-1
+
+LEFTMOST Binary Search (first position where condition is TRUE):
+  lo=0, hi=n  ← note: hi=n, not n-1
+  while(lo < hi):  ← note: strict <
+      mid = (lo+hi)/2
+      if condition(mid): hi = mid   ← narrow right
+      else:              lo = mid+1
+  return lo  ← lo == hi at the end
+
+BINARY SEARCH ON ANSWER (when answer has monotone property):
+  lo = min_possible_answer
+  hi = max_possible_answer
+  while(lo < hi):
+      mid = (lo+hi)/2
+      if canAchieve(mid): hi = mid   ← try smaller
+      else:               lo = mid+1
+  return lo`;
+
+document.getElementById('bsTips').innerHTML=[
+  ['🔑','Binary Search on the ANSWER','If you can check "is X possible?" in O(n), you can binary search on X to find the minimum/maximum X. This converts O(n²) to O(n log n).',C.purple],
+  ['⚠️','Avoid Infinite Loops','When computing `mid = (lo+hi)/2`, the loop can be infinite if `lo=hi-1` and `hi=mid` (because `(lo+lo+1)/2 = lo`). Solution: use `mid = lo + (hi-lo+1)/2` for upper-bound binary search.',C.red],
+  ['🎯','The "Condition" Must Be Monotone','Binary search only works if: once the condition becomes TRUE, it stays TRUE (or once FALSE, stays FALSE). Visualize: [FALSE, FALSE, TRUE, TRUE, TRUE] → binary search for first TRUE.',C.blue],
+  ['💡','Classic "Search on Answer" Problems','Koko Eating Bananas, Capacity to Ship Packages, Find Minimum in Rotated Sorted Array, Split Array Largest Sum, Minimize Maximum of Subarrays.',C.green],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 7 HashMap ────────────────────────────────────────────
+document.getElementById('hashTips').innerHTML=[
+  ['🔑','The "Two Sum" Pattern','For any problem asking "does pair/triple sum to X?": store each element in a HashMap as you scan. At element `a`, check if `X-a` is already in the map. O(n) instead of O(n²).',C.purple],
+  ['📊','Count Frequencies First','For anagram, duplicate, and character count problems: build a frequency map `{char → count}` first. Then use it to answer queries in O(1) each.',C.amber],
+  ['🗺️','Prefix Sum + HashMap','Count subarrays with sum = k: store prefix sums in a HashMap. At each prefix[i], check if `prefix[i] - k` exists. Covers: subarray sum, XOR, binary arrays.',C.blue],
+  ['🎯','HashSet for O(1) Lookup','For "does this value exist?" questions: put all values in a HashSet. Checking `set.contains(x)` is O(1). Classic: Longest Consecutive Sequence (LeetCode #128).',C.green],
+  ['⚠️','HashMap vs Array for Counting','If characters are lowercase letters only (26 total), use `int[26]` — it\'s faster than HashMap. Only use HashMap when the key space is large/unknown.',C.red],
+  ['🔄','Sliding Window + HashMap','For "longest substring with at most k distinct characters": HashMap tracks current window\'s character counts. When distinct count > k, shrink window and decrement map.',C.violet],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 8 Stack ──────────────────────────────────────────────
+document.getElementById('stackVis').textContent=
+`Monotonic DECREASING Stack (for "next greater element"):
+  Input:  [ 2,  1,  5,  6,  2,  3 ]
+  Stack grows from bottom → top (stores indices)
+
+  Process 2: stack=[0]          (2 has no answer yet)
+  Process 1: stack=[0,1]        (1 < 2, push)
+  Process 5: 5>1→ pop 1, answer[1]=5
+             5>2→ pop 0, answer[0]=5
+             stack=[2]          (push 5)
+  Process 6: 6>5→ pop, answer[2]=6
+             stack=[3]
+  ...
+  Result: answer = [5, 5, 6, -1, 3, -1]
+  Key: pop when current element > top of stack (GREATER)`;
+
+document.getElementById('stackTips').innerHTML=[
+  ['📚','Stack = Undo / Reverse','Whenever you see "undo the last action" or "process in reverse order", think Stack. Classic: Valid Parentheses, Evaluate Expression, Asteroid Collision.',C.red],
+  ['📈','Monotonic Stack = Next Greater','For "next greater element to the right": use a monotonic DECREASING stack. For "next smaller": use increasing stack. Pop when the condition flips.',C.amber],
+  ['🔄','Queue = Level-by-Level Processing','Whenever you need to process things "layer by layer" or "in arrival order", use a Queue (BFS). Classic: Level Order Traversal, Rotting Oranges.',C.blue],
+  ['🏔️','Largest Rectangle in Histogram','This classic uses a monotonic stack: for each bar, pop taller bars and calculate the rectangle they form. The pattern: "find the range where I am the minimum".',C.purple],
+  ['🎯','Deque = Sliding Window Maximum','For "maximum in a sliding window of size k": use a Monotonic Deque. Front = current max. Pop front when out of window. Pop back when new value ≥ back.',C.green],
+  ['🔢','Stack for Calculator Problems','Evaluating expressions with `+,-,*,/` and parentheses: use a stack. When you see `)`, pop and evaluate. Handles operator precedence naturally.',C.violet],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 9 Trees & Graphs ────────────────────────────────────
+document.getElementById('treeTips').innerHTML=[
+  ['🌲','DFS = Go Deep First','DFS explores as far as possible before backtracking. Use for: path problems, cycle detection, topological sort, tree height, connected components.',C.green],
+  ['🌊','BFS = Level by Level','BFS explores all neighbors at depth d before depth d+1. Use for: shortest path in unweighted graph, level order traversal, "minimum steps" problems.',C.blue],
+  ['🔄','Recursion IS DFS','Most tree problems are just DFS in disguise. The recursive function IS the DFS traversal. Return value = what the parent needs from its subtree.',C.purple],
+  ['🔗','Union-Find for Connectivity','Is node A connected to node B? Use Union-Find. It answers connectivity queries in near O(1). Classic: Number of Islands, Accounts Merge, Redundant Connection.',C.amber],
+  ['🗺️','Topological Sort for Dependencies','If problem says "task A must come before task B", it\'s a DAG → topological sort. Use BFS (Kahn\'s algorithm) or DFS. Classic: Course Schedule.',C.orange],
+  ['🎯','Remember: Trees ARE Graphs','A tree is just a connected acyclic graph. All graph algorithms work on trees. Trees have exactly n-1 edges for n nodes.',C.red],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 10 Bit Tricks ───────────────────────────────────────
+document.getElementById('bitTable').innerHTML=[
+  ['Check if even','`n & 1 == 0`','Rightmost bit is 0 for even numbers','4 & 1 = 0 ✓'],
+  ['Divide by 2','`n >> 1`','Right shift = floor divide by 2','10>>1 = 5'],
+  ['Multiply by 2','`n << 1`','Left shift = multiply by 2','5<<1 = 10'],
+  ['Check if power of 2','`n>0 && (n&(n-1))==0`','Powers of 2 have exactly one 1-bit','8=1000, 7=0111, 8&7=0 ✓'],
+  ['Clear lowest set bit','`n & (n-1)`','Turns off the rightmost 1','12=1100 → 8=1000'],
+  ['Get lowest set bit','`n & (-n)`','Isolates rightmost 1-bit','12=1100 → 4=0100'],
+  ['Set bit i','`n | (1<<i)`','Turn on bit at position i','Set bit 2: n|4'],
+  ['Clear bit i','`n & ~(1<<i)`','Turn off bit at position i','Clear bit 2: n&~4'],
+  ['Toggle bit i','`n ^ (1<<i)`','Flip bit at position i','XOR with 1<<i'],
+  ['Count set bits','`Integer.bitCount(n)`','Number of 1s in binary rep','bitCount(7)=3'],
+].map(function(row){
+  var op   = esc(row[0]);
+  var code = esc(row[1].replace(/`/g,''));   // strip backticks, escape HTML
+  var mean = esc(row[2]);
+  var ex   = esc(row[3]);
+  return '<tr>'
+    + '<td style="color:var(--text-1);font-weight:700">' + op + '</td>'
+    + '<td><code style="'
+        + 'color:var(--accent7);'
+        + 'background:rgba(192,132,252,0.15);'
+        + 'font-family:\'Cascadia Code\',\'Fira Code\',monospace;'
+        + 'font-size:0.82em;'
+        + 'border-radius:4px;'
+        + 'padding:0.12rem 0.45rem;'
+        + 'font-weight:600;'
+        + 'display:inline-block;'
+        + '">' + code + '</code></td>'
+    + '<td style="color:var(--text-2)">' + mean + '</td>'
+    + '<td style="color:var(--text-3);font-family:monospace;font-size:0.77rem">' + ex + '</td>'
+    + '</tr>';
+}).join('');
+
+// ── Part 11 Math ──────────────────────────────────────────────
+document.getElementById('mathTips').innerHTML=[
+  ['➗','Sum 1..n = n(n+1)/2','The sum of the first n natural numbers. Use this to find a missing number: expected_sum - actual_sum = missing. O(1) instead of O(n).',C.amber],
+  ['🔢','GCD & LCM','GCD(a,b) using Euclidean algorithm: `while(b!=0){int t=b;b=a%b;a=t;} return a;`. LCM(a,b) = a*b / GCD(a,b). Both are O(log min(a,b)).',C.blue],
+  ['🎯','Modular Arithmetic','For large number problems with MOD=10⁹+7: apply mod after every operation. `(a*b)%mod`, NOT `a*b%mod` (overflow!). Cast to long before multiplying.',C.green],
+  ['🔄','XOR Properties','a XOR a = 0. a XOR 0 = a. XOR is commutative and associative. To find the single non-duplicate element in an array: XOR all elements together.',C.violet],
+  ['📐','Prime Check','Check if n is prime: check divisors from 2 to √n. If none found, it\'s prime. O(√n). For multiple queries, use Sieve of Eratosthenes: O(n log log n).',C.purple],
+  ['🗺️','Pigeon Hole Principle','If n+1 items go into n boxes, at least one box has 2+ items. Useful for proving duplicates exist. E.g., n+1 numbers in range [1,n] → at least one duplicate.',C.orange],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 12 String ───────────────────────────────────────────
+document.getElementById('stringTips').innerHTML=[
+  ['🔤','Character to Index','`char - \'a\'` gives you 0-25 for lowercase letters. Use `int[26]` array instead of HashMap for character counting — much faster.',C.blue],
+  ['🔄','StringBuilder for Concatenation','In Java, `String + String` creates a new String object each time — O(n²) for n appends. Always use `StringBuilder` for building strings in a loop.',C.amber],
+  ['📌','toCharArray() vs charAt()','`s.toCharArray()` for frequent access (cache-friendly). `s.charAt(i)` for single lookups. For competitive programming, `toCharArray()` is usually faster.',C.green],
+  ['🔍','Anagram Check','Sort both strings: O(n log n). OR count character frequencies: O(n). If `freq1 == freq2` → anagram. Same approach for "all anagrams in a string" using sliding window.',C.purple],
+  ['🎯','Palindrome Check','Two pointers from both ends. Or: string equals its reverse. OR use `StringBuilder(s).reverse().toString()`. Note: `s.equals(reverse)` is O(n).',C.violet],
+  ['⚠️','String Comparison in Java','Never use `==` to compare strings in Java (compares references). Always use `.equals()` or `.compareTo()`. Classic beginner bug.',C.red],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 13 Sorting ──────────────────────────────────────────
+document.getElementById('sortTips').innerHTML=[
+  ['📊','Sort First, Then Think','If you\'re struggling with a problem, try sorting the input first. It often reduces a complex problem to a simple two-pointer or greedy solution.',C.amber],
+  ['🎯','Custom Sort','In Java: `Arrays.sort(arr, (a,b) -> a[1]-b[1])` sorts by second element. Use this for sorting intervals by end time, jobs by profit, etc.',C.blue],
+  ['⚡','Counting Sort for Small Range','If values are in range [0, k] with k small (e.g., k ≤ 100000), Counting Sort runs in O(n+k) — faster than O(n log n) comparison sort.',C.green],
+  ['🔢','Sort Trick for Anagrams','Group anagrams: sort each string → use sorted string as HashMap key. All anagrams of "eat" produce "aet" → group them together.',C.purple],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 14 Greedy ───────────────────────────────────────────
+document.getElementById('greedyTips').innerHTML=[
+  ['⚡','Greedy = Local Optimal → Global Optimal','Greedy works when: making the locally best choice at each step never makes the global answer worse. Prove this with an "exchange argument".',C.green],
+  ['🔑','Classic Greedy Signals','Activity Selection → sort by end time, always pick earliest ending. Huffman Coding → always combine two smallest. Fractional Knapsack → sort by value/weight.',C.amber],
+  ['🎯','When Greedy FAILS','0/1 Knapsack (can\'t take fractions) → use DP. Coin Change with arbitrary coins → use DP. Whenever "taking the best now" can hurt you later, use DP instead.',C.red],
+  ['🌲','Greedy + Sorting','Almost every greedy algorithm starts with sorting. "Sort by X, then greedily pick" is a very common pattern. Think: what property to sort by?',C.blue],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Part 15 Strategy ─────────────────────────────────────────
+document.getElementById('stratTips').innerHTML=[
+  ['🎯','Always Solve Brute Force First','Start with the most obvious O(n²) or O(n³) solution. Write it, verify it\'s correct, THEN optimize. Never start optimizing before you have a working solution.',C.amber],
+  ['🗣️','Think Out Loud','Interviewers don\'t just want the answer — they want to see HOW you think. Say every thought out loud. "I notice this looks like a sliding window because..."',C.purple],
+  ['📝','Write State Before Code','Before writing any code, write: (1) What is my state? (2) What is my recurrence? (3) What are my base cases? Code is just translating this to Java.',C.green],
+  ['⏱️','Manage Contest Time','In a 90-min interview: 10 min reading + 15 min brute force + 20 min optimize + 30 min code + 15 min test. Don\'t spend 45 min stuck. Move on, come back.',C.blue],
+  ['🐛','Test With Small Cases','Before claiming you\'re done: trace your code manually on the example. Catch off-by-ones, wrong base cases, and wrong returns before the interviewer does.',C.red],
+  ['💬','Communicate Edge Cases','After your solution works on the example, say: "Let me also check edge cases: empty array, n=1, all same values, all negative..." This shows thoroughness.',C.violet],
+  ['🔄','If Stuck, Try These','1. Draw a picture. 2. Try a different data structure. 3. Try sorting the input. 4. Try binary search on the answer. 5. Ask: "what information do I need to make each decision?"',C.orange],
+  ['🚀','Know Your Java Collections','ArrayList (dynamic array), LinkedList (queue/deque), HashMap/HashSet (O(1) lookup), PriorityQueue (heap), TreeMap (sorted map). Know which is O(1) vs O(log n).',C.green],
+].map(([i,t,b,c])=>card(i,t,b,c)).join('');
+
+// ── Golden Rules ─────────────────────────────────────────────
+const GOLDEN=[
+  'Read the problem twice. Misunderstanding = wasted time.',
+  'Check constraints FIRST. They tell you what algorithm to use.',
+  'Always start with brute force. Optimize only after it\'s correct.',
+  'O(n log n) usually means: sort first, then linear scan.',
+  'When stuck: HashMap, Sort, Two Pointers, or Sliding Window.',
+  'DP = Recursion + Cache. Recognise overlapping subproblems.',
+  'BFS for shortest path. DFS for everything else (connected components, paths).',
+  'Stack for "undo last action" or "next greater element" problems.',
+  'Greedy works when local optimal = global optimal. Otherwise, use DP.',
+  'Practice daily. One problem per day beats 10 problems once a week.',
+];
+document.getElementById('goldenRules').innerHTML=GOLDEN.map(function(r,i){
+  return '<div style="display:flex;gap:0.6rem;align-items:flex-start;font-size:0.82rem;color:var(--text-2);">'
+    + '<span style="color:var(--accent4);font-weight:800;flex-shrink:0">' + (i+1) + '.</span>'
+    + '<span>' + esc(r) + '</span>'
+    + '</div>';
+}).join('');
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

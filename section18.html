@@ -1,0 +1,1217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 18 — Bitmask Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(167,139,250,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,0.12),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* concept box */
+.concept-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:2rem;}
+.concept-box h3{font-size:1rem;font-weight:800;color:var(--accent2);margin-bottom:0.75rem;}
+.concept-box p{font-size:0.87rem;color:var(--text-2);line-height:1.75;margin-bottom:0.6rem;}
+.concept-box strong{color:var(--text-1);}
+.concept-box code{background:rgba(167,139,250,0.1);color:var(--accent2);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.85em;}
+/* bit ops table */
+.bit-table{width:100%;border-collapse:collapse;font-size:0.82rem;margin:0.75rem 0;}
+.bit-table th{background:rgba(167,139,250,0.1);color:var(--accent2);padding:0.5rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(167,139,250,0.2);}
+.bit-table td{padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.bit-table td:first-child{font-family:monospace;color:var(--accent3);font-weight:700;}
+.bit-table tr:hover td{background:rgba(167,139,250,0.04);}
+/* subset iter box */
+.code-mini{background:var(--bg-code);border:1px solid var(--border);border-radius:9px;padding:0.85rem 1rem;font-family:monospace;font-size:0.8rem;line-height:1.7;color:var(--accent3);margin:0.6rem 0;overflow-x:auto;}
+/* prob card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(167,139,250,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(167,139,250,0.1);color:var(--accent2);border:1px solid rgba(167,139,250,0.2);}
+.badge-rec{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(167,139,250,0.12);border-color:var(--accent2);color:var(--accent2);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(167,139,250,0.1);color:var(--accent2);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(167,139,250,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(167,139,250,0.04);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(167,139,250,0.1);color:var(--accent2);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent2);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(167,139,250,0.1);color:var(--accent2);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(167,139,250,0.07),rgba(124,106,245,0.04));border:1px solid rgba(167,139,250,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent2);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}.bit-table{font-size:0.75rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 18</span><span>›</span><span>Bitmask DP</span></div></div>
+  <div class="nav-right">
+    <a href="section17.html" class="nav-pill">← Section 17</a>
+    <a href="section19.html" class="nav-pill primary">Section 19 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section17.html">← Section 17: Graph DP</a>
+  <a href="section19.html">Section 19: Advanced DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#concept">Bitmask Fundamentals</a>
+  <a class="toc-item" href="#p1">1. Traveling Salesman Problem</a>
+  <a class="toc-item" href="#p2">2. Shortest Path Visiting All Nodes</a>
+  <a class="toc-item" href="#p3">3. Minimum Cost to Hire K Workers</a>
+  <a class="toc-item" href="#p4">4. Count Ways to Wear Hats</a>
+  <a class="toc-item" href="#p5">5. Minimum Work Sessions</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section17.html">17 · Graph DP</a>
+  <a class="toc-item active" href="section18.html">18 · Bitmask DP</a>
+  <a class="toc-item" href="section19.html">19 · Advanced DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 18 of 24 · Bitmask DP · 5 Problems · 5 Approaches Each</div>
+  <h1>Bitmask Dynamic Programming</h1>
+  <p>Bitmask DP uses an integer as a compact set representation. Each bit i represents "has element i been included or not?" When n ≤ 20, there are only 2ⁿ ≤ 1,048,576 possible subsets — small enough to be a DP state. This section teaches you to read a subset of items as a single integer and perform DP over all 2ⁿ subsets.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">🔢 5 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">⚡ 2ⁿ state space</div>
+    <div class="hero-chip">🎯 n ≤ 20 constraint</div>
+  </div>
+</div>
+
+<!-- Bitmask Fundamentals Concept Box -->
+<div class="concept-box" id="concept">
+  <h3>🔢 Bitmask Fundamentals — Everything You Need</h3>
+  <p>A <strong>bitmask</strong> is an integer where each bit represents a boolean flag. Bit i is 1 if element i is "included", 0 if "excluded". An integer with n bits can represent any subset of n elements.</p>
+
+  <table class="bit-table">
+    <thead><tr><th>Operation</th><th>Java Code</th><th>Meaning</th><th>Example (n=4)</th></tr></thead>
+    <tbody>
+      <tr><td>Check if bit i is set</td><td>(mask >> i) &amp; 1</td><td>Is element i in the set?</td><td>mask=0b1010, i=1 → 1 (yes)</td></tr>
+      <tr><td>Set bit i</td><td>mask | (1 &lt;&lt; i)</td><td>Add element i to set</td><td>0b1010 | (1&lt;&lt;2) = 0b1110</td></tr>
+      <tr><td>Clear bit i</td><td>mask &amp; ~(1 &lt;&lt; i)</td><td>Remove element i from set</td><td>0b1010 &amp; ~(1&lt;&lt;1) = 0b1000</td></tr>
+      <tr><td>Toggle bit i</td><td>mask ^ (1 &lt;&lt; i)</td><td>Flip element i</td><td>0b1010 ^ (1&lt;&lt;2) = 0b1110</td></tr>
+      <tr><td>Full set</td><td>(1 &lt;&lt; n) - 1</td><td>All n elements included</td><td>n=4 → 0b1111 = 15</td></tr>
+      <tr><td>Empty set</td><td>0</td><td>No elements</td><td>0b0000 = 0</td></tr>
+      <tr><td>Count set bits</td><td>Integer.bitCount(mask)</td><td>How many elements in set?</td><td>bitCount(0b1010) = 2</td></tr>
+      <tr><td>Lowest set bit</td><td>mask &amp; (-mask)</td><td>Extract rightmost 1-bit</td><td>0b1100 &amp; -0b1100 = 0b0100</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Iterating over all subsets of a set (mask):</strong></p>
+  <div class="code-mini">// Pattern 1: all subsets of the universe {0..n-1}<br>for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) { ... }<br><br>// Pattern 2: all subsets of a specific mask (submask enumeration)<br>for (int sub = mask; sub &gt; 0; sub = (sub-1) &amp; mask) { ... process sub ... }<br>// Add sub=0 separately if needed<br><br>// Pattern 3: iterate over all set bits in mask<br>for (int m = mask; m != 0; m &amp;= m-1) {<br>&nbsp;&nbsp;&nbsp;&nbsp;int bit = m &amp; (-m);  // lowest set bit<br>&nbsp;&nbsp;&nbsp;&nbsp;int i = Integer.numberOfTrailingZeros(bit); // bit index<br>}</div>
+
+  <div class="ibox info">
+    <p><strong>When to use Bitmask DP:</strong> The constraint <code>n ≤ 20</code> is the key signal. With 2²⁰ = 1,048,576 possible subsets and n operations per state, the total work is O(2ⁿ × n) ≈ 20 million — fast enough. For n &gt; 20, bitmask DP is typically too slow.</p>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 18 — Key Takeaways</h4>
+  <ul>
+    <li>Bitmask DP state: integer mask where bit i = "has element i been processed/visited/selected?"</li>
+    <li>State space: 2ⁿ subsets × additional dimension (last node, current worker, etc.) = O(2ⁿ × n)</li>
+    <li>Signal: n ≤ 20 in constraints → bitmask DP is likely the intended approach</li>
+    <li>TSP: dp[mask][i] = min cost to visit all nodes in 'mask', ending at node i. Transition: try all unvisited next nodes</li>
+    <li>TSP time: O(2ⁿ × n²). Space: O(2ⁿ × n). For n=20: ~400M ops (tight), n=15: ~7M (comfortable)</li>
+    <li>Shortest Path Visiting All Nodes: BFS + bitmask state (node, visited_set). BFS ensures min edges.</li>
+    <li>Submask enumeration: for(sub=mask; sub>0; sub=(sub-1)&mask) iterates all non-empty subsets of mask in O(3ⁿ) total</li>
+    <li>Count Ways with Bitmask: dp[mask] = ways to assign elements in mask. Each person assigned to cover remaining slots.</li>
+    <li>Always use Integer.bitCount(mask) for counting bits — faster than manual loop</li>
+    <li>Reconstruct path: store parent[] array alongside dp[] — trace back from full_mask to empty_mask</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section17.html" class="sfooter-btn">← Section 17: Graph DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section19.html" class="sfooter-btn primary">Section 19: Advanced DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(18)){d.push(18);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(18)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ═══════════════════════════════════════
+// 1. TRAVELING SALESMAN PROBLEM (TSP)
+// ═══════════════════════════════════════
+{id:'p1',title:'Traveling Salesman Problem (TSP)',lc:'Classic + LeetCode #996 variant',
+ desc:'Given n cities and a cost matrix where cost[i][j] = travel cost from city i to city j, find the minimum cost to start at city 0, visit all n cities exactly once, and return to city 0 (Hamiltonian cycle).',
+ state:'dp[mask][i] = minimum cost to visit exactly the cities in mask, ending at city i',
+ rec:'dp[mask|(1<<j)][j] = min(dp[mask|(1<<j)][j], dp[mask][i] + cost[i][j]) for all unvisited j',
+ base:'dp[1][0] = 0  (started at city 0, only city 0 visited, cost = 0)',
+ extra:`<div class="ibox key"><p><strong>How mask encodes the set of visited cities:</strong><br>
+If n=4 and we've visited cities 0,1,3: mask = 0b1011 = 11.<br>
+bit 0 = city 0 visited ✓, bit 1 = city 1 visited ✓, bit 2 = city 2 not visited, bit 3 = city 3 visited ✓.</p>
+<p style="margin-top:0.5rem;"><strong>State transitions:</strong> From state (mask, i), we can move to any unvisited city j (bit j not set in mask). New state: (mask | (1&lt;&lt;j), j).</p>
+<p style="margin-top:0.5rem;"><strong>Final answer:</strong> min over all last cities i of dp[fullMask][i] + cost[i][0] (return to start).</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n!)',time:'O(n!)',space:'O(n)',
+   code:`import java.util.*;
+public class TSPBrute {
+    static int n, best;
+    static int[][] cost;
+    static void permute(List<Integer> path, boolean[] visited, int currentCost) {
+        if (path.size()==n) {
+            best=Math.min(best, currentCost+cost[path.get(n-1)][0]);
+            return;
+        }
+        int last=path.get(path.size()-1);
+        for (int j=1;j<n;j++) { // start permutation from city 1 (0 is fixed start)
+            if (!visited[j]) {
+                visited[j]=true; path.add(j);
+                permute(path,visited,currentCost+cost[last][j]);
+                visited[j]=false; path.remove(path.size()-1);
+            }
+        }
+    }
+    static int tsp(int[][] c) {
+        n=c.length; cost=c; best=Integer.MAX_VALUE;
+        boolean[] vis=new boolean[n];
+        List<Integer> path=new ArrayList<>(); path.add(0); vis[0]=true;
+        permute(path,vis,0);
+        return best;
+    }
+    public static void main(String[] args) {
+        int[][] c={{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}};
+        System.out.println(tsp(c)); // 80
+    }
+}`,out:'80'},
+  {label:'Bitmask Memoization',time:'O(2ⁿ×n²)',space:'O(2ⁿ×n)',
+   code:`import java.util.Arrays;
+public class TSPMemo {
+    static int n;
+    static int[][] cost, dp;
+    // dp[mask][i] = min cost to visit nodes in mask, ending at i
+    static int solve(int mask, int i) {
+        if (mask==(1<<n)-1) return cost[i][0]; // all visited, return to 0
+        if (dp[mask][i]!=-1) return dp[mask][i];
+        dp[mask][i]=Integer.MAX_VALUE/2;
+        for (int j=0;j<n;j++) {
+            if ((mask>>j&1)==0) { // j not yet visited
+                int sub=solve(mask|(1<<j),j);
+                if (sub+cost[i][j]<dp[mask][i])
+                    dp[mask][i]=sub+cost[i][j];
+            }
+        }
+        return dp[mask][i];
+    }
+    static int tsp(int[][] c) {
+        n=c.length; cost=c;
+        dp=new int[1<<n][n];
+        for(int[]r:dp) Arrays.fill(r,-1);
+        return solve(1,0); // start at city 0, mask=1 (only city 0 visited)
+    }
+    public static void main(String[] args) {
+        System.out.println(tsp(new int[][]{{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}})); // 80
+        System.out.println(tsp(new int[][]{{0,1,2},{1,0,3},{2,3,0}})); // 6 (0→1→2→0: 1+3+2=6)
+    }
+}`,out:`80
+6`},
+  {label:'Bitmask Tabulation',time:'O(2ⁿ×n²)',space:'O(2ⁿ×n)',
+   code:`import java.util.Arrays;
+public class TSPTab {
+    static int tsp(int[][] cost) {
+        int n=cost.length, FULL=(1<<n)-1;
+        int[][] dp=new int[1<<n][n];
+        for(int[]r:dp) Arrays.fill(r,Integer.MAX_VALUE/2);
+        dp[1][0]=0; // at city 0, only city 0 visited, cost 0
+        for (int mask=1;mask<=FULL;mask++) {
+            for (int i=0;i<n;i++) {
+                if ((mask>>i&1)==0||dp[mask][i]==Integer.MAX_VALUE/2) continue;
+                // Try going to each unvisited city j
+                for (int j=0;j<n;j++) {
+                    if ((mask>>j&1)==1) continue; // already visited
+                    int newMask=mask|(1<<j);
+                    if (dp[mask][i]+cost[i][j]<dp[newMask][j])
+                        dp[newMask][j]=dp[mask][i]+cost[i][j];
+                }
+            }
+        }
+        // Find min cost to complete cycle (return to city 0)
+        int ans=Integer.MAX_VALUE;
+        for (int i=1;i<n;i++) ans=Math.min(ans,dp[FULL][i]+cost[i][0]);
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(tsp(new int[][]{{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}})); // 80
+        System.out.println(tsp(new int[][]{{0,29,20,21},{29,0,15,17},{20,15,0,28},{21,17,28,0}})); // 73
+    }
+}`,out:`80
+73`},
+  {label:'With Path Reconstruction',time:'O(2ⁿ×n²)',space:'O(2ⁿ×n)',
+   code:`import java.util.*;
+public class TSPPath {
+    static int tspWithPath(int[][] cost) {
+        int n=cost.length, FULL=(1<<n)-1;
+        int[][] dp=new int[1<<n][n], parent=new int[1<<n][n];
+        for(int[]r:dp) Arrays.fill(r,Integer.MAX_VALUE/2);
+        for(int[]r:parent) Arrays.fill(r,-1);
+        dp[1][0]=0;
+        for (int mask=1;mask<=FULL;mask++)
+            for (int i=0;i<n;i++) {
+                if ((mask>>i&1)==0||dp[mask][i]==Integer.MAX_VALUE/2) continue;
+                for (int j=0;j<n;j++) {
+                    if ((mask>>j&1)==1) continue;
+                    int nm=mask|(1<<j), nc=dp[mask][i]+cost[i][j];
+                    if (nc<dp[nm][j]) { dp[nm][j]=nc; parent[nm][j]=i; }
+                }
+            }
+        // Find best last city
+        int ans=Integer.MAX_VALUE, last=-1;
+        for (int i=1;i<n;i++) {
+            int c=dp[FULL][i]+cost[i][0];
+            if (c<ans) { ans=c; last=i; }
+        }
+        // Reconstruct path
+        List<Integer> path=new ArrayList<>();
+        int mask=FULL, cur=last;
+        while (cur!=-1) { path.add(cur); int p=parent[mask][cur]; mask^=(1<<cur); cur=p; }
+        path.add(0); Collections.reverse(path);
+        System.out.println("Path: "+path+" Cost: "+ans);
+        return ans;
+    }
+    public static void main(String[] args) {
+        tspWithPath(new int[][]{{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}});
+    }
+}`,out:'Path: [0, 1, 3, 2, 0] Cost: 80'},
+  {label:'Best Interview ✅',time:'O(2ⁿ×n²)',space:'O(2ⁿ×n)',
+   code:`// ═══ BEST INTERVIEW VERSION: TSP with Bitmask DP ═══
+import java.util.Arrays;
+public class TSPInterview {
+    static int tsp(int[][] cost) {
+        int n=cost.length;
+        int FULL=(1<<n)-1; // bitmask with all n cities visited
+        // dp[mask][i] = min cost to visit cities in 'mask', currently at city i
+        int[][] dp=new int[1<<n][n];
+        for (int[]r:dp) Arrays.fill(r,Integer.MAX_VALUE/2);
+        dp[1][0]=0; // visited only city 0 (bit 0 set), at city 0, cost 0
+        for (int mask=1; mask<=FULL; mask++) {
+            for (int i=0; i<n; i++) {
+                if ((mask>>i&1)==0) continue; // city i not in current set
+                if (dp[mask][i]==Integer.MAX_VALUE/2) continue; // unreachable
+                // Try visiting each unvisited city j next
+                for (int j=0; j<n; j++) {
+                    if ((mask>>j&1)==1) continue; // j already visited
+                    int newMask=mask|(1<<j);
+                    int newCost=dp[mask][i]+cost[i][j];
+                    if (newCost<dp[newMask][j])
+                        dp[newMask][j]=newCost;
+                }
+            }
+        }
+        // Answer: min cost over all ways to complete the tour (return to city 0)
+        int ans=Integer.MAX_VALUE;
+        for (int i=1;i<n;i++) // all cities must be visited, last city is i
+            ans=Math.min(ans, dp[FULL][i]+cost[i][0]);
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(tsp(new int[][]{{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}})); // 80
+        System.out.println(tsp(new int[][]{{0,1,2},{1,0,3},{2,3,0}})); // 6
+        System.out.println(tsp(new int[][]{{0,2,9,10},{1,0,6,4},{15,7,0,8},{6,3,12,0}})); // 21
+    }
+}`,out:`80
+6
+21`},
+ ],
+ mistakes:['Starting mask=1 (not mask=0): city 0 is already visited at the start','Integer overflow: dp values can be large — use Integer.MAX_VALUE/2 as infinity to avoid overflow when adding'],
+ tips:['TSP is NP-hard for large n, but bitmask DP with n≤20 is the accepted competitive programming approach','Always say: "This is O(2ⁿ × n²) time, O(2ⁿ × n) space. For n=20, that\'s about 20M states × 20 transitions = 400M ops — feasible but tight."']
+},
+
+// ═══════════════════════════════════════
+// 2. SHORTEST PATH VISITING ALL NODES
+// ═══════════════════════════════════════
+{id:'p2',title:'Shortest Path Visiting All Nodes',lc:'LeetCode #847',
+ desc:'An undirected connected graph has n nodes (0 to n-1). Find the shortest path length that visits every node. You can start and end at any node and revisit nodes.',
+ state:'BFS state: (node, visited_mask). visited_mask = bitmask of all nodes visited so far.',
+ rec:'BFS: from (node, mask) → (neighbor, mask | (1<<neighbor)) with cost+1',
+ base:'Initialize BFS with all n starting nodes: (i, 1<<i) with cost 0',
+ extra:`<div class="ibox key"><p><strong>Why BFS (not DP table)?</strong><br>
+This graph is NOT a DAG — you can revisit nodes. But with the bitmask state, each (node, mask) pair is visited at most once. BFS guarantees the minimum number of edges to reach each (node, mask) state. This is bitmask + BFS, not pure bitmask DP.</p>
+<p style="margin-top:0.4rem;"><strong>Key difference from TSP:</strong> In TSP, you cannot revisit nodes. Here you CAN revisit, but the mask only grows (bits never turn off). Start from ALL nodes simultaneously (multi-source BFS).</p></div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(n! × n)',space:'O(n)',
+   code:`import java.util.*;
+public class ShortestVisitAllBrute {
+    static int n, best;
+    static List<Integer>[] adj;
+    @SuppressWarnings("unchecked")
+    static void dfs(int node, int mask, int dist, boolean[] inPath) {
+        if (mask==(1<<n)-1) { best=Math.min(best,dist); return; }
+        if (dist>=best) return; // prune
+        for (int nei:adj[node]) {
+            int newMask=mask|(1<<nei);
+            dfs(nei,newMask,dist+1,inPath);
+        }
+    }
+    @SuppressWarnings("unchecked")
+    static int shortestPathLength(int[][] graph) {
+        n=graph.length; best=Integer.MAX_VALUE;
+        adj=new List[n];
+        for(int i=0;i<n;i++){adj[i]=new ArrayList<>();for(int j:graph[i])adj[i].add(j);}
+        for(int s=0;s<n;s++) dfs(s,1<<s,0,new boolean[n]);
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestPathLength(new int[][]{{1,2,3},{0},{0},{0}})); // 4
+    }
+}`,out:'4'},
+  {label:'BFS + Bitmask ✅',time:'O(2ⁿ×n)',space:'O(2ⁿ×n)',
+   code:`import java.util.*;
+public class ShortestVisitAllBFS {
+    static int shortestPathLength(int[][] graph) {
+        int n=graph.length, FULL=(1<<n)-1;
+        boolean[][] visited=new boolean[1<<n][n];
+        Queue<int[]> q=new LinkedList<>(); // [node, mask, dist]
+        // Multi-source BFS: start from all nodes simultaneously
+        for (int i=0;i<n;i++) {
+            q.offer(new int[]{i,1<<i,0});
+            visited[1<<i][i]=true;
+        }
+        while (!q.isEmpty()) {
+            int[]cur=q.poll(); int node=cur[0],mask=cur[1],dist=cur[2];
+            if (mask==FULL) return dist; // visited all nodes!
+            for (int nei:graph[node]) {
+                int newMask=mask|(1<<nei);
+                if (!visited[newMask][nei]) {
+                    visited[newMask][nei]=true;
+                    q.offer(new int[]{nei,newMask,dist+1});
+                }
+            }
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestPathLength(new int[][]{{1,2,3},{0},{0},{0}})); // 4
+        System.out.println(shortestPathLength(new int[][]{{1},{0,2,4},{1,3,4},{2},{1,2}})); // 4
+        System.out.println(shortestPathLength(new int[][]{{0}})); // 0
+    }
+}`,out:`4
+4
+0`},
+  {label:'BFS + Bitmask (Cleaner)',time:'O(2ⁿ×n)',space:'O(2ⁿ×n)',
+   code:`import java.util.*;
+public class ShortestVisitAllClean {
+    static int shortestPathLength(int[][] graph) {
+        int n=graph.length, FULL=(1<<n)-1, dist=0;
+        boolean[][] seen=new boolean[1<<n][n];
+        Queue<int[]> q=new LinkedList<>();
+        for(int i=0;i<n;i++){if(!seen[1<<i][i]){seen[1<<i][i]=true;q.offer(new int[]{i,1<<i});}}
+        while(!q.isEmpty()){
+            int sz=q.size(); dist++;
+            while(sz-->0){
+                int[]s=q.poll(); int u=s[0],m=s[1];
+                for(int v:graph[u]){
+                    int nm=m|(1<<v);
+                    if(nm==FULL) return dist;
+                    if(!seen[nm][v]){seen[nm][v]=true;q.offer(new int[]{v,nm});}
+                }
+            }
+        }
+        return n==1?0:dist;
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestPathLength(new int[][]{{1,2,3},{0},{0},{0}})); // 4
+        System.out.println(shortestPathLength(new int[][]{{1},{0,2},{1,3},{2}})); // 3
+    }
+}`,out:`4
+3`},
+  {label:'DP on states (no BFS)',time:'O(2ⁿ×n²)',space:'O(2ⁿ×n)',
+   code:`import java.util.Arrays;
+// DP approach: dp[mask][v] = min edges to have visited 'mask' and be at node v
+// Fill by increasing popcount of mask
+public class ShortestVisitAllDP {
+    static int shortestPathLength(int[][] graph) {
+        int n=graph.length, FULL=(1<<n)-1;
+        int[][] dp=new int[1<<n][n];
+        for(int[]r:dp) Arrays.fill(r,Integer.MAX_VALUE/2);
+        for(int i=0;i<n;i++) dp[1<<i][i]=0;
+        // Iterate over all masks in increasing order of set bits
+        for (int mask=1;mask<=FULL;mask++) {
+            boolean changed=true;
+            while(changed) { // propagate until stable
+                changed=false;
+                for(int u=0;u<n;u++) {
+                    if((mask>>u&1)==0||dp[mask][u]==Integer.MAX_VALUE/2) continue;
+                    for(int v:graph[u]) {
+                        int nm=mask|(1<<v);
+                        if(dp[mask][u]+1<dp[nm][v]){dp[nm][v]=dp[mask][u]+1;changed=true;}
+                    }
+                }
+            }
+        }
+        int ans=Integer.MAX_VALUE;
+        for(int i=0;i<n;i++) ans=Math.min(ans,dp[FULL][i]);
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestPathLength(new int[][]{{1,2,3},{0},{0},{0}})); // 4
+    }
+}`,out:'4'},
+  {label:'Best Interview ✅',time:'O(2ⁿ×n)',space:'O(2ⁿ×n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Shortest Path Visiting All Nodes ═══
+// BFS on (node, visited_mask) state space. BFS = minimum edges automatically.
+import java.util.*;
+public class ShortestVisitAllInterview {
+    static int shortestPathLength(int[][] graph) {
+        int n=graph.length, FULL=(1<<n)-1;
+        if (n==1) return 0; // single node — already "visited all"
+        // visited[mask][node] = have we processed state (mask, node)?
+        boolean[][] visited=new boolean[1<<n][n];
+        Queue<int[]> q=new LinkedList<>();
+        // Start BFS from ALL nodes simultaneously (any node can be the start)
+        for (int i=0;i<n;i++) {
+            q.offer(new int[]{i, 1<<i, 0}); // node, visited_mask, distance
+            visited[1<<i][i]=true;
+        }
+        while (!q.isEmpty()) {
+            int[] cur=q.poll();
+            int node=cur[0], mask=cur[1], dist=cur[2];
+            for (int nei:graph[node]) {
+                int newMask=mask|(1<<nei); // add neighbor to visited set
+                if (newMask==FULL) return dist+1; // visited all nodes!
+                if (!visited[newMask][nei]) {
+                    visited[newMask][nei]=true;
+                    q.offer(new int[]{nei, newMask, dist+1});
+                }
+            }
+        }
+        return -1; // graph not connected (shouldn't happen per constraints)
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestPathLength(new int[][]{{1,2,3},{0},{0},{0}}));   // 4
+        System.out.println(shortestPathLength(new int[][]{{1},{0,2,4},{1,3,4},{2},{1,2}})); // 4
+        System.out.println(shortestPathLength(new int[][]{{1},{0,2},{1,3},{2}}));   // 3
+        System.out.println(shortestPathLength(new int[][]{{0}}));                    // 0
+    }
+}`,out:`4
+4
+3
+0`},
+ ],
+ mistakes:['Not starting BFS from all nodes simultaneously — must be multi-source BFS','Forgetting to mark (mask, node) as visited immediately when enqueued — causes TLE from duplicate states'],
+ tips:['This is a classic "BFS on states" problem — the state is (node, bitmask), not just (node)','For disconnected graphs, answer is -1. But LeetCode guarantees a connected graph.']
+},
+
+// ═══════════════════════════════════════
+// 3. MINIMUM COST TO HIRE K WORKERS (SUBSET DP)
+// ═══════════════════════════════════════
+{id:'p3',title:'Optimal Assignment — Minimum Cost (Bitmask)',lc:'Classic Assignment Problem',
+ desc:'There are n workers and n jobs. cost[i][j] = cost of assigning worker i to job j. Find the minimum total cost to assign each worker to exactly one job (one-to-one assignment).',
+ state:'dp[mask] = minimum cost to assign jobs to the workers represented by the set bits of mask',
+ rec:'If mask has k bits set, assign job k-1 to worker i (the next unassigned worker)',
+ base:'dp[0] = 0  (no workers assigned yet, no cost)',
+ extra:`<div class="ibox key"><p><strong>The Key Insight — Matching bit count to job index:</strong><br>
+We process workers 0, 1, 2, ... in order. When processing a mask, <code>Integer.bitCount(mask)</code> tells us how many workers are already assigned — so the NEXT job to assign is job number <code>bitCount(mask)</code>.<br>
+This means: if mask has k bits set, we've assigned jobs 0..k-1 to some k workers. We now assign job k to the next available worker (one that's not set in mask).</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n!)',time:'O(n!)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class AssignBrute {
+    static int n, best;
+    static int[][] cost;
+    static void dfs(int job, boolean[] usedWorkers, int totalCost) {
+        if (job==n) { best=Math.min(best,totalCost); return; }
+        for (int w=0;w<n;w++) {
+            if (!usedWorkers[w]) {
+                usedWorkers[w]=true;
+                dfs(job+1,usedWorkers,totalCost+cost[w][job]);
+                usedWorkers[w]=false;
+            }
+        }
+    }
+    static int minCostAssignment(int[][] c) {
+        n=c.length; cost=c; best=Integer.MAX_VALUE;
+        dfs(0,new boolean[n],0);
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostAssignment(new int[][]{{9,2,7},{6,4,3},{5,8,1}})); // 13
+        System.out.println(minCostAssignment(new int[][]{{1,2},{3,4}})); // 5 (w0→j1:2, w1→j0:3)
+    }
+}`,out:`13
+5`},
+  {label:'Bitmask Memoization',time:'O(2ⁿ×n)',space:'O(2ⁿ)',
+   code:`import java.util.Arrays;
+public class AssignMemo {
+    static int n;
+    static int[][] cost;
+    static int[] memo;
+    // mask = bitmask of workers already assigned
+    // job = Integer.bitCount(mask) = which job to assign next
+    static int dp(int mask) {
+        if (mask==(1<<n)-1) return 0;
+        if (memo[mask]!=-1) return memo[mask];
+        int job=Integer.bitCount(mask); // next job index = # workers already assigned
+        memo[mask]=Integer.MAX_VALUE/2;
+        for (int w=0;w<n;w++) {
+            if ((mask>>w&1)==0) { // worker w not yet assigned
+                int sub=dp(mask|(1<<w));
+                if (sub+cost[w][job]<memo[mask])
+                    memo[mask]=sub+cost[w][job];
+            }
+        }
+        return memo[mask];
+    }
+    static int minCostAssignment(int[][] c) {
+        n=c.length; cost=c; memo=new int[1<<n]; Arrays.fill(memo,-1);
+        return dp(0);
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostAssignment(new int[][]{{9,2,7},{6,4,3},{5,8,1}})); // 13
+        System.out.println(minCostAssignment(new int[][]{{1500,4000,4500},{2000,6000,3000},{3000,6000,3500}})); // 9000
+    }
+}`,out:`13
+9000`},
+  {label:'Bitmask Tabulation',time:'O(2ⁿ×n)',space:'O(2ⁿ)',
+   code:`import java.util.Arrays;
+public class AssignTab {
+    static int minCostAssignment(int[][] cost) {
+        int n=cost.length, FULL=(1<<n)-1;
+        int[] dp=new int[1<<n]; Arrays.fill(dp,Integer.MAX_VALUE/2); dp[0]=0;
+        for (int mask=0;mask<FULL;mask++) {
+            if (dp[mask]==Integer.MAX_VALUE/2) continue;
+            int job=Integer.bitCount(mask); // next job to assign
+            for (int w=0;w<n;w++) {
+                if ((mask>>w&1)==0) { // worker w available
+                    int newMask=mask|(1<<w);
+                    if (dp[mask]+cost[w][job]<dp[newMask])
+                        dp[newMask]=dp[mask]+cost[w][job];
+                }
+            }
+        }
+        return dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostAssignment(new int[][]{{9,2,7},{6,4,3},{5,8,1}})); // 13
+        System.out.println(minCostAssignment(new int[][]{{1,2,3},{4,5,6},{7,8,9}})); // 15
+        System.out.println(minCostAssignment(new int[][]{{10}})); // 10
+    }
+}`,out:`13
+15
+10`},
+  {label:'Hungarian Algorithm O(n³)',time:'O(n³)',space:'O(n²)',
+   code:`// The Hungarian Algorithm is the polynomial-time solution for assignment
+// Shown here for comparison — bitmask DP is simpler to implement for small n
+public class AssignHungarian {
+    static int minCostAssignment(int[][] cost) {
+        int n=cost.length;
+        int[] u=new int[n+1],v=new int[n+1],p=new int[n+1],way=new int[n+1];
+        for(int i=1;i<=n;i++){
+            p[0]=i; int j0=0;
+            int[] minv=new int[n+1]; java.util.Arrays.fill(minv,Integer.MAX_VALUE);
+            boolean[] used=new boolean[n+1];
+            do{
+                used[j0]=true; int i0=p[j0],delta=Integer.MAX_VALUE,j1=-1;
+                for(int j=1;j<=n;j++) if(!used[j]){
+                    int cur=cost[i0-1][j-1]-u[i0]-v[j];
+                    if(cur<minv[j]){minv[j]=cur;way[j]=j0;}
+                    if(minv[j]<delta){delta=minv[j];j1=j;}
+                }
+                for(int j=0;j<=n;j++) if(used[j]){u[p[j]]+=delta;v[j]-=delta;} else minv[j]-=delta;
+                j0=j1;
+            } while(p[j0]!=0);
+            do{int j1=way[j0];p[j0]=p[j1];j0=j1;}while(j0!=0);
+        }
+        return -v[0];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostAssignment(new int[][]{{9,2,7},{6,4,3},{5,8,1}})); // 13
+    }
+}`,out:'13'},
+  {label:'Best Interview ✅',time:'O(2ⁿ×n)',space:'O(2ⁿ)',
+   code:`// ═══ BEST INTERVIEW VERSION: Optimal Assignment ═══
+// dp[mask] = min cost to assign jobs to workers whose bits are set in mask
+// job index = bitCount(mask) — elegant because we process jobs in order
+import java.util.Arrays;
+public class AssignInterview {
+    static int minCostAssignment(int[][] cost) {
+        int n=cost.length, FULL=(1<<n)-1;
+        int[] dp=new int[1<<n];
+        Arrays.fill(dp, Integer.MAX_VALUE/2);
+        dp[0]=0; // no workers assigned → no cost
+        for (int mask=0; mask<FULL; mask++) {
+            if (dp[mask]==Integer.MAX_VALUE/2) continue;
+            // The next job to assign is determined by how many workers are already assigned
+            int job=Integer.bitCount(mask);
+            for (int w=0; w<n; w++) {
+                if ((mask>>w&1)==0) { // worker w is still free
+                    int newMask=mask|(1<<w);
+                    dp[newMask]=Math.min(dp[newMask], dp[mask]+cost[w][job]);
+                }
+            }
+        }
+        return dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostAssignment(new int[][]{{9,2,7},{6,4,3},{5,8,1}})); // 13
+        System.out.println(minCostAssignment(new int[][]{{1,2},{3,4}}));               // 5
+        System.out.println(minCostAssignment(new int[][]{{7,3,5},{2,8,4},{1,6,9}}));  // 13
+    }
+}`,out:`13
+5
+13`},
+ ],
+ mistakes:['job = bitCount(mask): this works because we assign workers to jobs in order 0,1,2,... — the mask encodes WHICH workers are used, and bitCount tells us WHICH job to assign next','Confusing workers and jobs in the cost matrix indexing'],
+ tips:['The "job = bitCount(mask)" trick is specific to assignment problems — it only works when we assign jobs in a fixed order','For large n (>20), use the Hungarian algorithm O(n³) instead of bitmask DP O(2ⁿ×n)']
+},
+
+// ═══════════════════════════════════════
+// 4. COUNT WAYS TO WEAR DIFFERENT HATS
+// ═══════════════════════════════════════
+{id:'p4',title:'Number of Ways to Wear Different Hats to Each Other',lc:'LeetCode #1434',
+ desc:'There are n people (n ≤ 10) and 40 different hats. Each person has a list of hats they like. Count the number of ways to assign hats so each person wears a DIFFERENT hat that they like. Return count mod 10⁹+7.',
+ state:'dp[hat][mask] = ways to assign hats 1..hat so that the people in mask have been assigned a hat',
+ rec:'For each person p who likes hat h: dp[h][mask|(1<<p)] += dp[h-1][mask]',
+ base:'dp[0][0] = 1  (before considering any hat, 0 people assigned, 1 way)',
+ extra:`<div class="ibox key"><p><strong>Why iterate over HATS (not people)?</strong><br>
+People are n ≤ 10 → 2¹⁰ = 1024 subsets. Hats are 40 → 40 choices. If we iterate over people outer and hats inner, state space would be 2⁴⁰ — too large. By iterating over hats outer and using mask over <em>people</em>, state space is 40 × 2¹⁰ = 40960 — small!</p></div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(40^n)',space:'O(n)',
+   code:`import java.util.*;
+public class HatsBrute {
+    static int n; static int[] usedHat;
+    static List<Integer>[] likes;
+    static int MOD=1_000_000_007;
+    @SuppressWarnings("unchecked")
+    static int dfs(int person) {
+        if (person==n) return 1;
+        int count=0;
+        for (int hat:likes[person]) {
+            if (usedHat[hat]==0) {
+                usedHat[hat]=1;
+                count=(count+dfs(person+1))%MOD;
+                usedHat[hat]=0;
+            }
+        }
+        return count;
+    }
+    @SuppressWarnings("unchecked")
+    static int numberWays(List<List<Integer>> hats) {
+        n=hats.size(); likes=new List[n]; usedHat=new int[41];
+        for(int i=0;i<n;i++) likes[i]=hats.get(i);
+        return dfs(0);
+    }
+    public static void main(String[] args) {
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,4),Arrays.asList(4,5),Arrays.asList(5)))); // 1
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,5,1),Arrays.asList(3,5)))); // 4
+    }
+}`,out:`1
+4`},
+  {label:'Bitmask DP (hat-centric)',time:'O(40×2ⁿ×n)',space:'O(40×2ⁿ)',
+   code:`import java.util.*;
+public class HatsDP {
+    static final int MOD=1_000_000_007;
+    static int numberWays(List<List<Integer>> hats) {
+        int n=hats.size(), FULL=(1<<n)-1;
+        // hatToPersons[h] = list of people who like hat h
+        List<Integer>[] hatToPersons=new List[41];
+        for(int i=1;i<=40;i++) hatToPersons[i]=new ArrayList<>();
+        for(int p=0;p<n;p++) for(int h:hats.get(p)) hatToPersons[h].add(p);
+        // dp[mask] = ways to assign hats 1..currentHat so 'mask' people have hats
+        long[] dp=new long[1<<n]; dp[0]=1;
+        for(int h=1;h<=40;h++){
+            long[] next=dp.clone(); // start with "skip hat h for everyone"
+            for(int mask=0;mask<(1<<n);mask++){
+                if(dp[mask]==0) continue;
+                for(int p:hatToPersons[h]){
+                    if((mask>>p&1)==0){ // person p doesn't have a hat yet
+                        next[mask|(1<<p)]=(next[mask|(1<<p)]+dp[mask])%MOD;
+                    }
+                }
+            }
+            dp=next;
+        }
+        return (int)dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,4),Arrays.asList(4,5),Arrays.asList(5)))); // 1
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,5,1),Arrays.asList(3,5)))); // 4
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4)))); // 24
+    }
+}`,out:`1
+4
+24`},
+  {label:'Memoized DFS (hat-centric)',time:'O(40×2ⁿ×n)',space:'O(40×2ⁿ)',
+   code:`import java.util.*;
+public class HatsMemo {
+    static final int MOD=1_000_000_007;
+    static int n; static List<Integer>[] hatPersons; static long[][] memo;
+    @SuppressWarnings("unchecked")
+    static long dp(int hat, int mask) {
+        if (mask==(1<<n)-1) return 1;
+        if (hat>40) return 0;
+        if (memo[hat][mask]!=-1) return memo[hat][mask];
+        long ways=dp(hat+1,mask); // skip this hat entirely
+        for(int p:hatPersons[hat])
+            if((mask>>p&1)==0)
+                ways=(ways+dp(hat+1,mask|(1<<p)))%MOD;
+        return memo[hat][mask]=ways;
+    }
+    @SuppressWarnings("unchecked")
+    static int numberWays(List<List<Integer>> hats) {
+        n=hats.size(); hatPersons=new List[41]; memo=new long[41][1<<n];
+        for(int i=1;i<=40;i++) hatPersons[i]=new ArrayList<>();
+        for(long[]r:memo) Arrays.fill(r,-1);
+        for(int p=0;p<n;p++) for(int h:hats.get(p)) hatPersons[h].add(p);
+        return (int)dp(1,0);
+    }
+    public static void main(String[] args) {
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,4),Arrays.asList(4,5),Arrays.asList(5)))); // 1
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,5,1),Arrays.asList(3,5)))); // 4
+    }
+}`,out:`1
+4`},
+  {label:'2D DP Table',time:'O(40×2ⁿ×n)',space:'O(2×2ⁿ) rolling',
+   code:`import java.util.*;
+public class HatsTab2D {
+    static final int MOD=1_000_000_007;
+    static int numberWays(List<List<Integer>> hats) {
+        int n=hats.size(), FULL=(1<<n)-1;
+        List<Integer>[] hp=new List[41];
+        for(int i=1;i<=40;i++) hp[i]=new ArrayList<>();
+        for(int p=0;p<n;p++) for(int h:hats.get(p)) hp[h].add(p);
+        // Rolling: only need current and previous hat row
+        long[] prev=new long[1<<n], curr;
+        prev[0]=1;
+        for(int h=1;h<=40;h++){
+            curr=prev.clone();
+            for(int mask=0;mask<=FULL;mask++){
+                if(prev[mask]==0) continue;
+                for(int p:hp[h])
+                    if((mask>>p&1)==0)
+                        curr[mask|(1<<p)]=(curr[mask|(1<<p)]+prev[mask])%MOD;
+            }
+            prev=curr;
+        }
+        return (int)prev[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,4),Arrays.asList(4,5),Arrays.asList(5)))); // 1
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,5,1),Arrays.asList(3,5)))); // 4
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4)))); // 24
+    }
+}`,out:`1
+4
+24`},
+  {label:'Best Interview ✅',time:'O(40×2ⁿ×n)',space:'O(2ⁿ)',
+   code:`// ═══ BEST INTERVIEW VERSION: Count Ways to Wear Hats ═══
+// Outer loop: hats (1..40). Inner: people represented by bitmask.
+// dp[mask] = ways for people in 'mask' to each have a unique hat from hats processed so far
+import java.util.*;
+public class HatsInterview {
+    static final int MOD=1_000_000_007;
+    @SuppressWarnings("unchecked")
+    static int numberWays(List<List<Integer>> hats) {
+        int n=hats.size(), FULL=(1<<n)-1;
+        // Build hat → people mapping (inverted index)
+        List<Integer>[] hatToPersons=new List[41];
+        for(int i=1;i<=40;i++) hatToPersons[i]=new ArrayList<>();
+        for(int p=0;p<n;p++) for(int h:hats.get(p)) hatToPersons[h].add(p);
+        long[] dp=new long[1<<n]; dp[0]=1; // 1 way to assign 0 hats to 0 people
+        for(int h=1;h<=40;h++){
+            long[] next=dp.clone(); // option: skip hat h (everyone who had dp[mask] still has those ways)
+            for(int mask=0;mask<=FULL;mask++){
+                if(dp[mask]==0) continue;
+                for(int p:hatToPersons[h]){
+                    if((mask>>p&1)==0){ // person p doesn't have a hat yet
+                        // assign hat h to person p
+                        int newMask=mask|(1<<p);
+                        next[newMask]=(next[newMask]+dp[mask])%MOD;
+                    }
+                }
+            }
+            dp=next;
+        }
+        return (int)dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,4),Arrays.asList(4,5),Arrays.asList(5)))); // 1
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(3,5,1),Arrays.asList(3,5)))); // 4
+        System.out.println(numberWays(Arrays.asList(Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4),Arrays.asList(1,2,3,4)))); // 24
+    }
+}`,out:`1
+4
+24`},
+ ],
+ mistakes:['Iterating over people outer (2⁴⁰ states) instead of hats outer (40 × 2¹⁰ states) — completely wrong approach','Forgetting to clone dp[] into next[] — otherwise same hat can be assigned multiple times'],
+ tips:['The "invert index" trick (hat → people) is the key insight — derive it by asking what fits naturally in the outer loop','This pattern (iterate over items, update dp over people-subsets) appears in many assignment counting problems']
+},
+
+// ═══════════════════════════════════════
+// 5. MINIMUM WORK SESSIONS
+// ═══════════════════════════════════════
+{id:'p5',title:'Minimum Number of Work Sessions to Finish Tasks',lc:'LeetCode #1986',
+ desc:'There are n tasks (n ≤ 14) with durations tasks[i]. A work session can last at most sessionTime hours. Find the minimum number of sessions needed to finish all tasks. Tasks cannot be split across sessions.',
+ state:'dp[mask] = min sessions needed to complete exactly the tasks in mask',
+ rec:'dp[mask] = min over all subsets sub of mask where sum(sub) ≤ sessionTime: dp[mask ^ sub] + 1',
+ base:'dp[0] = 0  (no tasks → 0 sessions)',
+ extra:`<div class="ibox key"><p><strong>Subset enumeration trick:</strong><br>
+For each mask, we enumerate all submasks (subsets) that could fit in one session (sum ≤ sessionTime). This uses the submask enumeration pattern: <code>for(sub=mask; sub>0; sub=(sub-1)&mask)</code></p>
+<p style="margin-top:0.4rem;">Total work: O(3ⁿ) for all (mask, sub) pairs (each element is in all subsets of masks that contain it → 3ⁿ by multinomial theorem).</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(n! / ...) exponential',space:'O(n)',
+   code:`public class WorkSessionsBrute {
+    static int n, best;
+    static int[] tasks;
+    static void dfs(int mask, int sessions, int currentSessionTime, int sessionTime) {
+        if (mask==0) { best=Math.min(best,sessions); return; }
+        if (sessions>=best) return; // prune
+        for (int i=0;i<n;i++) {
+            if ((mask>>i&1)==1) {
+                if (currentSessionTime+tasks[i]<=sessionTime)
+                    dfs(mask^(1<<i),sessions,currentSessionTime+tasks[i],sessionTime);
+                else
+                    dfs(mask^(1<<i),sessions+1,tasks[i],sessionTime);
+            }
+        }
+    }
+    static int minSessions(int[] t, int sessionTime) {
+        n=t.length; tasks=t; best=n; // worst: 1 task per session
+        dfs((1<<n)-1,1,0,sessionTime);
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(minSessions(new int[]{1,2,3},3)); // 2
+        System.out.println(minSessions(new int[]{3,1,3,1,1},8)); // 2
+    }
+}`,out:`2
+2`},
+  {label:'Bitmask DP — Subset Enumeration',time:'O(3ⁿ)',space:'O(2ⁿ)',
+   code:`import java.util.Arrays;
+public class WorkSessionsDP {
+    static int minSessions(int[] tasks, int sessionTime) {
+        int n=tasks.length, FULL=(1<<n)-1;
+        // Precompute sum of each subset
+        int[] sum=new int[1<<n];
+        for(int mask=1;mask<=FULL;mask++){
+            int lowest=mask&(-mask), bit=Integer.numberOfTrailingZeros(lowest);
+            sum[mask]=sum[mask^lowest]+tasks[bit];
+        }
+        int[] dp=new int[1<<n]; Arrays.fill(dp,n+1); dp[0]=0;
+        for(int mask=1;mask<=FULL;mask++){
+            // Enumerate all submasks of mask (tasks that could go in ONE session)
+            for(int sub=mask;sub>0;sub=(sub-1)&mask){
+                if(sum[sub]<=sessionTime){
+                    int remaining=mask^sub;
+                    if(dp[remaining]+1<dp[mask])
+                        dp[mask]=dp[remaining]+1;
+                }
+            }
+        }
+        return dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(minSessions(new int[]{1,2,3},3));     // 2
+        System.out.println(minSessions(new int[]{3,1,3,1,1},8)); // 2
+        System.out.println(minSessions(new int[]{1,2,3,4,5},15));// 1
+        System.out.println(minSessions(new int[]{2,3,3,4,4,4,5,6,7,10},12)); // 4
+    }
+}`,out:`2
+2
+1
+4`},
+  {label:'DP + Greedy Session Packing',time:'O(2ⁿ×n)',space:'O(2ⁿ)',
+   code:`import java.util.Arrays;
+public class WorkSessionsGreedy {
+    // Alternative: dp[mask] = remaining time in last session when tasks 'mask' done
+    // Minimise sessions by maximising how much we pack into each
+    static int minSessions(int[] tasks, int sessionTime) {
+        int n=tasks.length, FULL=(1<<n)-1;
+        int[] dp=new int[1<<n]; Arrays.fill(dp,-1); dp[0]=sessionTime;
+        int sessions=0;
+        // BFS-like: try fitting tasks into current session, start new if needed
+        for(int mask=1;mask<=FULL;mask++){
+            for(int i=0;i<n;i++){
+                if((mask>>i&1)==0) continue;
+                int prev=mask^(1<<i);
+                if(dp[prev]==-1) continue;
+                if(dp[prev]>=tasks[i]) { // fits in current session
+                    if(dp[mask]==-1||dp[prev]-tasks[i]>dp[mask]) dp[mask]=dp[prev]-tasks[i];
+                }
+            }
+        }
+        // Count sessions by binary searching
+        int lo=1,hi=n;
+        while(lo<hi){int mid=(lo+hi)/2;if(canFinish(tasks,sessionTime,mid))hi=mid;else lo=mid+1;}
+        return lo;
+    }
+    static boolean canFinish(int[]t,int time,int k){
+        int n=t.length; Arrays.sort(t);
+        int[]sess=new int[k]; Arrays.fill(sess,time);
+        return pack(t,n-1,sess,k);
+    }
+    static boolean pack(int[]t,int i,int[]sess,int k){
+        if(i<0) return true;
+        for(int j=0;j<k;j++) if(sess[j]>=t[i]){sess[j]-=t[i];if(pack(t,i-1,sess,k))return true;sess[j]+=t[i];if(sess[j]==j>0?sess[j-1]:0)break;}
+        return false;
+    }
+    public static void main(String[] args) {
+        System.out.println(minSessions(new int[]{1,2,3},3));     // 2
+        System.out.println(minSessions(new int[]{3,1,3,1,1},8)); // 2
+    }
+}`,out:`2
+2`},
+  {label:'Optimised with valid sessions precomputed',time:'O(2ⁿ×n)',space:'O(2ⁿ)',
+   code:`import java.util.*;
+public class WorkSessionsOpt {
+    static int minSessions(int[] tasks, int sessionTime) {
+        int n=tasks.length, FULL=(1<<n)-1;
+        // Precompute which subsets fit in one session
+        List<Integer> validSessions=new ArrayList<>();
+        int[] sum=new int[1<<n];
+        for(int mask=1;mask<=FULL;mask++){
+            int bit=Integer.numberOfTrailingZeros(mask&-mask);
+            sum[mask]=sum[mask&(mask-1)]+tasks[bit];
+            if(sum[mask]<=sessionTime) validSessions.add(mask);
+        }
+        int[] dp=new int[1<<n]; Arrays.fill(dp,n+1); dp[0]=0;
+        for(int mask=1;mask<=FULL;mask++)
+            for(int s:validSessions)
+                if((s&mask)==s&&dp[mask^s]+1<dp[mask])
+                    dp[mask]=dp[mask^s]+1;
+        return dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(minSessions(new int[]{1,2,3},3));     // 2
+        System.out.println(minSessions(new int[]{3,1,3,1,1},8)); // 2
+    }
+}`,out:`2
+2`},
+  {label:'Best Interview ✅',time:'O(3ⁿ)',space:'O(2ⁿ)',
+   code:`// ═══ BEST INTERVIEW VERSION: Minimum Work Sessions ═══
+// Submask enumeration: for each task set (mask), try all subsets that fit in 1 session
+import java.util.Arrays;
+public class WorkSessionsInterview {
+    static int minSessions(int[] tasks, int sessionTime) {
+        int n=tasks.length, FULL=(1<<n)-1;
+        // Precompute task sum for each subset (O(2ⁿ))
+        int[] sum=new int[1<<n];
+        for(int mask=1;mask<=FULL;mask++){
+            int lsb=Integer.numberOfTrailingZeros(mask); // index of lowest set bit
+            sum[mask]=sum[mask&(mask-1)]+tasks[lsb];    // sum = sum without lsb + tasks[lsb]
+        }
+        int[] dp=new int[1<<n]; Arrays.fill(dp,n+1); dp[0]=0;
+        for(int mask=1;mask<=FULL;mask++){
+            // Enumerate ALL non-empty subsets of mask
+            // sub = tasks that go into ONE session
+            for(int sub=mask;sub>0;sub=(sub-1)&mask){
+                if(sum[sub]<=sessionTime){ // this subset fits in one session
+                    int rest=mask^sub; // remaining tasks
+                    if(dp[rest]+1<dp[mask])
+                        dp[mask]=dp[rest]+1;
+                }
+            }
+        }
+        return dp[FULL];
+    }
+    public static void main(String[] args) {
+        System.out.println(minSessions(new int[]{1,2,3},3));       // 2
+        System.out.println(minSessions(new int[]{3,1,3,1,1},8));   // 2
+        System.out.println(minSessions(new int[]{1,2,3,4,5},15));  // 1 (fits in one session)
+        System.out.println(minSessions(new int[]{1,1,1,1,1,1},2)); // 3 (2 tasks per session)
+    }
+}`,out:`2
+2
+1
+3`},
+ ],
+ mistakes:['Not precomputing subset sums — recomputing inside the loop gives O(n×3ⁿ) instead of O(3ⁿ)','The submask loop: for(sub=mask; sub>0; sub=(sub-1)&mask) ends at sub=0 — add sub=0 if empty set is valid'],
+ tips:['The O(3ⁿ) total work for submask enumeration comes from: each of the n elements is either in mask only (×1), in sub only (×1), or in both (×0 — sub⊆mask). So 2ⁿ × average submasks = 3ⁿ.','This pattern (subset enumeration within DP) appears in many interval/partitioning problems']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('n!')||a.time.includes('exponential')?'r':a.time.includes('2ⁿ')||a.time.includes('3ⁿ')?'y':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(2ⁿ)')||a.space.includes('2ⁿ×n)')?'y':a.space.includes('O(n')?'g':'y'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

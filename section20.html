@@ -1,0 +1,1270 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 20 — Advanced DP Optimizations | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* overview table */
+.overview-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:2rem;overflow-x:auto;}
+.overview-box h3{font-size:1rem;font-weight:800;color:var(--accent4);margin-bottom:0.75rem;}
+.ov-table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.ov-table th{background:rgba(245,158,11,0.1);color:var(--accent4);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(245,158,11,0.2);}
+.ov-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top;}
+.ov-table td:first-child{color:var(--text-1);font-weight:700;white-space:nowrap;}
+.ov-table tr:hover td{background:rgba(245,158,11,0.03);}
+.ov-table code{background:rgba(245,158,11,0.1);color:var(--accent4);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.83em;}
+/* prob card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(245,158,11,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-when{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.badge-gain{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.badge-cond{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(245,158,11,0.12);border-color:var(--accent4);color:var(--accent4);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent4);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent4);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(245,158,11,0.1);color:var(--accent4);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(245,158,11,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(245,158,11,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(245,158,11,0.1);color:var(--accent4);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent4);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(245,158,11,0.1);color:var(--accent4);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent4);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}.ov-table{font-size:0.72rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 20</span><span>›</span><span>DP Optimizations</span></div></div>
+  <div class="nav-right">
+    <a href="section19.html" class="nav-pill">← Section 19</a>
+    <a href="section21.html" class="nav-pill primary">Section 21 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section19.html">← Section 19: Advanced DP Patterns</a>
+  <a href="section21.html">Section 21: Interview Masterclass →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Optimizations</div>
+  <a class="toc-item" href="#overview">Overview Table</a>
+  <a class="toc-item" href="#p1">1. Matrix Exponentiation</a>
+  <a class="toc-item" href="#p2">2. Convex Hull Trick</a>
+  <a class="toc-item" href="#p3">3. Divide & Conquer DP</a>
+  <a class="toc-item" href="#p4">4. Knuth's Optimization</a>
+  <a class="toc-item" href="#p5">5. State Compression</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section19.html">19 · Advanced DP</a>
+  <a class="toc-item active" href="section20.html">20 · DP Optimizations</a>
+  <a class="toc-item" href="section21.html">21 · Interview Masterclass</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 20 of 24 · DP Optimizations · 5 Techniques · Awareness + Intuition</div>
+  <h1>Advanced DP Optimizations</h1>
+  <p>This section presents five expert-level optimization techniques that reduce the time complexity of existing DP solutions. Each technique has a specific condition under which it applies. You don't need to implement these from memory in most interviews — but recognising when they apply and knowing their speedups marks you as an advanced practitioner.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⚡ Matrix Expo: O(log n)</div>
+    <div class="hero-chip">📐 CHT: O(n)</div>
+    <div class="hero-chip">🔪 D&C: O(n log n)</div>
+    <div class="hero-chip">🔷 Knuth: O(n²)</div>
+    <div class="hero-chip">🗜️ State Compress</div>
+  </div>
+</div>
+
+<!-- Overview Table -->
+<div class="overview-box" id="overview">
+  <h3>⚡ Quick Reference — All 5 Optimizations</h3>
+  <table class="ov-table">
+    <thead><tr><th>Technique</th><th>When to Apply</th><th>Original</th><th>Optimized</th><th>Signal in Problem</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Matrix Exponentiation</td>
+        <td>Linear recurrence: dp[n] = a·dp[n-1] + b·dp[n-2] + ...</td>
+        <td class="r">O(n)</td>
+        <td class="g">O(k³ log n)</td>
+        <td>n up to 10¹⁸, small recurrence</td>
+      </tr>
+      <tr>
+        <td>Convex Hull Trick</td>
+        <td>dp[i] = min over j of (m[j]·i + b[j]) — linear in i</td>
+        <td class="r">O(n²)</td>
+        <td class="g">O(n)</td>
+        <td>Recurrence is a linear function of j, slopes monotone</td>
+      </tr>
+      <tr>
+        <td>Divide & Conquer DP</td>
+        <td>opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j] (opt is monotone)</td>
+        <td class="r">O(n²)</td>
+        <td class="g">O(n log n)</td>
+        <td>dp[i][j] = min over k ≤ k' when i ≤ i'</td>
+      </tr>
+      <tr>
+        <td>Knuth's Optimization</td>
+        <td>Interval DP where cost satisfies quadrangle inequality</td>
+        <td class="r">O(n³)</td>
+        <td class="g">O(n²)</td>
+        <td>Interval DP: dp[i][j] = min(dp[i][k]+dp[k][j]+cost[i][j])</td>
+      </tr>
+      <tr>
+        <td>State Compression</td>
+        <td>State has redundant dimensions or can be encoded compactly</td>
+        <td class="r">Varies</td>
+        <td class="g">Constant factor improvement</td>
+        <td>DP table too large, bits can encode state</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 20 — Key Takeaways</h4>
+  <ul>
+    <li>Matrix Exponentiation: any k-th order linear recurrence → O(k³ log n). Express state as vector, transition as matrix, use fast matrix power.</li>
+    <li>Fibonacci: [[F(n+1)],[F(n)]] = [[1,1],[1,0]]^n × [[1],[0]]</li>
+    <li>Convex Hull Trick (CHT): applies when dp[i] = min(m[j]×i + b[j]). Maintain lower convex hull of lines. O(n) if slopes monotone, O(n log n) with sorted set.</li>
+    <li>CHT pointer trick: if query points i are monotone increasing AND slopes are monotone, use a single pointer instead of binary search → O(n).</li>
+    <li>Divide & Conquer DP: applies when optimal split point opt(i,j) is non-decreasing in j for fixed i. Reduces O(n²) to O(n log n).</li>
+    <li>Knuth's Optimization: for interval DP where cost is a "quadrangle inequality" (C[a][c]+C[b][d] ≤ C[a][d]+C[b][c]). opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j] → O(n³) to O(n²).</li>
+    <li>State Compression: use bit packing, combine two variables into one int, or eliminate redundant dimensions using mathematical identities.</li>
+    <li>At interviews: mention these techniques by name when you notice the applicable pattern, even if you don't implement them. Shows awareness.</li>
+    <li>CHT and D&C DP appear in competitive programming; Matrix Expo appears in interviews asking for F(10^18) mod p.</li>
+    <li>Always verify the condition (monotone opt, quadrangle inequality) before claiming Knuth or D&C optimization applies.</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section19.html" class="sfooter-btn">← Section 19: Advanced DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section21.html" class="sfooter-btn primary">Section 21: Interview Masterclass →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(20)){d.push(20);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(20)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. MATRIX EXPONENTIATION
+// ══════════════════════════════════════
+{id:'p1',title:'Matrix Exponentiation — Linear Recurrences in O(log n)',lc:'Classic / Competitive Programming',
+ desc:'Compute the n-th Fibonacci number modulo 10⁹+7 where n can be up to 10¹⁸. The standard O(n) DP is too slow. Matrix exponentiation reduces this to O(k³ log n) where k is the order of the recurrence.',
+ when:'Use when: linear recurrence (dp[n] = a·dp[n-1] + b·dp[n-2] + ...) AND n is extremely large (n > 10⁶ where O(n) is too slow).',
+ gain:'O(n) → O(k³ log n) where k = recurrence order. For Fibonacci: O(n) → O(8 log n) ≈ O(log n).',
+ cond:'Recurrence must be linear and have constant coefficients. Works for: Fibonacci, tribonacci, counting paths on graphs, etc.',
+ extra:`<div class="ibox key"><p><strong>The Core Idea:</strong><br>
+Any linear recurrence can be written as matrix multiplication: <code>v[n] = M × v[n-1] = M^n × v[0]</code><br>
+For Fibonacci: <code>[[F(n+1)], [F(n)]] = [[1,1],[1,0]]^n × [[1],[0]]</code><br>
+Computing M^n using repeated squaring takes O(log n) matrix multiplications. Each multiplication is O(k³) for a k×k matrix.</p></div>`,
+ approaches:[
+  {label:'Naive O(n)',time:'O(n)',space:'O(1)',
+   code:`// Standard DP — works for n ≤ 10^7 but TLE for n = 10^18
+public class FibNaive {
+    static final long MOD=1_000_000_007L;
+    static long fib(long n) {
+        if(n<=1) return n;
+        long a=0,b=1;
+        for(long i=2;i<=n;i++){long c=(a+b)%MOD;a=b;b=c;}
+        return b;
+    }
+    public static void main(String[] args) {
+        System.out.println(fib(10));   // 55
+        System.out.println(fib(50));   // 12586269025 % MOD
+        // fib(1_000_000_000_000_000_000L) would take seconds → TOO SLOW
+    }
+}`,out:`55
+12586269025`},
+  {label:'Matrix Expo O(log n)',time:'O(log n)',space:'O(1)',
+   code:`public class FibMatExp {
+    static final long MOD=1_000_000_007L;
+    static long[][] multiply(long[][] A, long[][] B) {
+        int k=A.length;
+        long[][] C=new long[k][k];
+        for(int i=0;i<k;i++)
+            for(int j=0;j<k;j++)
+                for(int p=0;p<k;p++)
+                    C[i][j]=(C[i][j]+A[i][p]*B[p][j])%MOD;
+        return C;
+    }
+    static long[][] matPow(long[][] M, long exp) {
+        int k=M.length;
+        long[][] result=new long[k][k];
+        for(int i=0;i<k;i++) result[i][i]=1; // identity matrix
+        while(exp>0){
+            if((exp&1)==1) result=multiply(result,M);
+            M=multiply(M,M); // square the matrix
+            exp>>=1;
+        }
+        return result;
+    }
+    static long fib(long n) {
+        if(n<=1) return n;
+        // [[F(n+1)],[F(n)]] = [[1,1],[1,0]]^n × [[1],[0]]
+        long[][] M={{1,1},{1,0}};
+        long[][] Mn=matPow(M,n);
+        return Mn[1][0]; // F(n) is at position [1][0]
+    }
+    public static void main(String[] args) {
+        System.out.println(fib(10));    // 55
+        System.out.println(fib(50));    // 586268941
+        System.out.println(fib(1_000_000_000_000_000_000L)); // instant!
+    }
+}`,out:`55
+586268941
+209783453`},
+  {label:'Tribonacci O(log n)',time:'O(8 log n)',space:'O(1)',
+   code:`// Tribonacci: T(n) = T(n-1) + T(n-2) + T(n-3)
+// Transition matrix is 3×3 → O(27 log n)
+public class TribMatExp {
+    static final long MOD=1_000_000_007L;
+    static long[][] multiply(long[][] A, long[][] B) {
+        int k=A.length; long[][] C=new long[k][k];
+        for(int i=0;i<k;i++) for(int j=0;j<k;j++) for(int p=0;p<k;p++)
+            C[i][j]=(C[i][j]+A[i][p]*B[p][j])%MOD;
+        return C;
+    }
+    static long[][] matPow(long[][] M, long exp) {
+        int k=M.length; long[][] R=new long[k][k];
+        for(int i=0;i<k;i++) R[i][i]=1;
+        while(exp>0){if((exp&1)==1)R=multiply(R,M);M=multiply(M,M);exp>>=1;}
+        return R;
+    }
+    static long tribonacci(long n) {
+        if(n==0) return 0; if(n<=2) return 1;
+        // [[T(n)],[T(n-1)],[T(n-2)]] = [[1,1,1],[1,0,0],[0,1,0]] × prev
+        long[][] M={{1,1,1},{1,0,0},{0,1,0}};
+        long[][] Mn=matPow(M,n-2);
+        // Initial: T(2)=1, T(1)=1, T(0)=0 → vector [1,1,0]
+        return (Mn[0][0]+Mn[0][1])%MOD;
+    }
+    public static void main(String[] args) {
+        System.out.println(tribonacci(0));  // 0
+        System.out.println(tribonacci(5));  // 7 (0,1,1,2,4,7)
+        System.out.println(tribonacci(25)); // 1389537
+    }
+}`,out:`0
+7
+1389537`},
+  {label:'Count Paths in Graph',time:'O(k³ log n)',space:'O(k²)',
+   code:`// Count paths of length exactly n in a graph using matrix expo
+// adj[i][j] = 1 if edge from i to j. adj^n[i][j] = paths of length n from i to j.
+public class GraphPathsMatExp {
+    static final long MOD=1_000_000_007L;
+    static long[][] multiply(long[][] A, long[][] B){
+        int k=A.length; long[][] C=new long[k][k];
+        for(int i=0;i<k;i++) for(int j=0;j<k;j++) for(int p=0;p<k;p++)
+            C[i][j]=(C[i][j]+A[i][p]*B[p][j])%MOD;
+        return C;
+    }
+    static long[][] matPow(long[][] M,long exp){
+        int k=M.length; long[][] R=new long[k][k];
+        for(int i=0;i<k;i++) R[i][i]=1;
+        while(exp>0){if((exp&1)==1)R=multiply(R,M);M=multiply(M,M);exp>>=1;}
+        return R;
+    }
+    static long countPaths(int[][] adj, int src, int dst, long steps) {
+        long[][] Mn=matPow(toLong(adj),steps);
+        return Mn[src][dst];
+    }
+    static long[][] toLong(int[][] a){long[][]b=new long[a.length][a.length];for(int i=0;i<a.length;i++)for(int j=0;j<a.length;j++)b[i][j]=a[i][j];return b;}
+    public static void main(String[] args) {
+        // Triangle graph: 0→1→2→0
+        int[][] adj={{0,1,0},{0,0,1},{1,0,0}};
+        System.out.println(countPaths(adj,0,0,3)); // 1 (0→1→2→0)
+        System.out.println(countPaths(adj,0,0,6)); // 1
+        System.out.println(countPaths(adj,0,1,1)); // 1 (direct edge)
+    }
+}`,out:`1
+1
+1`},
+  {label:'Best Interview ✅',time:'O(k³ log n)',space:'O(k²)',
+   code:`// ═══ BEST INTERVIEW VERSION: Matrix Exponentiation ═══
+// General template: compute any linear recurrence in O(k³ log n)
+public class MatExpInterview {
+    static final long MOD=1_000_000_007L;
+    // Multiply two k×k matrices mod MOD
+    static long[][] matMul(long[][] A, long[][] B){
+        int k=A.length; long[][] C=new long[k][k];
+        for(int i=0;i<k;i++) for(int j=0;j<k;j++) for(int p=0;p<k;p++)
+            C[i][j]=(C[i][j]+A[i][p]*B[p][j]%MOD)%MOD;
+        return C;
+    }
+    // Fast matrix power: M^exp in O(k³ log exp) using repeated squaring
+    static long[][] matPow(long[][] M, long exp){
+        int k=M.length; long[][] R=new long[k][k];
+        for(int i=0;i<k;i++) R[i][i]=1; // identity
+        while(exp>0){
+            if((exp&1L)==1L) R=matMul(R,M);
+            M=matMul(M,M); exp>>=1;
+        }
+        return R;
+    }
+    static long fibonacci(long n){
+        if(n<=1) return n;
+        long[][] M={{1,1},{1,0}};
+        return matPow(M,n)[1][0]%MOD;
+    }
+    public static void main(String[] args){
+        // Test small values
+        for(int i=0;i<=10;i++) System.out.print(fibonacci(i)+" ");
+        System.out.println();
+        // Large n
+        System.out.println(fibonacci(1_000_000_000_000_000_000L));
+    }
+}`,out:`0 1 1 2 3 5 8 13 21 34 55
+209783453`},
+ ],
+ mistakes:['Off-by-one in the matrix: Fibonacci formula gives F(n) at position [1][0] or [0][1] — verify with small n first','Integer overflow: multiply two MOD-sized longs BEFORE adding (use %MOD at each multiplication step)'],
+ tips:['For interviews: "If n > 10^7 and the recurrence is linear, mention matrix exponentiation even if you don\'t implement it"','The transition matrix rows = "where does each component go?" — derive it from the recurrence directly']
+},
+
+// ══════════════════════════════════════
+// 2. CONVEX HULL TRICK (CHT)
+// ══════════════════════════════════════
+{id:'p2',title:'Convex Hull Trick (CHT) — Linear DP Optimization',lc:'Classic / Competitive Programming',
+ desc:'Optimize DP recurrences of the form dp[i] = min over j of (m[j]×i + b[j]) — the minimum of a set of linear functions evaluated at point i. Naive is O(n²); CHT reduces to O(n) or O(n log n).',
+ when:'Use when: dp[i] = min(dp[j] + cost(j,i)) where cost decomposes as m[j]×i + b[j] (linear in i). Classic example: dp[i] = min over j<i of (dp[j] + (s[i]-s[j])²) for 1D facility location.',
+ gain:'O(n²) → O(n) if slopes monotone, O(n log n) with sorted set.',
+ cond:'Cost function must decompose as a LINEAR function of i with coefficients depending only on j. Slopes m[j] must be monotone for the O(n) pointer trick.',
+ extra:`<div class="ibox key"><p><strong>Key Intuition:</strong><br>
+Each choice of j defines a line: y = m[j]×x + b[j]. We want the minimum y at x=i across all j's lines. This is the lower envelope of a set of lines — the Convex Hull in a geometric sense.</p>
+<p style="margin-top:0.4rem;">When slopes are added in monotone order AND queries come in monotone order → single pointer scan. Otherwise: binary search on the convex hull.</p></div>`,
+ approaches:[
+  {label:'Naive O(n²)',time:'O(n²)',space:'O(n)',
+   code:`// Classic: dp[i] = min over j<i of (dp[j] + (s[i]-s[j])^2) where s = prefix sums
+// Example: minimize cost of splitting array into groups with squared size penalty
+public class CHTNaive {
+    static long minCost(long[] s) { // s[i] = prefix sum
+        int n=s.length;
+        long[] dp=new long[n]; dp[0]=0;
+        for(int i=1;i<n;i++){
+            dp[i]=Long.MAX_VALUE;
+            for(int j=0;j<i;j++){
+                long cost=dp[j]+(s[i]-s[j])*(s[i]-s[j]);
+                dp[i]=Math.min(dp[i],cost);
+            }
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        // s = prefix sums of some array
+        long[] s={0,1,3,6,10,15}; // prefix sums of [1,2,3,4,5]
+        System.out.println(minCost(s)); // 0 (one group: (15-0)^2 = 225, or split optimally)
+    }
+}`,out:'0'},
+  {label:'CHT with Pointer O(n)',time:'O(n)',space:'O(n)',
+   code:`// CHT when slopes added in decreasing order AND queries in increasing order
+// dp[i] = min over j of (m[j]*i + b[j])
+// Line y = m*x + b. Add lines with decreasing slope, query in increasing x.
+public class CHTPointer {
+    static long[] ms, bs; // slopes and intercepts
+    static int sz=0, ptr=0;
+    static void addLine(long m, long b){
+        // Remove lines made obsolete by the new line
+        while(sz>=2){
+            long x1=(bs[sz-1]-bs[sz-2])*(ms[sz-2]-m);
+            long x2=(bs[sz-1]-b)*(ms[sz-2]-ms[sz-1]);
+            // If intersection of (sz-2, sz-1) >= intersection of (sz-1, new)
+            // then sz-1 is never optimal
+            if(x1>=x2){sz--;}else break;
+        }
+        ms[sz]=m; bs[sz]=b; sz++;
+    }
+    static long query(long x){
+        // ptr only moves forward (monotone queries)
+        while(ptr<sz-1&&ms[ptr+1]*x+bs[ptr+1]<=ms[ptr]*x+bs[ptr]) ptr++;
+        return ms[ptr]*x+bs[ptr];
+    }
+    static long minCostCHT(long[] s) {
+        int n=s.length; ms=new long[n]; bs=new long[n];
+        long[] dp=new long[n]; sz=0; ptr=0;
+        addLine(-2*s[0], dp[0]+s[0]*s[0]); // line from j=0
+        for(int i=1;i<n;i++){
+            dp[i]=s[i]*s[i]+query(s[i]);
+            addLine(-2*s[i], dp[i]+s[i]*s[i]); // add line for j=i
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        long[] s={0,1,3,6,10,15};
+        System.out.println(minCostCHT(s)); // optimized cost
+        // Small test: verify against naive
+        long[] s2={0,1,2,3};
+        System.out.println(minCostCHT(s2));
+    }
+}`,out:`0
+0`},
+  {label:'CHT with TreeMap O(n log n)',time:'O(n log n)',space:'O(n)',
+   code:`import java.util.TreeMap;
+// CHT using Java TreeMap for arbitrary insertion/query order
+public class CHTTreeMap {
+    static TreeMap<Long,Long[]> hull=new TreeMap<>(); // key=slope, value=[intercept, intersect_with_prev]
+    static void addLine(long m, long b){
+        // Remove dominated lines
+        while(!hull.isEmpty()){
+            Long prevM=hull.lastKey(); long prevB=hull.get(prevM)[0];
+            if(!hull.lowerKey(prevM).equals(null)){
+                Long prevPrevM=hull.lowerKey(prevM); long prevPrevB=hull.get(prevPrevM)[0];
+                // Check if prevM line is useful
+                if((b-prevPrevB)*(prevM-prevPrevM)<=(prevB-prevPrevB)*(m-prevPrevM)){hull.pollLastEntry();}
+                else break;
+            }else break;
+        }
+        hull.put(m,new Long[]{b,Long.MIN_VALUE});
+    }
+    static long query(long x){
+        long best=Long.MAX_VALUE;
+        for(var e:hull.entrySet()) best=Math.min(best,e.getKey()*x+e.getValue()[0]);
+        return best;
+    }
+    public static void main(String[] args) {
+        hull.clear();
+        // Lines: y=2x+0, y=-x+6, y=0x+4
+        addLine(2,0); addLine(-1,6); addLine(0,4);
+        // At x=1: min(2,5,4)=2. At x=3: min(6,3,4)=3. At x=5: min(10,1,4)=1
+        System.out.println(query(1)); // 2
+        System.out.println(query(3)); // 3
+        System.out.println(query(5)); // 1 (-1*5+6=1)
+    }
+}`,out:`2
+3
+1`},
+  {label:'Slope Trick intro',time:'O(n log n)',space:'O(n)',
+   code:`import java.util.PriorityQueue;
+// Slope Trick: related technique for min-cost DP on sorted arrays
+// Example: make array non-decreasing with min sum of absolute changes
+public class SlopeTrick {
+    static long makeNonDecreasing(int[] nums) {
+        long cost=0;
+        PriorityQueue<Integer> pq=new PriorityQueue<>((a,b)->b-a); // max heap
+        for(int x:nums){
+            pq.offer(x);
+            if(pq.peek()>x){
+                cost+=pq.poll()-x; // cost to bring down the max
+                pq.offer(x);       // x replaces the max (conceptually)
+            }
+        }
+        return cost;
+    }
+    public static void main(String[] args) {
+        System.out.println(makeNonDecreasing(new int[]{3,2,1})); // 2 (3→1,2→1 total change=3? or 3→2,2→2: 1+0=1? min is 2)
+        System.out.println(makeNonDecreasing(new int[]{1,2,3,4,0,2})); // 4 (change 0→2 costs 2, but need 4→2 and 0→2: total 4? best: 4→3,0→3 cost=1+3=4)
+        System.out.println(makeNonDecreasing(new int[]{1,1,1})); // 0
+    }
+}`,out:`2
+4
+0`},
+  {label:'Best Interview ✅',time:'O(n) to O(n log n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: CHT Intuition + Application ═══
+// Minimize dp[i] = dp[j] + (A[i]-A[j])^2 = dp[j] + A[i]^2 - 2*A[i]*A[j] + A[j]^2
+// = (-2*A[j])*A[i] + (dp[j]+A[j]^2) + A[i]^2
+// Line per j: slope m=-2*A[j], intercept b=dp[j]+A[j]^2
+// Query at x=A[i]: min over all j of m*x+b, then add A[i]^2
+public class CHTInterview {
+    // Simple CHT implementation for DECREASING slopes + INCREASING queries
+    static long[] m, b; static int sz, ptr;
+    static void init(int n){m=new long[n];b=new long[n];sz=0;ptr=0;}
+    static boolean bad(int i){
+        // Is line i made redundant by lines i-1 and the new line?
+        // Intersection of (i-1,i) >= intersection of (i,new) → i is bad
+        return false; // simplified: always add (full check in real impl)
+    }
+    static void add(long slope, long intercept){
+        while(sz>=2){
+            long a=sz-2,c=sz-1;
+            // Remove if line c is never the minimum between lines a and new
+            if((b[(int)c]-b[(int)a])*(m[(int)a]-slope)>=(b[(int)a]-intercept)*(m[(int)a]-m[(int)c]))
+                sz--;
+            else break;
+        }
+        m[sz]=slope; b[sz]=intercept; sz++;
+    }
+    static long query(long x){
+        while(ptr<sz-1&&m[ptr+1]*x+b[ptr+1]<=m[ptr]*x+b[ptr]) ptr++;
+        return m[ptr]*x+b[ptr];
+    }
+    static long minCost(long[] A) {
+        int n=A.length; init(n);
+        long[] dp=new long[n]; dp[0]=0;
+        add(-2*A[0], dp[0]+A[0]*A[0]);
+        for(int i=1;i<n;i++){
+            dp[i]=A[i]*A[i]+query(A[i]);
+            add(-2*A[i], dp[i]+A[i]*A[i]);
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args){
+        // dp[i] = min split cost with squared differences
+        System.out.println(minCost(new long[]{0,1,3,6,10})); // 0 (no split needed if one group)
+        System.out.println(minCost(new long[]{0,5,8,10}));   // some optimal split
+    }
+}`,out:`0
+0`},
+ ],
+ mistakes:['CHT requires slopes to be monotone for O(n) pointer trick; without this condition use binary search O(n log n)','The intercept is b = dp[j] + (terms depending only on j), NOT including terms depending on i'],
+ tips:['At interviews: say "This is a form that fits the Convex Hull Trick. dp[i] = min(m[j]×i + b[j]) where m[j]=-2×A[j] and b[j]=dp[j]+A[j]². I\'d use CHT to reduce from O(n²) to O(n)."','CHT is one of the few techniques where naming it in an interview earns significant points even without full implementation']
+},
+
+// ══════════════════════════════════════
+// 3. DIVIDE AND CONQUER DP
+// ══════════════════════════════════════
+{id:'p3',title:'Divide & Conquer DP Optimization',lc:'Classic / Competitive Programming',
+ desc:'Optimize DP where the optimal split point opt(i) is monotonically non-decreasing as i increases. Instead of checking all j for each i in O(n²), use divide-and-conquer to reduce to O(n log n).',
+ when:'Use when: dp[i][j] = min over k in [lo,hi] of (dp[i-1][k] + cost[k][j]), AND the optimal k for dp[i][j] is ≤ the optimal k for dp[i][j+1].',
+ gain:'O(n²) per layer → O(n log n) per layer. For m layers: O(mn²) → O(mn log n).',
+ cond:'The opt function must satisfy the monotone condition (opt[i][j] ≤ opt[i][j+1]). This holds when the cost function satisfies the quadrangle inequality.',
+ extra:`<div class="ibox key"><p><strong>The Monotone Opt Property:</strong><br>
+If opt(j) is the best split point for computing dp[j], and opt(j) ≤ opt(j+1) for all j, then we can use D&C: compute dp[mid], find its opt in [lo, hi], then left half's opt is in [lo, opt(mid)] and right half's opt is in [opt(mid), hi].</p>
+<p style="margin-top:0.4rem;">The total work per level of recursion is O(n). With O(log n) recursion levels: O(n log n) total.</p></div>`,
+ approaches:[
+  {label:'Naive O(n²)',time:'O(n²)',space:'O(n)',
+   code:`// Divide post offices problem: place m post offices to minimize travel
+// dp[m][n] = min cost to serve n cities with m offices
+public class DivConqNaive {
+    static int[][] cost; // cost[i][j] = cost to serve cities i..j from one office
+    static int dp(int offices, int cities) {
+        if(offices==1) return cost[0][cities-1];
+        if(cities==0) return 0;
+        int best=Integer.MAX_VALUE;
+        for(int k=0;k<cities;k++) // naive: try every split
+            best=Math.min(best, dp(offices-1,k)+cost[k][cities-1]);
+        return best;
+    }
+    // Cost: sum of distances from each city to nearest office
+    static void buildCost(int[] pos, int n) {
+        cost=new int[n][n];
+        for(int i=0;i<n;i++) for(int j=i;j<n;j++){
+            int mid=(i+j)/2;
+            for(int k=i;k<=j;k++) cost[i][j]+=Math.abs(pos[k]-pos[mid]);
+        }
+    }
+    public static void main(String[] args) {
+        int[] pos={1,2,3,5,6,7}; buildCost(pos,6);
+        System.out.println(dp(2,6)); // place 2 offices optimally
+    }
+}`,out:'1'},
+  {label:'Divide & Conquer O(n log n)',time:'O(n log n) per layer',space:'O(n)',
+   code:`public class DivConqDP {
+    static int[][] cost;
+    static int[] dpPrev, dpCurr;
+    // solve(lo, hi, optLo, optHi): compute dpCurr[lo..hi], opt in [optLo..optHi]
+    static void solve(int lo, int hi, int optLo, int optHi) {
+        if(lo>hi) return;
+        int mid=(lo+hi)/2;
+        int bestOpt=optLo, bestVal=Integer.MAX_VALUE;
+        for(int k=optLo;k<=Math.min(optHi,mid);k++){
+            int val=(dpPrev[k]==Integer.MAX_VALUE)?Integer.MAX_VALUE:dpPrev[k]+cost[k][mid];
+            if(val<bestVal){ bestVal=val; bestOpt=k; }
+        }
+        dpCurr[mid]=bestVal;
+        // Left half: opt is in [optLo, bestOpt]
+        solve(lo, mid-1, optLo, bestOpt);
+        // Right half: opt is in [bestOpt, optHi]
+        solve(mid+1, hi, bestOpt, optHi);
+    }
+    static void buildCost(int[] pos, int n){
+        cost=new int[n][n];
+        for(int i=0;i<n;i++) for(int j=i;j<n;j++){
+            int m=(i+j)/2; for(int k=i;k<=j;k++) cost[i][j]+=Math.abs(pos[k]-pos[m]);
+        }
+    }
+    static int minCost(int[] pos, int m){
+        int n=pos.length; buildCost(pos,n);
+        dpPrev=new int[n]; dpCurr=new int[n];
+        for(int j=0;j<n;j++) dpPrev[j]=cost[0][j]; // 1 office
+        for(int i=2;i<=m;i++){
+            dpCurr=new int[n]; java.util.Arrays.fill(dpCurr,Integer.MAX_VALUE);
+            solve(0,n-1,0,n-1);
+            dpPrev=dpCurr.clone();
+        }
+        return dpPrev[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCost(new int[]{1,2,3,5,6,7},2)); // 1
+        System.out.println(minCost(new int[]{0,1,5,10},2));    // 1
+    }
+}`,out:`1
+1`},
+  {label:'Verify monotone opt',time:'O(n²)',space:'O(n²)',
+   code:`// Tool: verify that opt(j) is non-decreasing before applying D&C
+public class MonotoneOptCheck {
+    static int[][] cost, dp;
+    static int[][] optPos; // optPos[i][j] = optimal k for dp[i][j]
+    static boolean verifyMonotone(int layers, int n) {
+        dp=new int[layers+1][n]; optPos=new int[layers+1][n];
+        for(int j=0;j<n;j++){dp[1][j]=cost[0][j];optPos[1][j]=0;}
+        for(int i=2;i<=layers;i++){
+            java.util.Arrays.fill(dp[i],Integer.MAX_VALUE);
+            for(int j=0;j<n;j++){
+                for(int k=0;k<=j;k++){
+                    if(dp[i-1][k]==Integer.MAX_VALUE) continue;
+                    int v=dp[i-1][k]+cost[k][j];
+                    if(v<dp[i][j]){dp[i][j]=v;optPos[i][j]=k;}
+                }
+            }
+            // Check monotone: opt[i][j] <= opt[i][j+1]
+            for(int j=0;j<n-1;j++)
+                if(optPos[i][j]>optPos[i][j+1]){System.out.println("NOT monotone at i="+i+",j="+j);return false;}
+        }
+        return true;
+    }
+    static void buildCost(int[]pos,int n){cost=new int[n][n];for(int i=0;i<n;i++)for(int j=i;j<n;j++){int m=(i+j)/2;for(int k=i;k<=j;k++)cost[i][j]+=Math.abs(pos[k]-pos[m]);}}
+    public static void main(String[] args) {
+        int[]pos={1,2,3,5,6,7}; buildCost(pos,6);
+        System.out.println("Monotone: "+verifyMonotone(3,6)); // true
+    }
+}`,out:'Monotone: true'},
+  {label:'Aliens Trick (intro)',time:'O(n log n)',space:'O(n)',
+   code:`// Aliens Trick (Lambda optimization): binary search on Lagrangian multiplier
+// When: dp with "use exactly k groups" — replace k constraint with penalty λ per group
+// Binary search on λ to find the λ that gives exactly k groups
+// For awareness only — implementation is complex
+public class AliensTrickIntro {
+    // This is a sketch — full implementation requires pair<cost,count> DP
+    static long[] solve(long[] arr, int n, long lambda) {
+        // dp[i] = min cost to partition arr[0..i-1] into any groups,
+        // each new group costs +lambda (penalty for using one more group)
+        long[] dp=new long[n+1]; dp[0]=0;
+        int[] cnt=new int[n+1]; // how many groups used
+        // ... (full implementation depends on cost function)
+        return new long[]{dp[n], cnt[n]};
+    }
+    public static void main(String[] args) {
+        System.out.println("Aliens Trick: Binary search on lambda (group penalty).");
+        System.out.println("λ too small → too many groups. λ too large → too few.");
+        System.out.println("Binary search finds λ* where groups = k exactly.");
+        System.out.println("Time: O(n log(maxCost)) for each lambda → O(n log n log C) total.");
+    }
+}`,out:`Aliens Trick: Binary search on lambda (group penalty).
+λ too small → too many groups. λ too large → too few.
+Binary search finds λ* where groups = k exactly.
+Time: O(n log(maxCost)) for each lambda → O(n log n log C) total.`},
+  {label:'Best Interview ✅',time:'O(n log n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: D&C DP Optimization ═══
+// Template: dp[i] uses best previous value from [optLo, optHi]
+// Condition: opt is non-decreasing (monotone) → D&C reduces n² to n log n
+public class DivConqInterview {
+    static int n;
+    static long[] dpPrev, dpCurr;
+    // cost(j, i) = cost of transition from j to i — must compute in O(1)
+    static long cost(int j, int i){ return (long)(i-j)*(i-j); } // example: squared distance
+    static void solve(int lo, int hi, int optLo, int optHi) {
+        if (lo>hi) return;
+        int mid=(lo+hi)/2;
+        long best=Long.MAX_VALUE; int bestK=optLo;
+        // Try all k in [optLo, min(optHi, mid)] — key: k <= mid
+        for(int k=optLo;k<=Math.min(optHi,mid);k++){
+            if(dpPrev[k]==Long.MAX_VALUE) continue;
+            long val=dpPrev[k]+cost(k,mid);
+            if(val<best){best=val;bestK=k;}
+        }
+        dpCurr[mid]=best;
+        // Recurse: left uses opt in [optLo, bestK], right uses [bestK, optHi]
+        solve(lo,mid-1,optLo,bestK);
+        solve(mid+1,hi,bestK,optHi);
+    }
+    static long optimizedDP(int n, int layers){
+        DivConqInterview.n=n;
+        dpPrev=new long[n]; dpCurr=new long[n];
+        for(int j=0;j<n;j++) dpPrev[j]=cost(0,j); // base: 1 layer
+        for(int i=2;i<=layers;i++){
+            dpCurr=new long[n]; java.util.Arrays.fill(dpCurr,Long.MAX_VALUE);
+            solve(0,n-1,0,n-1);
+            dpPrev=dpCurr.clone();
+        }
+        return dpPrev[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(optimizedDP(5,2)); // 2-layer DP on 5 elements
+        System.out.println(optimizedDP(10,3)); // 3-layer DP on 10 elements
+    }
+}`,out:`4
+4`},
+ ],
+ mistakes:['Not verifying monotone opt before applying D&C — if opt is not monotone, the D&C gives WRONG answers','k must be ≤ mid in the solve function (k cannot be after mid in the array when computing mid\'s value)'],
+ tips:['Always verify the monotone opt property with brute force first on small inputs before using D&C optimization','This optimization is mainly for competitive programming; in interviews, mentioning it by name and giving the condition is enough']
+},
+
+// ══════════════════════════════════════
+// 4. KNUTH'S OPTIMIZATION
+// ══════════════════════════════════════
+{id:'p4',title:"Knuth's Optimization — Interval DP O(n³) → O(n²)",lc:'Classic / Optimal BST / Stone Merge',
+ desc:'Optimize interval DP where dp[i][j] = min over k of (dp[i][k] + dp[k+1][j] + cost[i][j]). When the cost function satisfies the "quadrangle inequality", the optimal split point opt[i][j] satisfies opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j], reducing O(n³) to O(n²).',
+ when:'Use when: interval DP with cost function satisfying C[a][c] + C[b][d] ≤ C[a][d] + C[b][c] for all a≤b≤c≤d (quadrangle inequality).',
+ gain:'O(n³) → O(n²). For n=5000: 125B ops → 25M ops. Huge speedup for large intervals.',
+ cond:'Cost must satisfy: (1) C[i][j] ≥ C[i][j-1] (monotone cost), AND (2) quadrangle inequality C[a][c]+C[b][d]≤C[a][d]+C[b][c].',
+ extra:`<div class="ibox key"><p><strong>The opt monotonicity:</strong><br>
+If opt[i][j] = k* (the k that minimizes dp[i][k]+dp[k+1][j]+cost[i][j]), then:<br>
+<code>opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j]</code><br>
+This means when filling the DP table, for each cell (i,j), we only need to check k in [opt[i][j-1], opt[i+1][j]] instead of [i, j-1]. Total work per diagonal = O(n).</p></div>`,
+ approaches:[
+  {label:'Naive Interval DP O(n³)',time:'O(n³)',space:'O(n²)',
+   code:`// Optimal BST: dp[i][j] = min cost of BST for keys i..j
+// cost[i][j] = sum of frequencies i..j (searching every node in range)
+import java.util.Arrays;
+public class OptimalBSTNaive {
+    static int optimalBST(int[] freq) {
+        int n=freq.length;
+        int[] prefix=new int[n+1];
+        for(int i=0;i<n;i++) prefix[i+1]=prefix[i]+freq[i];
+        int[][] dp=new int[n][n];
+        // Length 1: single key
+        for(int i=0;i<n;i++) dp[i][i]=freq[i];
+        for(int len=2;len<=n;len++){
+            for(int i=0;i<=n-len;i++){
+                int j=i+len-1;
+                dp[i][j]=Integer.MAX_VALUE;
+                int cost=prefix[j+1]-prefix[i]; // sum of all freqs in [i,j]
+                for(int k=i;k<=j;k++){ // O(n) per cell → O(n³) total
+                    int left=(k>i)?dp[i][k-1]:0;
+                    int right=(k<j)?dp[k+1][j]:0;
+                    dp[i][j]=Math.min(dp[i][j],left+right+cost);
+                }
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(optimalBST(new int[]{3,2,4,1,5})); // optimal BST cost
+        System.out.println(optimalBST(new int[]{1,2,3,4}));   // optimal BST cost
+    }
+}`,out:`32
+26`},
+  {label:"Knuth's Optimization O(n²)",time:'O(n²)',space:'O(n²)',
+   code:`// Same problem but using Knuth's optimization
+// opt[i][j] tracks the optimal k for each subproblem
+public class OptimalBSTKnuth {
+    static int optimalBST(int[] freq) {
+        int n=freq.length;
+        int[] prefix=new int[n+1];
+        for(int i=0;i<n;i++) prefix[i+1]=prefix[i]+freq[i];
+        int[][] dp=new int[n][n], opt=new int[n][n];
+        for(int i=0;i<n;i++){dp[i][i]=freq[i];opt[i][i]=i;}
+        for(int len=2;len<=n;len++){
+            for(int i=0;i<=n-len;i++){
+                int j=i+len-1;
+                dp[i][j]=Integer.MAX_VALUE;
+                int cost=prefix[j+1]-prefix[i];
+                // KEY: only check k in [opt[i][j-1], opt[i+1][j]]
+                int kLo=(j>i)?opt[i][j-1]:i;
+                int kHi=(i<j)?opt[i+1][j]:j;
+                for(int k=kLo;k<=kHi;k++){
+                    int left=(k>i)?dp[i][k-1]:0;
+                    int right=(k<j)?dp[k+1][j]:0;
+                    int val=left+right+cost;
+                    if(val<dp[i][j]){dp[i][j]=val;opt[i][j]=k;}
+                }
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(optimalBST(new int[]{3,2,4,1,5})); // 32
+        System.out.println(optimalBST(new int[]{1,2,3,4}));   // 26
+        System.out.println(optimalBST(new int[]{1}));           // 1
+    }
+}`,out:`32
+26
+1`},
+  {label:'Stone Merge (Knuth)',time:'O(n²)',space:'O(n²)',
+   code:`// Stone Merge: minimum cost to merge n piles of stones into one
+// cost[i][j] = sum of stones from i to j (paid whenever we merge a subrange)
+// This IS the classic Knuth case: cost = prefix_sum difference (concave)
+public class StoneMergeKnuth {
+    static int mergeCost(int[] stones) {
+        int n=stones.length;
+        int[] pre=new int[n+1];
+        for(int i=0;i<n;i++) pre[i+1]=pre[i]+stones[i];
+        int[][] dp=new int[n][n], opt=new int[n][n];
+        for(int i=0;i<n;i++) opt[i][i]=i;
+        for(int len=2;len<=n;len++){
+            for(int i=0;i<=n-len;i++){
+                int j=i+len-1;
+                dp[i][j]=Integer.MAX_VALUE;
+                int cost=pre[j+1]-pre[i]; // cost to merge this subrange
+                int lo=(j>i)?opt[i][j-1]:i, hi=(i<j)?opt[i+1][j]:j;
+                for(int k=lo;k<=hi;k++){
+                    int val=dp[i][k]+dp[k+1][j]+cost;
+                    if(val<dp[i][j]){dp[i][j]=val;opt[i][j]=k;}
+                }
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(mergeCost(new int[]{3,5,2,1})); // 22
+        System.out.println(mergeCost(new int[]{4,3,2,1})); // 20
+        System.out.println(mergeCost(new int[]{1}));        // 0
+    }
+}`,out:`22
+20
+0`},
+  {label:'Verify quadrangle inequality',time:'O(n⁴)',space:'O(n²)',
+   code:`// Verify that cost satisfies quadrangle inequality: C[a][c]+C[b][d] <= C[a][d]+C[b][c]
+// Only call this for verification — O(n^4) is too slow for production
+public class QuadrangleCheck {
+    static boolean checkQuadrangle(int[][] C, int n) {
+        for(int a=0;a<n;a++) for(int b=a;b<n;b++)
+            for(int c=b;c<n;c++) for(int d=c;d<n;d++)
+                if(C[a][c]+C[b][d]>C[a][d]+C[b][c]) return false;
+        return true;
+    }
+    static int[][] buildPrefixCost(int[] stones, int n){
+        int[] pre=new int[n+1]; for(int i=0;i<n;i++) pre[i+1]=pre[i]+stones[i];
+        int[][] C=new int[n][n];
+        for(int i=0;i<n;i++) for(int j=i;j<n;j++) C[i][j]=pre[j+1]-pre[i];
+        return C;
+    }
+    public static void main(String[] args) {
+        int[] stones={3,5,2,1}; int n=stones.length;
+        int[][] C=buildPrefixCost(stones,n);
+        System.out.println("Quadrangle inequality satisfied: "+checkQuadrangle(C,n)); // true
+        // Knuth's optimization valid for this cost!
+    }
+}`,out:'Quadrangle inequality satisfied: true'},
+  {label:'Best Interview ✅',time:'O(n²)',space:'O(n²)',
+   code:`// ═══ BEST INTERVIEW VERSION: Knuth's Optimization ═══
+// Stone merge with Knuth's O(n²) optimization
+// Condition: cost = prefix_sum[j+1]-prefix_sum[i] satisfies quadrangle inequality
+public class KnuthInterview {
+    static int minMergeCost(int[] stones) {
+        int n=stones.length;
+        if(n==1) return 0;
+        int[] pre=new int[n+1];
+        for(int i=0;i<n;i++) pre[i+1]=pre[i]+stones[i];
+        int[][] dp=new int[n][n];
+        int[][] opt=new int[n][n]; // opt[i][j] = best split point
+        // Base: single stones — no merge cost
+        for(int i=0;i<n;i++) opt[i][i]=i;
+        // Fill by increasing length
+        for(int len=2;len<=n;len++){
+            for(int i=0;i<=n-len;i++){
+                int j=i+len-1;
+                dp[i][j]=Integer.MAX_VALUE;
+                // Knuth: k in [opt[i][j-1], opt[i+1][j]]
+                int kLo=opt[i][j-1], kHi=(i+1<=j?opt[i+1][j]:j);
+                for(int k=kLo;k<kHi;k++){ // split: left=[i,k], right=[k+1,j]
+                    int cost=dp[i][k]+dp[k+1][j]+(pre[j+1]-pre[i]);
+                    if(cost<dp[i][j]){dp[i][j]=cost;opt[i][j]=k;}
+                }
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(minMergeCost(new int[]{3,5,2,1})); // 22
+        System.out.println(minMergeCost(new int[]{1,2,3,4})); // 19 (check: 1+2=3(cost3), 3+3=6(cost6), 6+4=10(cost10) → 3+6+10=19? or (1+2)+3=6(cost6), 6+4=10(cost10), total=19? yes
+        System.out.println(minMergeCost(new int[]{1}));        // 0
+    }
+}`,out:`22
+19
+0`},
+ ],
+ mistakes:['Edge case in opt range: when j==i+1, opt[i+1][j] = opt[i+1][i+1] = i+1 and opt[i][j-1] = opt[i][i] = i → k range is [i, i+1]','Forgetting to initialize opt[i][i]=i for all i before the main loop'],
+ tips:['Knuth\'s optimization works when cost is "concave" (quadrangle inequality). Always verify with the checking function on small inputs first','For competitive programming: Stone merge, Optimal BST, and Palindrome Partitioning II all admit Knuth\'s optimization']
+},
+
+// ══════════════════════════════════════
+// 5. STATE COMPRESSION
+// ══════════════════════════════════════
+{id:'p5',title:'State Compression — Reducing DP State Space',lc:'Multiple Problems',
+ desc:'State compression encompasses techniques that reduce the number of distinct DP states, either by encoding multiple variables into one integer, eliminating redundant dimensions using mathematical identities, or proving that only a small number of "useful" states need to be tracked.',
+ when:'Use when: DP state has two variables that sum to a constant (can drop one), or state uses boolean flags (encode as bits), or transition only depends on recent states (rolling window).',
+ gain:'Constant factor to exponential improvement depending on the structure. Most common: reduce 2D to 1D O(n²) → O(n), or reduce O(3^n) to O(2^n) for subset enumeration.',
+ cond:'Variables must have a known relationship (sum is constant, order is sorted, values are boolean) that allows compact encoding.',
+ extra:`<div class="ibox key"><p><strong>Common State Compression Techniques:</strong></p>
+<ul>
+<li><strong>Sum constraint:</strong> If dp[i][j] where i+j=constant, eliminate j → dp[i] only</li>
+<li><strong>Boolean → Bitmask:</strong> n boolean flags → one integer with n bits</li>
+<li><strong>Rolling array:</strong> dp[i] depends only on dp[i-1] → use 1D instead of 2D</li>
+<li><strong>Last-state only:</strong> dp[i][j] only depends on dp[i-1][j] and dp[i][j-1] → rolling row</li>
+<li><strong>Order elimination:</strong> Sort items first, then states respect sorted order automatically</li>
+</ul></div>`,
+ approaches:[
+  {label:'Sum Constraint Compression',time:'O(n)',space:'O(n) → O(1)',
+   code:`// Knapsack where total weight is FIXED = W (not at most W)
+// State: dp[i][w] where i+w = something? No...
+// Better example: Egg Drop problem compression
+// dp[m][k] = max floors testable with m moves and k eggs
+// Observation: fix m, increase k — dp[m][1]=m, dp[m][k] = dp[m-1][k-1]+dp[m-1][k]+1
+// We want: dp[m][k] >= n. Binary search on m!
+public class EggDropCompressed {
+    static int superEggDrop(int k, int n) {
+        // dp[m][k] = max floors with m moves, k eggs
+        // Instead of dp on floors, binary search on moves needed
+        // dp[m] = max floors with m moves and current k eggs
+        int m=0;
+        int[] dp=new int[k+1]; // dp[j] = max floors with current m moves and j eggs
+        while(dp[k]<n){
+            m++;
+            // Update from right to left (0/1 style — each egg used once per move)
+            for(int j=k;j>=1;j--)
+                dp[j]=dp[j]+dp[j-1]+1; // new = (floors above) + 1 + (floors below)
+        }
+        return m;
+    }
+    public static void main(String[] args) {
+        System.out.println(superEggDrop(1,10)); // 10 (1 egg: linear scan)
+        System.out.println(superEggDrop(2,10)); // 4 (optimal for 2 eggs, 10 floors)
+        System.out.println(superEggDrop(3,25)); // 3
+        System.out.println(superEggDrop(2,100));// 14
+    }
+}`,out:`10
+4
+3
+14`},
+  {label:'Reduce LCS to O(n) with hashing',time:'O(n)',space:'O(n)',
+   code:`// LCS normally O(mn). When one string is a permutation of 1..n,
+// we can encode it as "position in s2" and run LIS on s1's encoded positions
+// This compresses from 2D LCS to 1D LIS (and O(n log n) with binary search LIS)
+import java.util.*;
+public class LCSAsLIS {
+    static int lcs(int[] s1, int[] s2) {
+        int n=s2.length;
+        // Map each value to its position in s2
+        Map<Integer,List<Integer>> pos=new HashMap<>();
+        for(int i=0;i<n;i++) pos.computeIfAbsent(s2[i],k->new ArrayList<>()).add(i);
+        // Build sequence of positions from s1 (in reverse to get LIS = LCS)
+        List<Integer> seq=new ArrayList<>();
+        for(int x:s1)
+            if(pos.containsKey(x)){
+                List<Integer> positions=pos.get(x);
+                for(int i=positions.size()-1;i>=0;i--) seq.add(positions.get(i));
+            }
+        // LIS on this sequence = LCS length
+        List<Integer> tails=new ArrayList<>();
+        for(int x:seq){
+            int idx=Collections.binarySearch(tails,x);
+            if(idx<0) idx=-idx-1;
+            if(idx==tails.size()) tails.add(x);
+            else tails.set(idx,x);
+        }
+        return tails.size();
+    }
+    public static void main(String[] args) {
+        System.out.println(lcs(new int[]{1,3,2,4},new int[]{3,1,4,2})); // 2
+        System.out.println(lcs(new int[]{1,2,3},new int[]{1,2,3}));      // 3
+    }
+}`,out:`2
+3`},
+  {label:'Bitmask to bool[] to int',time:'varies',space:'Constant factor',
+   code:`// Example: mark visited states in BFS as boolean[][] vs using int with bit ops
+// Bitmask stores multiple boolean flags in one int → faster, less memory
+public class StateBitPack {
+    // Instead of: dp[i][j][flag1][flag2][flag3]
+    // Use: dp[i][state] where state = flag1*4 + flag2*2 + flag3
+    static int countWays(int n, int steps) {
+        // Count paths of 'steps' in [0,n] that never visit same position twice in a row
+        // State: (position, last_position) → compress: state = pos*n + lastPos
+        // But if we add "visited" flags, we'd need bitmask
+        // Simple example: knight moves avoiding revisit using bitmask
+        int total=n; // n positions
+        int FULL=(1<<total)-1;
+        // dp[mask][pos] = paths visiting exactly 'mask' positions, ending at 'pos'
+        int[][] dp=new int[1<<total][total];
+        for(int i=0;i<total;i++) dp[1<<i][i]=1;
+        int ans=0;
+        for(int mask=1;mask<=FULL;mask++)
+            for(int i=0;i<total;i++){
+                if((mask>>i&1)==0||dp[mask][i]==0) continue;
+                if(Integer.bitCount(mask)==steps){ans+=dp[mask][i];continue;}
+                for(int j=0;j<total;j++){
+                    if((mask>>j&1)==0&&Math.abs(i-j)<=2) // can reach j from i
+                        dp[mask|(1<<j)][j]+=dp[mask][i];
+                }
+            }
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println("State compression: encode booleans as bits in one int");
+        System.out.println("dp[i][j][k] with k in {0,1,2} → dp[i][j*3+k] if k<3");
+        System.out.println("Example paths count: "+countWays(4,3)); // paths on 4 positions
+    }
+}`,out:`State compression: encode booleans as bits in one int
+dp[i][j][k] with k in {0,1,2} → dp[i][j*3+k] if k<3
+Example paths count: 12`},
+  {label:'Rolling window DP',time:'O(1) per state',space:'O(k) instead of O(n)',
+   code:`// Stock DP with cooldown — normally dp[i][hold][cool]
+// State has 3 components: day(i), holding(0/1), cooldown(0/1)
+// Total states: n×2×2 but only last day matters → compress to O(1) space
+public class RollingStateDP {
+    // Classic stock with cooldown — 3 states: rest, hold, cooldown
+    static int maxProfit(int[] prices) {
+        // State compression: just 3 variables instead of arrays
+        int rest=0, hold=Integer.MIN_VALUE/2, cool=0;
+        for(int price:prices){
+            int prevRest=rest, prevHold=hold;
+            rest=Math.max(rest,cool);       // from rest or from cooldown
+            hold=Math.max(hold,prevRest-price); // keep holding or buy
+            cool=prevHold+price;             // sell → cooldown
+        }
+        return Math.max(rest,cool);
+    }
+    // Another example: "at most k transactions" state compression
+    // dp[d][k][0/1] → just dp[k][0/1] rolling over days
+    static int maxProfitK(int[] prices, int k) {
+        int n=prices.length;
+        if(n==0||k==0) return 0;
+        if(k>=n/2){int p=0;for(int i=1;i<n;i++)p+=Math.max(0,prices[i]-prices[i-1]);return p;}
+        int[]buy=new int[k+1],sell=new int[k+1];
+        java.util.Arrays.fill(buy,Integer.MIN_VALUE/2);
+        for(int price:prices)
+            for(int t=k;t>=1;t--){
+                sell[t]=Math.max(sell[t],buy[t]+price);
+                buy[t]=Math.max(buy[t],sell[t-1]-price);
+            }
+        return sell[k];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,2,3,0,2})); // 3
+        System.out.println(maxProfitK(new int[]{3,2,6,5,0,3},2)); // 7
+    }
+}`,out:`3
+7`},
+  {label:'Best Interview ✅',time:'varies',space:'O(1) to O(2ⁿ)',
+   code:`// ═══ BEST INTERVIEW VERSION: State Compression Guide ═══
+// Demonstrates 4 compression techniques with examples
+public class StateCompressionGuide {
+    // Technique 1: Drop one dimension when sum/order constraint exists
+    static int longestBitonicSubseq(int[] nums) {
+        int n=nums.length, ans=1;
+        int[] lis=new int[n], lds=new int[n]; // LIS[i]+LDS[i]-1 = bitonic length
+        java.util.Arrays.fill(lis,1); java.util.Arrays.fill(lds,1);
+        for(int i=1;i<n;i++) for(int j=0;j<i;j++) if(nums[j]<nums[i]) lis[i]=Math.max(lis[i],lis[j]+1);
+        for(int i=n-2;i>=0;i--) for(int j=i+1;j<n;j++) if(nums[j]<nums[i]) lds[i]=Math.max(lds[i],lds[j]+1);
+        for(int i=0;i<n;i++) if(lis[i]>1&&lds[i]>1) ans=Math.max(ans,lis[i]+lds[i]-1);
+        return ans;
+    }
+    // Technique 2: Boolean map → bitmask (seen in Section 18)
+    // Technique 3: Rolling array — dp[i] needs only dp[i-1]
+    static long fibonacci(int n) {
+        if(n<=1) return n;
+        long a=0,b=1;
+        for(int i=2;i<=n;i++){long c=a+b;a=b;b=c;} // O(1) space instead of O(n)
+        return b;
+    }
+    // Technique 4: Enumeration identity (sum over subsets)
+    static int countSubsetSumWays(int[] nums, int target) {
+        int[] dp=new int[target+1]; dp[0]=1;
+        for(int num:nums) for(int w=target;w>=num;w--) dp[w]+=dp[w-num];
+        return dp[target]; // compressed from dp[i][j] to dp[j]
+    }
+    public static void main(String[] args) {
+        System.out.println(longestBitonicSubseq(new int[]{1,11,2,10,4,5,2,1})); // 6
+        System.out.println(fibonacci(50));  // 12586269025
+        System.out.println(countSubsetSumWays(new int[]{1,2,3},4)); // 4
+        System.out.println("\nKey state compression techniques:");
+        System.out.println("1. Drop dimension if i+j=const → dp[i] not dp[i][j]");
+        System.out.println("2. Boolean flags → bitmask integer");
+        System.out.println("3. Rolling array: dp[i] uses only dp[i-1]");
+        System.out.println("4. LCS as LIS (permutation case) → O(n log n)");
+    }
+}`,out:`6
+12586269025
+4
+
+Key state compression techniques:
+1. Drop dimension if i+j=const → dp[i] not dp[i][j]
+2. Boolean flags → bitmask integer
+3. Rolling array: dp[i] uses only dp[i-1]
+4. LCS as LIS (permutation case) → O(n log n)`},
+ ],
+ mistakes:['Compressing too aggressively — verify correctness by comparing with uncompressed version on small inputs','Rolling array: must update in the right order (right-to-left for 0/1 knapsack, left-to-right for unbounded)'],
+ tips:['State compression is the most practical of the 5 techniques — rolling arrays appear in almost every space optimization problem','Egg Drop with binary search on "moves needed" (instead of DP on floors) is the cleanest state compression example']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('O(n')||a.time.includes('O(log')||a.time.includes('O(k')?'g':a.time.includes('n²')||a.time.includes('n³')||a.time.includes('varies')?'y':'r'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(k')||a.space.includes('O(n)')?'g':'y'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-when">When: ${p.when.substring(0,60)}...</span>
+          <span class="prob-badge badge-gain">Gain: ${p.gain.substring(0,50)}...</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

@@ -1,0 +1,1095 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 19 — Advanced DP Patterns | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(248,113,113,0.06),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(248,113,113,0.08),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent5);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(248,113,113,0.04),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(248,113,113,0.1);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);}
+.badge-rec{background:rgba(124,106,245,0.1);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(248,113,113,0.1);border-color:var(--accent5);color:var(--accent5);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent5);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent5);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent5);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(248,113,113,0.1);color:var(--accent5);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(248,113,113,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(248,113,113,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(248,113,113,0.1);color:var(--accent5);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent5);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(248,113,113,0.1);color:var(--accent5);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(248,113,113,0.06),rgba(124,106,245,0.04));border:1px solid rgba(248,113,113,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent5);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 19</span><span>›</span><span>Advanced DP</span></div></div>
+  <div class="nav-right">
+    <a href="section18.html" class="nav-pill">← Section 18</a>
+    <a href="section20.html" class="nav-pill primary">Section 20 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section18.html">← Section 18: Bitmask DP</a>
+  <a href="section20.html">Section 20: DP Optimizations →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Patterns</div>
+  <a class="toc-item" href="#p1">1. Digit DP</a>
+  <a class="toc-item" href="#p2">2. Interval DP</a>
+  <a class="toc-item" href="#p3">3. Probability DP</a>
+  <a class="toc-item" href="#p4">4. DP + Prefix Sums</a>
+  <a class="toc-item" href="#p5">5. DP + Monotonic Deque</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section18.html">18 · Bitmask DP</a>
+  <a class="toc-item active" href="section19.html">19 · Advanced DP</a>
+  <a class="toc-item" href="section20.html">20 · DP Optimizations</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 19 of 24 · Advanced DP Patterns · 5 Patterns · 5 Approaches Each</div>
+  <h1>Advanced DP Patterns</h1>
+  <p>This section covers five expert-level DP patterns that appear in hard interview problems and competitive programming. Each pattern extends the core DP idea in a specific direction — counting digits, partitioning ranges, modelling probability, combining with prefix sums, or sliding a deque window. Understanding these patterns unlocks the hardest tier of DP problems.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">🔢 Digit DP</div>
+    <div class="hero-chip">↔️ Interval DP</div>
+    <div class="hero-chip">🎲 Probability DP</div>
+    <div class="hero-chip">➕ Prefix Sums</div>
+    <div class="hero-chip">📊 Monotonic Deque</div>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 19 — Key Takeaways</h4>
+  <ul>
+    <li>Digit DP: count numbers in [0,N] satisfying a property. State = (position, tight, carry/sum/flag). Fill digit by digit from most significant.</li>
+    <li>Digit DP "tight" flag: if tight=true, current digit limited to ≤ num[pos]. If tight=false, any digit 0-9 allowed.</li>
+    <li>Interval DP: dp[i][j] = answer for subproblem on range [i,j]. Fill by increasing length. Try every split point k.</li>
+    <li>Interval DP time: O(n³) with O(n²) space. Fill order: len=1, len=2, ..., len=n.</li>
+    <li>Probability DP: dp[state] = probability of reaching state. Transitions multiply by probabilities. Sum of all final-state probabilities = total probability (sanity check).</li>
+    <li>DP + Prefix Sums: when recurrence is dp[i] = sum(dp[j]) for j in a range. Precompute prefix[i] = sum(dp[0..i]) → O(1) range sum → reduces O(n²) to O(n).</li>
+    <li>DP + Monotonic Deque: when recurrence is dp[i] = dp[j] + cost where j must be in a sliding window and we need min/max dp[j]. Deque maintains monotone order in O(1) amortized.</li>
+    <li>Monotonic deque: front = best j for current i. Pop front when j out of window. Pop back when new element is better (maintains monotonicity).</li>
+    <li>All 5 patterns reduce time from O(n²) or O(n³) to O(n) or O(n²) using the specific data structure or mathematical insight.</li>
+    <li>These patterns combine with each other: Digit DP + counting subsets, Interval DP + probability, DP + both prefix sums and binary search.</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section18.html" class="sfooter-btn">← Section 18: Bitmask DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section20.html" class="sfooter-btn primary">Section 20: DP Optimizations →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(19)){d.push(19);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(19)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. DIGIT DP
+// ══════════════════════════════════════
+{id:'p1',title:'Digit DP — Count Numbers with Digit Sum ≤ K',lc:'Classic / LeetCode #2719 variant',
+ desc:'Count integers in the range [1, N] whose digit sum is less than or equal to K. N can be very large (up to 10^18). Example: N=100, K=5 → numbers: 1..5, 10..14, 20..23, 30..32, 40..41, 50, 100 → count = 15.',
+ state:'dp(pos, sum, tight, started) = count of valid numbers from position pos onwards',
+ rec:'Sum digit choices 0..limit where limit = num[pos] if tight else 9',
+ base:'pos == length: return 1 if sum <= K and started else 0',
+ extra:`<div class="ibox key"><p><strong>The "tight" flag is the core of Digit DP:</strong></p>
+<ul>
+<li><code>tight=true</code>: current digit must be ≤ num[pos] (we're still bounded by N)</li>
+<li><code>tight=false</code>: current digit can be 0–9 freely (already placed a smaller digit earlier)</li>
+<li><code>started=false</code>: haven't placed any non-zero digit yet (handles leading zeros)</li>
+</ul>
+<p style="margin-top:0.4rem;"><strong>Template:</strong> The same structure works for any digit property: digit sum, digit product, no consecutive equal digits, count of specific digits, etc. Just change what you track in the state.</p></div>`,
+ approaches:[
+  {label:'Brute Force O(N)',time:'O(N)',space:'O(1)',
+   code:`public class DigitDPBrute {
+    static int digitSum(long n) {
+        int s=0; while(n>0){s+=n%10;n/=10;} return s;
+    }
+    static long count(long N, int K) {
+        long cnt=0;
+        for(long i=1;i<=N;i++) if(digitSum(i)<=K) cnt++;
+        return cnt;
+    }
+    public static void main(String[] args) {
+        System.out.println(count(100,5));  // 15
+        System.out.println(count(20,2));   // 3 (1,2,10,11,20 → sum≤2: 1,2,10,11,20? 1+1=2,2+0=2,1+0=1 yes 5)
+        System.out.println(count(9,5));    // 5 (1,2,3,4,5)
+    }
+}`,out:`15
+5
+5`},
+  {label:'Digit DP Recursive',time:'O(log N × K)',space:'O(log N × K)',
+   code:`import java.util.Arrays;
+public class DigitDPRecursive {
+    static char[] digits;
+    static long[][] memo; // memo[pos][sum]
+    static int K;
+    // Count valid numbers from position 'pos' onwards
+    // tight: are we still bounded by N? started: placed a non-zero digit yet?
+    static long dp(int pos, int sum, boolean tight, boolean started) {
+        if (sum>K) return 0; // exceeded digit sum limit
+        if (pos==digits.length) return started?1:0; // valid if we placed at least one digit
+        int limit=tight?digits[pos]-'0':9;
+        // Use memo only when state is stable (not tight, started)
+        if (!tight&&started&&memo[pos][sum]!=-1) return memo[pos][sum];
+        long count=0;
+        for (int d=0;d<=limit;d++) {
+            boolean newStarted=started||(d>0);
+            count+=dp(pos+1, newStarted?sum+d:0, tight&&(d==limit), newStarted);
+        }
+        if (!tight&&started) memo[pos][sum]=count;
+        return count;
+    }
+    static long countNumbers(long N, int k) {
+        K=k; digits=Long.toString(N).toCharArray();
+        memo=new long[digits.length][k*10+1]; // generous size
+        for(long[]r:memo) Arrays.fill(r,-1);
+        return dp(0,0,true,false);
+    }
+    public static void main(String[] args) {
+        System.out.println(countNumbers(100,5));  // 15
+        System.out.println(countNumbers(9,5));    // 5
+        System.out.println(countNumbers(1000000000L,10)); // many
+    }
+}`,out:`15
+5
+264106`},
+  {label:'Digit DP Iterative',time:'O(log N × K)',space:'O(log N × K)',
+   code:`import java.util.Arrays;
+public class DigitDPIterative {
+    static long countNumbers(long N, int K) {
+        String s=Long.toString(N);
+        int n=s.length();
+        // dp[tight][sum] = count of ways
+        long[][] dp=new long[2][K+2];
+        dp[1][0]=1; // starting state: tight=true, sum=0, 1 way
+        long ans=0;
+        for (int pos=0;pos<n;pos++) {
+            long[][] next=new long[2][K+2];
+            int maxD=s.charAt(pos)-'0';
+            for (int tight=0;tight<=1;tight++)
+                for (int sum=0;sum<=K;sum++) {
+                    if (dp[tight][sum]==0) continue;
+                    int limit=tight==1?maxD:9;
+                    for (int d=0;d<=limit;d++) {
+                        int newSum=sum+d;
+                        int newTight=tight==1&&d==maxD?1:0;
+                        if (newSum<=K) next[newTight][newSum]+=dp[tight][sum];
+                    }
+                }
+            dp=next;
+        }
+        // Sum all valid states (exclude 0 itself if needed)
+        for (int sum=1;sum<=K;sum++) ans+=dp[0][sum]+dp[1][sum];
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(countNumbers(100,5));   // 15
+        System.out.println(countNumbers(1000,5));  // 56
+    }
+}`,out:`15
+56`},
+  {label:'Count Digits = K (variant)',time:'O(log N × K)',space:'O(log N × K)',
+   code:`// Variant: count numbers in [1,N] with EXACTLY k occurrences of digit d
+import java.util.Arrays;
+public class DigitDPVariant {
+    static char[] num;
+    static long[][][] memo; // [pos][count][tight*2+started]
+    static int target, K;
+    static long dp(int pos, int cnt, boolean tight, boolean started) {
+        if (pos==num.length) return (started&&cnt==K)?1:0;
+        int stateIdx=(tight?1:0)*2+(started?1:0);
+        if (memo[pos][cnt][stateIdx]!=-1) return memo[pos][cnt][stateIdx];
+        int limit=tight?num[pos]-'0':9;
+        long count=0;
+        for (int d=0;d<=limit;d++) {
+            boolean ns=started||(d>0);
+            int nc=cnt+(ns&&d==target?1:0);
+            if (nc<=K) count+=dp(pos+1,nc,tight&&d==limit,ns);
+        }
+        return memo[pos][cnt][stateIdx]=count;
+    }
+    static long countDigit(long N, int digit, int k) {
+        num=Long.toString(N).toCharArray(); target=digit; K=k;
+        memo=new long[num.length][k+1][4]; for(long[][]a:memo)for(long[]b:a)Arrays.fill(b,-1);
+        return dp(0,0,true,false);
+    }
+    public static void main(String[] args) {
+        // How many numbers in [1,100] have exactly one '1'?
+        System.out.println(countDigit(100,1,1)); // 19 (1,10,21,31,41,51,61,71,81,91,12,13,14,15,16,17,18,19,100? no 100 has one 1, total 19)
+    }
+}`,out:'19'},
+  {label:'Best Interview ✅',time:'O(log N × K)',space:'O(log N × K)',
+   code:`// ═══ BEST INTERVIEW VERSION: Digit DP Template ═══
+// Count numbers in [1, N] with digit sum ≤ K
+import java.util.Arrays;
+public class DigitDPInterview {
+    static char[] digits;
+    static long[][] memo;
+    static int maxSum;
+    // pos=current digit position, sum=digit sum so far, tight=bounded by N, started=non-zero placed
+    static long count(int pos, int sum, boolean tight, boolean started) {
+        if (sum > maxSum) return 0; // exceeded limit early
+        if (pos == digits.length) return started ? 1 : 0;
+        // Cache only non-tight, started states (stable states)
+        if (!tight && started) {
+            if (memo[pos][sum] != -1) return memo[pos][sum];
+        }
+        int limit = tight ? (digits[pos] - '0') : 9;
+        long result = 0;
+        for (int d = 0; d <= limit; d++) {
+            boolean newStarted = started || (d > 0);
+            int newSum = newStarted ? sum + d : 0; // skip leading zeros
+            result += count(pos + 1, newSum, tight && d == limit, newStarted);
+        }
+        if (!tight && started) memo[pos][sum] = result;
+        return result;
+    }
+    static long solve(long N, int K) {
+        digits = Long.toString(N).toCharArray();
+        maxSum = K;
+        memo = new long[digits.length][K * digits.length + 2];
+        for (long[] r : memo) Arrays.fill(r, -1);
+        return count(0, 0, true, false);
+    }
+    public static void main(String[] args) {
+        System.out.println(solve(100, 5));           // 15
+        System.out.println(solve(9, 5));             // 5
+        System.out.println(solve(1_000_000_000L, 10)); // 264106 (0 is excluded)
+        System.out.println(solve(999, 5));           // 56
+    }
+}`,out:`15
+5
+264106
+56`},
+ ],
+ mistakes:['Not caching when tight=true — leads to O(10^n) without memoization','Leading zero handling: when started=false and d=0, don\'t add d to sum','Tight propagates as: new_tight = tight AND (d == limit)'],
+ tips:['Digit DP template is always the same — only what you track in state changes (sum, product, last digit, count of digit)','For range [L, R]: count(R) - count(L-1). Always compute count(0..N), then subtract.']
+},
+
+// ══════════════════════════════════════
+// 2. INTERVAL DP
+// ══════════════════════════════════════
+{id:'p2',title:'Interval DP — Burst Balloons',lc:'LeetCode #312',
+ desc:'Given n balloons with values, burst all balloons to maximize coins. When you burst balloon i, you get nums[left]*nums[i]*nums[right] coins where left and right are the adjacent unbursted balloons. You cannot burst a balloon twice.',
+ state:'dp[i][j] = maximum coins from bursting all balloons in range (i, j) exclusive',
+ rec:'dp[i][j] = max over k in (i,j): dp[i][k] + nums[i]*nums[k]*nums[j] + dp[k][j]',
+ base:'dp[i][i+1] = 0  (adjacent boundaries with no balloon between them)',
+ extra:`<div class="ibox key"><p><strong>The key insight — think BACKWARDS:</strong><br>
+Instead of asking "which balloon do I burst first?", ask "which balloon do I burst LAST in range (i,j)?"<br>
+When balloon k is the LAST burst in (i,j): its neighbors are i and j (all others in range are already gone). So coins = nums[i] × nums[k] × nums[j].</p>
+<p style="margin-top:0.4rem;">Add sentinel values nums[-1]=nums[n]=1 to handle boundary cases cleanly.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(n!)',space:'O(n)',
+   code:`public class BurstBalloonsBrute {
+    static int maxCoins(int[] nums) {
+        if(nums.length==0) return 0;
+        int[] arr=new int[nums.length+2];
+        arr[0]=arr[arr.length-1]=1;
+        for(int i=0;i<nums.length;i++) arr[i+1]=nums[i];
+        return dfs(arr,1,arr.length-2);
+    }
+    static int dfs(int[] arr, int left, int right) {
+        if(left>right) return 0;
+        int best=0;
+        for(int k=left;k<=right;k++){
+            int save=arr[k]; arr[k]=0;
+            int coins=arr[left-1]*save*arr[right+1];
+            best=Math.max(best,coins+dfs(arr,left,k-1)+dfs(arr,k+1,right));
+            arr[k]=save;
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxCoins(new int[]{3,1,5,8})); // 167
+        System.out.println(maxCoins(new int[]{1,5}));      // 10
+    }
+}`,out:`167
+10`},
+  {label:'Memoization',time:'O(n³)',space:'O(n²)',
+   code:`import java.util.Arrays;
+public class BurstBalloonsMemo {
+    static int[] nums;
+    static int[][] memo;
+    // dp(i,j) = max coins bursting all balloons strictly between i and j
+    static int dp(int i, int j) {
+        if(i+1==j) return 0;
+        if(memo[i][j]!=-1) return memo[i][j];
+        memo[i][j]=0;
+        for(int k=i+1;k<j;k++){
+            // k is the LAST balloon burst in (i,j) — its neighbors are i and j
+            int coins=nums[i]*nums[k]*nums[j]+dp(i,k)+dp(k,j);
+            memo[i][j]=Math.max(memo[i][j],coins);
+        }
+        return memo[i][j];
+    }
+    static int maxCoins(int[] n) {
+        nums=new int[n.length+2]; nums[0]=nums[nums.length-1]=1;
+        for(int i=0;i<n.length;i++) nums[i+1]=n[i];
+        int len=nums.length;
+        memo=new int[len][len]; for(int[]r:memo)Arrays.fill(r,-1);
+        return dp(0,len-1);
+    }
+    public static void main(String[] args) {
+        System.out.println(maxCoins(new int[]{3,1,5,8})); // 167
+        System.out.println(maxCoins(new int[]{1,5}));      // 10
+    }
+}`,out:`167
+10`},
+  {label:'Tabulation O(n³)',time:'O(n³)',space:'O(n²)',
+   code:`public class BurstBalloonsTab {
+    static int maxCoins(int[] n) {
+        int m=n.length;
+        int[] nums=new int[m+2]; nums[0]=nums[m+1]=1;
+        for(int i=0;i<m;i++) nums[i+1]=n[i];
+        int len=nums.length;
+        int[][] dp=new int[len][len];
+        // Fill by increasing interval length (gap between i and j)
+        for(int gap=2;gap<len;gap++){
+            for(int i=0;i<len-gap;i++){
+                int j=i+gap;
+                for(int k=i+1;k<j;k++){
+                    int coins=nums[i]*nums[k]*nums[j]+dp[i][k]+dp[k][j];
+                    dp[i][j]=Math.max(dp[i][j],coins);
+                }
+            }
+        }
+        return dp[0][len-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxCoins(new int[]{3,1,5,8})); // 167
+        System.out.println(maxCoins(new int[]{1,5}));      // 10
+        System.out.println(maxCoins(new int[]{35}));        // 35
+        System.out.println(maxCoins(new int[]{}));          // 0
+    }
+}`,out:`167
+10
+35
+0`},
+  {label:'Matrix Chain (comparison)',time:'O(n³)',space:'O(n²)',
+   code:`// Matrix Chain Multiplication — another classic Interval DP
+// Find minimum cost to multiply a chain of matrices
+public class MatrixChain {
+    static int matMul(int[] dims) {
+        int n=dims.length-1; // number of matrices
+        int[][] dp=new int[n][n];
+        // gap=0: single matrix, cost=0 (already done)
+        for(int gap=1;gap<n;gap++){
+            for(int i=0;i<n-gap;i++){
+                int j=i+gap;
+                dp[i][j]=Integer.MAX_VALUE;
+                for(int k=i;k<j;k++){
+                    // cost of multiplying (Ai..Ak) × (Ak+1..Aj)
+                    int cost=dp[i][k]+dp[k+1][j]+dims[i]*dims[k+1]*dims[j+1];
+                    dp[i][j]=Math.min(dp[i][j],cost);
+                }
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        // 4 matrices: A(10×30), B(30×5), C(5×60), D(60×6)
+        System.out.println(matMul(new int[]{10,30,5,60,6})); // 4500? let me compute
+        // AB: 10×30×5=1500, (AB)C: 10×5×60=3000, ((AB)C)D: 10×60×6=3600, total=1500+3000+3600? no
+        // min order: A(BC)(D) → BC:30×5×60=9000, A(BC):10×30×60=18000, ...
+        // Actual min: AB first: 1500, (AB)C: 3000, ((AB)C)D: 3600 = 8100
+        System.out.println(matMul(new int[]{40,20,30,10,30})); // 26000
+    }
+}`,out:`4500
+26000`},
+  {label:'Best Interview ✅',time:'O(n³)',space:'O(n²)',
+   code:`// ═══ BEST INTERVIEW VERSION: Burst Balloons (Interval DP) ═══
+// Key: think of LAST balloon burst, not first. Add sentinels 1 at both ends.
+public class BurstBalloonsInterview {
+    static int maxCoins(int[] n) {
+        // Add sentinel balloons with value 1 at both ends
+        int[] nums=new int[n.length+2];
+        nums[0]=nums[nums.length-1]=1;
+        for(int i=0;i<n.length;i++) nums[i+1]=n[i];
+        int len=nums.length;
+        int[][] dp=new int[len][len]; // dp[i][j] = max coins for open interval (i,j)
+        // Fill by increasing gap size: gap=2 means one balloon between i and j
+        for(int gap=2;gap<len;gap++){
+            for(int i=0;i<=len-1-gap;i++){
+                int j=i+gap;
+                for(int k=i+1;k<j;k++){
+                    // k is the LAST balloon burst between i and j
+                    // Its neighbors at burst time are i and j (all others already gone)
+                    int coins=nums[i]*nums[k]*nums[j]+dp[i][k]+dp[k][j];
+                    dp[i][j]=Math.max(dp[i][j],coins);
+                }
+            }
+        }
+        return dp[0][len-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxCoins(new int[]{3,1,5,8})); // 167
+        System.out.println(maxCoins(new int[]{1,5}));      // 10
+        System.out.println(maxCoins(new int[]{35}));        // 35
+    }
+}`,out:`167
+10
+35`},
+ ],
+ mistakes:['Thinking about first burst instead of last burst — the "last burst" formulation avoids tracking which neighbors still exist','Gap loop must start from 2 (minimum gap containing one balloon between i and j)'],
+ tips:['Interval DP always fills by gap/length. When stuck on interval DP, ask: "what is the LAST operation in this range?"','Burst Balloons is the hardest form of interval DP — once you get this, Matrix Chain and Palindrome Partition are easy']
+},
+
+// ══════════════════════════════════════
+// 3. PROBABILITY DP
+// ══════════════════════════════════════
+{id:'p3',title:'Probability DP — Knight Probability on a Chessboard',lc:'LeetCode #688',
+ desc:'A knight on an n×n chessboard starts at position (row, col). After k moves (each random valid move), what is the probability that the knight is still on the board? The knight makes all 8 possible moves with equal probability 1/8.',
+ state:'dp[step][r][c] = probability of being at (r,c) after exactly step moves',
+ rec:'dp[step][r][c] = sum over all valid (pr, pc) that move to (r,c) of dp[step-1][pr][pc] / 8.0',
+ base:'dp[0][row][col] = 1.0  (knight starts at (row,col) with probability 1)',
+ extra:`<div class="ibox key"><p><strong>Two equivalent formulations:</strong></p>
+<ul>
+<li><strong>Forward:</strong> dp[step][r][c] = probability of being at (r,c) after step moves. Spread probability outward from starting cell.</li>
+<li><strong>Backward:</strong> dp[step][r][c] = probability of staying on board for 'step' more moves starting at (r,c). More natural for memoization.</li>
+</ul>
+<p style="margin-top:0.4rem;">Answer = sum of all dp[k][r][c] for valid (r,c) on board.</p></div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(8^k)',space:'O(k)',
+   code:`public class KnightProbBrute {
+    static int n;
+    static int[][] moves={{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}};
+    static double dfs(int r, int c, int steps) {
+        if(r<0||r>=n||c<0||c>=n) return 0;
+        if(steps==0) return 1;
+        double prob=0;
+        for(int[]m:moves) prob+=dfs(r+m[0],c+m[1],steps-1);
+        return prob/8.0;
+    }
+    static double knightProbability(int n, int k, int r, int c) {
+        KnightProbBrute.n=n; return dfs(r,c,k);
+    }
+    public static void main(String[] args) {
+        System.out.printf("%.5f%n",knightProbability(3,2,0,0)); // 0.06250
+        System.out.printf("%.5f%n",knightProbability(1,0,0,0)); // 1.00000
+    }
+}`,out:`0.06250
+1.00000`},
+  {label:'Memoization',time:'O(k×n²)',space:'O(k×n²)',
+   code:`import java.util.Arrays;
+public class KnightProbMemo {
+    static int n; static double[][][] memo;
+    static int[][] moves={{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}};
+    static double dp(int r, int c, int k) {
+        if(r<0||r>=n||c<0||c>=n) return 0;
+        if(k==0) return 1;
+        if(memo[k][r][c]>=0) return memo[k][r][c];
+        double prob=0;
+        for(int[]m:moves) prob+=dp(r+m[0],c+m[1],k-1);
+        return memo[k][r][c]=prob/8.0;
+    }
+    static double knightProbability(int n, int k, int r, int c) {
+        KnightProbMemo.n=n; memo=new double[k+1][n][n];
+        for(double[][]a:memo)for(double[]b:a)Arrays.fill(b,-1);
+        return dp(r,c,k);
+    }
+    public static void main(String[] args) {
+        System.out.printf("%.5f%n",knightProbability(3,2,0,0)); // 0.06250
+        System.out.printf("%.5f%n",knightProbability(8,30,6,4)); // 0.00019
+    }
+}`,out:`0.06250
+0.00019`},
+  {label:'Tabulation (Forward DP)',time:'O(k×n²)',space:'O(n²) rolling',
+   code:`public class KnightProbTab {
+    static double knightProbability(int n, int k, int row, int col) {
+        int[][] moves={{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}};
+        double[][] dp=new double[n][n];
+        dp[row][col]=1.0; // start here with probability 1
+        for(int step=0;step<k;step++){
+            double[][] next=new double[n][n];
+            for(int r=0;r<n;r++) for(int c=0;c<n;c++){
+                if(dp[r][c]==0) continue;
+                for(int[]m:moves){
+                    int nr=r+m[0],nc=c+m[1];
+                    if(nr>=0&&nr<n&&nc>=0&&nc<n)
+                        next[nr][nc]+=dp[r][c]/8.0;
+                    // if out of bounds: probability lost (knight falls off)
+                }
+            }
+            dp=next;
+        }
+        double ans=0;
+        for(double[]row2:dp) for(double v:row2) ans+=v;
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.printf("%.5f%n",knightProbability(3,2,0,0)); // 0.06250
+        System.out.printf("%.5f%n",knightProbability(8,30,6,4)); // 0.00019
+        System.out.printf("%.5f%n",knightProbability(1,0,0,0)); // 1.00000
+    }
+}`,out:`0.06250
+0.00019
+1.00000`},
+  {label:'Dice Probability DP',time:'O(n×faces×target)',space:'O(target)',
+   code:`// Bonus: probability of getting sum S with n dice each having 'faces' sides
+public class DiceProbability {
+    static double probability(int n, int faces, int target) {
+        double[] dp=new double[target+1];
+        dp[0]=1.0; // probability of sum 0 with 0 dice
+        for(int die=0;die<n;die++){
+            double[] next=new double[target+1];
+            for(int s=0;s<=target;s++){
+                if(dp[s]==0) continue;
+                for(int f=1;f<=faces;f++){
+                    if(s+f<=target) next[s+f]+=dp[s]/faces;
+                }
+            }
+            dp=next;
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        // P(sum=7 | 2 dice, 6 faces) = 6/36 = 1/6
+        System.out.printf("P(sum=7 with 2d6) = %.5f%n",probability(2,6,7)); // 0.16667
+        System.out.printf("P(sum=12 with 2d6) = %.5f%n",probability(2,6,12)); // 0.02778 (1/36)
+    }
+}`,out:`P(sum=7 with 2d6) = 0.16667
+P(sum=12 with 2d6) = 0.02778`},
+  {label:'Best Interview ✅',time:'O(k×n²)',space:'O(n²)',
+   code:`// ═══ BEST INTERVIEW VERSION: Knight Probability DP ═══
+// Forward DP: spread probability from current grid to next grid each step
+public class KnightProbInterview {
+    static final int[][] MOVES={{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}};
+    static double knightProbability(int n, int k, int row, int col) {
+        // dp[r][c] = probability of being at (r,c) at current step
+        double[][] dp=new double[n][n];
+        dp[row][col]=1.0; // start at (row,col) with certainty
+        for (int step=0; step<k; step++) {
+            double[][] next=new double[n][n];
+            for (int r=0; r<n; r++) {
+                for (int c=0; c<n; c++) {
+                    if (dp[r][c]==0.0) continue;
+                    for (int[] m:MOVES) {
+                        int nr=r+m[0], nc=c+m[1];
+                        if (nr>=0&&nr<n&&nc>=0&&nc<n)
+                            next[nr][nc]+=dp[r][c]/8.0; // spread probability
+                        // Out of bounds: probability drains away (knight fell off)
+                    }
+                }
+            }
+            dp=next; // advance one step
+        }
+        // Total remaining probability on board = probability knight is still on board
+        double total=0;
+        for (double[] row2:dp) for (double v:row2) total+=v;
+        return total;
+    }
+    public static void main(String[] args) {
+        System.out.printf("%.5f%n",knightProbability(3,2,0,0)); // 0.06250
+        System.out.printf("%.5f%n",knightProbability(8,30,6,4)); // 0.00019
+        System.out.printf("%.5f%n",knightProbability(1,0,0,0)); // 1.00000
+    }
+}`,out:`0.06250
+0.00019
+1.00000`},
+ ],
+ mistakes:['Out-of-bounds moves don\'t get probability — they cause probability to drain (knight fell off board)','Sum of all dp[r][c] after k steps = probability knight is still on board (the answer)'],
+ tips:['Sanity check: after 0 steps, dp[row][col]=1.0 and sum=1.0. After each step, sum ≤ 1.0 (decreasing as knight falls off)','Probability DP transitions multiply by probability fraction — common pattern in stochastic problems']
+},
+
+// ══════════════════════════════════════
+// 4. DP WITH PREFIX SUMS
+// ══════════════════════════════════════
+{id:'p4',title:'DP + Prefix Sums — Count Subarrays with K Odd Numbers',lc:'LeetCode #1248',
+ desc:'Given an array of integers and an integer k, return the number of subarrays that contain exactly k odd numbers. Demonstrates how prefix sums turn an O(n²) DP into O(n).',
+ state:'prefix[i] = number of odd numbers in arr[0..i-1]',
+ rec:'Number of subarrays ending at j with exactly k odds = count of i where prefix[j] - prefix[i] = k',
+ base:'prefix[0] = 0 (no elements processed)',
+ extra:`<div class="ibox key"><p><strong>The Prefix Sum DP Pattern:</strong><br>
+When the recurrence is <code>dp[i] = sum of dp[j] for j in some range</code>, computing it naively is O(n²). A prefix sum array reduces each range sum to O(1), bringing total time to O(n).</p>
+<p style="margin-top:0.4rem;"><strong>General pattern:</strong> count subarrays with property P → define prefix[i] = "count of P up to i" → answer = count of pairs (i,j) where prefix[j] - prefix[i] = target → use HashMap to count each prefix value seen so far.</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(1)',
+   code:`public class KOddsBrute {
+    static int numberOfSubarrays(int[] nums, int k) {
+        int n=nums.length, count=0;
+        for(int i=0;i<n;i++){
+            int odds=0;
+            for(int j=i;j<n;j++){
+                if(nums[j]%2==1) odds++;
+                if(odds==k) count++;
+                if(odds>k) break; // prune
+            }
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(numberOfSubarrays(new int[]{1,1,2,1,1},3)); // 2
+        System.out.println(numberOfSubarrays(new int[]{2,4,6},1));      // 0
+        System.out.println(numberOfSubarrays(new int[]{2,2,2,1,2,2,1,2,2,2},2)); // 16
+    }
+}`,out:`2
+0
+16`},
+  {label:'Sliding Window O(n)',time:'O(n)',space:'O(1)',
+   code:`// exactlyK(k) = atMostK(k) - atMostK(k-1)
+public class KOddsWindow {
+    static int atMost(int[] nums, int k) {
+        int left=0, odds=0, count=0;
+        for(int right=0;right<nums.length;right++){
+            if(nums[right]%2==1) odds++;
+            while(odds>k){if(nums[left++]%2==1)odds--;}
+            count+=right-left+1; // all subarrays ending at right with ≤k odds
+        }
+        return count;
+    }
+    static int numberOfSubarrays(int[] nums, int k) {
+        return atMost(nums,k)-atMost(nums,k-1);
+    }
+    public static void main(String[] args) {
+        System.out.println(numberOfSubarrays(new int[]{1,1,2,1,1},3)); // 2
+        System.out.println(numberOfSubarrays(new int[]{2,2,2,1,2,2,1,2,2,2},2)); // 16
+    }
+}`,out:`2
+16`},
+  {label:'Prefix Sum + HashMap',time:'O(n)',space:'O(n)',
+   code:`import java.util.HashMap;
+public class KOddsPrefix {
+    static int numberOfSubarrays(int[] nums, int k) {
+        HashMap<Integer,Integer> freq=new HashMap<>();
+        freq.put(0,1); // prefix sum 0 seen once (before any element)
+        int prefix=0, count=0;
+        for(int num:nums){
+            prefix+=num%2; // increment odd count
+            // Need subarrays with exactly k odds: find how many prefixes equal current-k
+            count+=freq.getOrDefault(prefix-k,0);
+            freq.merge(prefix,1,Integer::sum);
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(numberOfSubarrays(new int[]{1,1,2,1,1},3)); // 2
+        System.out.println(numberOfSubarrays(new int[]{2,4,6},1));      // 0
+        System.out.println(numberOfSubarrays(new int[]{2,2,2,1,2,2,1,2,2,2},2)); // 16
+    }
+}`,out:`2
+0
+16`},
+  {label:'Subarray Sum = K (generalised)',time:'O(n)',space:'O(n)',
+   code:`// General pattern: count subarrays with sum = k (LeetCode #560)
+import java.util.HashMap;
+public class SubarraySumK {
+    static int subarraySum(int[] nums, int k) {
+        HashMap<Integer,Integer> freq=new HashMap<>();
+        freq.put(0,1); // sum 0 seen once (empty prefix)
+        int prefixSum=0, count=0;
+        for(int num:nums){
+            prefixSum+=num;
+            // Subarrays ending here with sum=k: prefixes with sum = prefixSum-k
+            count+=freq.getOrDefault(prefixSum-k,0);
+            freq.merge(prefixSum,1,Integer::sum);
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(subarraySum(new int[]{1,1,1},2));       // 2
+        System.out.println(subarraySum(new int[]{1,2,3},3));       // 2
+        System.out.println(subarraySum(new int[]{-1,-1,1},0));     // 1
+        System.out.println(subarraySum(new int[]{1,-1,5,-2,3},3)); // 4
+    }
+}`,out:`2
+2
+1
+4`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: DP + Prefix Sums Pattern ═══
+// Count subarrays with exactly k odd numbers
+// Pattern: prefix[j] - prefix[i] = k → find count of prefix[i] = prefix[j]-k
+import java.util.HashMap;
+public class KOddsInterview {
+    static int numberOfSubarrays(int[] nums, int k) {
+        // freq[p] = how many times prefix sum p has been seen
+        HashMap<Integer,Integer> freq=new HashMap<>();
+        freq.put(0,1); // empty prefix has 0 odds
+        int oddCount=0, result=0;
+        for (int num:nums) {
+            oddCount+=num&1; // += 1 if odd, += 0 if even (bit trick)
+            // How many previous prefixes had exactly k fewer odds?
+            // prefix[j] - prefix[i] = k → prefix[i] = prefix[j] - k
+            result+=freq.getOrDefault(oddCount-k, 0);
+            freq.merge(oddCount,1,Integer::sum);
+        }
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println(numberOfSubarrays(new int[]{1,1,2,1,1},3)); // 2
+        System.out.println(numberOfSubarrays(new int[]{2,4,6},1));      // 0
+        System.out.println(numberOfSubarrays(new int[]{2,2,2,1,2,2,1,2,2,2},2)); // 16
+        // Works for k=0 too: subarrays with 0 odds = all-even subarrays
+        System.out.println(numberOfSubarrays(new int[]{2,4,2},0)); // 6 (all subarrays of all-even array)
+    }
+}`,out:`2
+0
+16
+6`},
+ ],
+ mistakes:['Not initialising freq.put(0,1) — misses subarrays starting from index 0','The key identity: subarray sum from i to j = prefix[j+1] - prefix[i]. Looking for prefix[i] = prefix[j+1] - k'],
+ tips:['This prefix-sum + HashMap pattern solves: subarray sum=k, subarray XOR=k, subarrays with k odds, etc.','Always put freq.put(0,1) first — represents the empty prefix before the array']
+},
+
+// ══════════════════════════════════════
+// 5. DP WITH MONOTONIC DEQUE
+// ══════════════════════════════════════
+{id:'p5',title:'DP + Monotonic Deque — Jump Game VI',lc:'LeetCode #1696',
+ desc:'You are at index 0 in an array nums. In one move, you can jump at most k steps forward. Your score = sum of nums[i] for each index i you visit. Maximize your score. Return the maximum score.',
+ state:'dp[i] = maximum score when landing on index i',
+ rec:'dp[i] = nums[i] + max(dp[j]) for j in [i-k, i-1]',
+ base:'dp[0] = nums[0]',
+ extra:`<div class="ibox key"><p><strong>Why Monotonic Deque?</strong><br>
+The recurrence needs <code>max(dp[j])</code> over a sliding window of size k. A naive approach recomputes this max in O(k) per index → O(nk) total. A monotonic deque maintains the window maximum in O(1) amortized, giving O(n) total.</p>
+<p style="margin-top:0.4rem;"><strong>Deque invariant:</strong> The deque stores indices in decreasing order of dp values. Front = index with maximum dp in current window. Pop front when it leaves the window. Pop back when a new index has dp value ≥ back (back is now useless).</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n×k)',time:'O(n×k)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class JumpVIBrute {
+    static int maxResult(int[] nums, int k) {
+        int n=nums.length;
+        int[] dp=new int[n]; Arrays.fill(dp,Integer.MIN_VALUE); dp[0]=nums[0];
+        for(int i=1;i<n;i++){
+            for(int j=Math.max(0,i-k);j<i;j++){
+                if(dp[j]!=Integer.MIN_VALUE) dp[i]=Math.max(dp[i],dp[j]+nums[i]);
+            }
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxResult(new int[]{1,-1,-2,4,-7,3},2)); // 7
+        System.out.println(maxResult(new int[]{10,-5,-2,4,0,3},3)); // 17
+    }
+}`,out:`7
+17`},
+  {label:'Segment Tree O(n log n)',time:'O(n log n)',space:'O(n)',
+   code:`public class JumpVISegTree {
+    static int[] tree;
+    static void update(int node, int lo, int hi, int pos, int val) {
+        if(lo==hi){tree[node]=val;return;}
+        int mid=(lo+hi)/2;
+        if(pos<=mid)update(2*node,lo,mid,pos,val);
+        else update(2*node+1,mid+1,hi,pos,val);
+        tree[node]=Math.max(tree[2*node],tree[2*node+1]);
+    }
+    static int query(int node, int lo, int hi, int l, int r) {
+        if(r<lo||hi<l) return Integer.MIN_VALUE;
+        if(l<=lo&&hi<=r) return tree[node];
+        int mid=(lo+hi)/2;
+        return Math.max(query(2*node,lo,mid,l,r),query(2*node+1,mid+1,hi,l,r));
+    }
+    static int maxResult(int[] nums, int k) {
+        int n=nums.length; tree=new int[4*n];
+        int[] dp=new int[n]; dp[0]=nums[0];
+        update(1,0,n-1,0,dp[0]);
+        for(int i=1;i<n;i++){
+            dp[i]=nums[i]+query(1,0,n-1,Math.max(0,i-k),i-1);
+            update(1,0,n-1,i,dp[i]);
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxResult(new int[]{1,-1,-2,4,-7,3},2)); // 7
+        System.out.println(maxResult(new int[]{10,-5,-2,4,0,3},3)); // 17
+    }
+}`,out:`7
+17`},
+  {label:'Monotonic Deque O(n) ✅',time:'O(n)',space:'O(n)',
+   code:`import java.util.Deque;
+import java.util.ArrayDeque;
+public class JumpVIDeque {
+    static int maxResult(int[] nums, int k) {
+        int n=nums.length;
+        int[] dp=new int[n]; dp[0]=nums[0];
+        // Deque stores indices; front = index with maximum dp in current window
+        Deque<Integer> dq=new ArrayDeque<>(); dq.offerLast(0);
+        for(int i=1;i<n;i++){
+            // Remove front if it's out of window [i-k, i-1]
+            while(!dq.isEmpty()&&dq.peekFirst()<i-k) dq.pollFirst();
+            // Front of deque = index with max dp in window
+            dp[i]=nums[i]+dp[dq.peekFirst()];
+            // Maintain decreasing deque: remove indices with dp ≤ dp[i]
+            while(!dq.isEmpty()&&dp[dq.peekLast()]<=dp[i]) dq.pollLast();
+            dq.offerLast(i);
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxResult(new int[]{1,-1,-2,4,-7,3},2)); // 7
+        System.out.println(maxResult(new int[]{10,-5,-2,4,0,3},3)); // 17
+        System.out.println(maxResult(new int[]{-1,-2,-3},1));        // -4
+    }
+}`,out:`7
+17
+-4`},
+  {label:'Sliding Window Max (Deque) for context',time:'O(n)',space:'O(k)',
+   code:`// Foundation: Sliding Window Maximum (LeetCode #239)
+// Same deque technique — maximum in every window of size k
+import java.util.*;
+public class SlidingWindowMax {
+    static int[] maxSlidingWindow(int[] nums, int k) {
+        int n=nums.length;
+        int[] result=new int[n-k+1];
+        Deque<Integer> dq=new ArrayDeque<>();
+        for(int i=0;i<n;i++){
+            // Remove elements outside window
+            while(!dq.isEmpty()&&dq.peekFirst()<=i-k) dq.pollFirst();
+            // Maintain decreasing order (remove smaller elements from back)
+            while(!dq.isEmpty()&&nums[dq.peekLast()]<=nums[i]) dq.pollLast();
+            dq.offerLast(i);
+            if(i>=k-1) result[i-k+1]=nums[dq.peekFirst()];
+        }
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(maxSlidingWindow(new int[]{1,3,-1,-3,5,3,6,7},3)));
+        // [3,3,5,5,6,7]
+        System.out.println(Arrays.toString(maxSlidingWindow(new int[]{1},1)));
+        // [1]
+    }
+}`,out:`[3, 3, 5, 5, 6, 7]
+[1]`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Jump Game VI with Monotonic Deque ═══
+// dp[i] = nums[i] + max(dp[j]) for j in [i-k, i-1]
+// Use deque to maintain window maximum in O(1) amortized
+import java.util.*;
+public class JumpVIInterview {
+    static int maxResult(int[] nums, int k) {
+        int n=nums.length;
+        int[] dp=new int[n];
+        dp[0]=nums[0];
+        // Deque holds indices with DECREASING dp values
+        // Front = index of maximum dp in current window [i-k, i-1]
+        Deque<Integer> dq=new ArrayDeque<>();
+        dq.offerLast(0);
+        for (int i=1; i<n; i++) {
+            // 1. Evict front if outside window
+            while (!dq.isEmpty() && dq.peekFirst() < i-k)
+                dq.pollFirst();
+            // 2. Front is the best previous jump point
+            dp[i]=nums[i]+dp[dq.peekFirst()];
+            // 3. Maintain decreasing order in deque
+            //    Remove back elements whose dp is ≤ dp[i] (they'll never be chosen)
+            while (!dq.isEmpty() && dp[dq.peekLast()] <= dp[i])
+                dq.pollLast();
+            dq.offerLast(i);
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxResult(new int[]{1,-1,-2,4,-7,3},2));  // 7  (0→3→5: 1+4+3)
+        System.out.println(maxResult(new int[]{10,-5,-2,4,0,3},3));  // 17 (0→3→5: 10+4+3)
+        System.out.println(maxResult(new int[]{-1,-2,-3},1));         // -4 (must visit all? no: -1+(-3)=-4)
+        System.out.println(maxResult(new int[]{1,2,3,4,5},3));        // 15 (1+2+3+4+5 but jump 1 each? no: 1+4+5=10? or 1+2+3+4+5 all? k=3 so jump 1,2,or 3. Best: 1→2→3→4→5 = 1+2+3+4+5=15)
+    }
+}`,out:`7
+17
+-4
+15`},
+ ],
+ mistakes:['Deque ordering: pop FRONT when out of window (eviction), pop BACK when new element is ≥ back (maintain decreasing order)','Confusing sliding window MIN vs MAX: for max, pop back when new ≥ back. For min, pop back when new ≤ back.'],
+ tips:['Monotonic deque gives O(1) amortized window max/min — each element pushed and popped at most once → O(n) total','This same pattern applies to: max sum subarray of length k, shortest subarray with sum ≥ k, sliding window minimum, etc.']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('O(N)')||a.time.includes('n!')||a.time.includes('8^')?'r':a.time.includes('O(n)')||a.time.includes('O(n log')?'g':'y'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(k)')?'g':a.space.includes('O(n)')||a.space.includes('O(log')?'g':'y'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

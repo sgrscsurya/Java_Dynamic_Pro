@@ -1,0 +1,584 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 22 — Complete DP Roadmap | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(124,106,245,0.07),rgba(52,211,153,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,245,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* timeline */
+.timeline{position:relative;padding-left:2rem;margin:1.5rem 0;}
+.timeline::before{content:'';position:absolute;left:0.65rem;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent3));}
+.tl-item{position:relative;margin-bottom:1.5rem;}
+.tl-dot{position:absolute;left:-1.75rem;top:0.15rem;width:20px;height:20px;border-radius:50%;background:var(--bg-card);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:var(--accent2);}
+.tl-content{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1.1rem;}
+.tl-week{font-size:0.72rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;}
+.tl-title{font-size:0.92rem;font-weight:700;color:var(--text-1);margin-bottom:0.3rem;}
+.tl-desc{font-size:0.8rem;color:var(--text-2);line-height:1.55;}
+/* problem lists */
+.prob-section{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:2rem;}
+.prob-section-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.2rem;}
+.prob-section-title{font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:0.5rem;}
+.prob-count{font-size:0.75rem;font-weight:700;padding:0.25rem 0.7rem;border-radius:100px;}
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0.5rem;}
+.prob-item{display:flex;align-items:center;gap:0.6rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.8rem;cursor:pointer;transition:all 0.2s;user-select:none;}
+.prob-item:hover{border-color:var(--border-hi);}
+.prob-item.done{border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.04);}
+.prob-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border-hi);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.65rem;transition:all 0.2s;}
+.prob-item.done .prob-check{background:var(--accent3);border-color:var(--accent3);color:#000;font-weight:800;}
+.prob-num{font-size:0.68rem;font-family:monospace;color:var(--text-3);flex-shrink:0;min-width:42px;}
+.prob-name{font-size:0.8rem;color:var(--text-2);flex:1;min-width:0;}
+.prob-item.done .prob-name{color:var(--accent3);}
+.prob-tag{font-size:0.63rem;font-weight:700;padding:0.12rem 0.45rem;border-radius:100px;flex-shrink:0;}
+.tag-b{background:rgba(52,211,153,0.1);color:var(--accent3);}
+.tag-i{background:rgba(245,158,11,0.1);color:var(--accent4);}
+.tag-a{background:rgba(248,113,113,0.1);color:var(--accent5);}
+/* company strategy */
+.company-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:1rem 0;}
+.company-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;}
+.company-name{font-size:0.9rem;font-weight:800;margin-bottom:0.5rem;}
+.company-card p{font-size:0.78rem;color:var(--text-2);line-height:1.55;margin-bottom:0.35rem;}
+.company-card ul{font-size:0.77rem;color:var(--text-2);padding-left:1rem;margin:0;}
+.company-card li{margin-bottom:0.2rem;}
+/* iboxes */
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.75rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox ul{color:var(--text-2);padding-left:1.2rem;margin:0;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox strong{color:var(--text-1);}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+/* progress */
+.progress-section{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:2rem;}
+.progress-section h3{font-size:0.92rem;font-weight:700;color:var(--text-1);margin-bottom:0.85rem;}
+.prog-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.7rem;flex-wrap:wrap;}
+.prog-label{font-size:0.8rem;color:var(--text-2);min-width:120px;flex-shrink:0;}
+.prog-bar-wrap{flex:1;min-width:100px;background:var(--bg-2);border-radius:100px;height:8px;overflow:hidden;border:1px solid var(--border);}
+.prog-bar{height:100%;border-radius:100px;transition:width 0.5s;}
+.prog-bar.b{background:linear-gradient(90deg,var(--accent3),var(--accent6));}
+.prog-bar.i{background:linear-gradient(90deg,var(--accent4),var(--accent5));}
+.prog-bar.a{background:linear-gradient(90deg,var(--accent5),var(--accent2));}
+.prog-count{font-size:0.75rem;font-family:monospace;color:var(--text-3);min-width:50px;text-align:right;flex-shrink:0;}
+/* takeaway */
+.takeaway{background:linear-gradient(135deg,rgba(124,106,245,0.07),rgba(52,211,153,0.04));border:1px solid rgba(124,106,245,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent2);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.prob-grid{grid-template-columns:1fr;}.company-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-section{padding:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 22</span><span>›</span><span>DP Roadmap</span></div></div>
+  <div class="nav-right">
+    <a href="section21.html" class="nav-pill">← Section 21</a>
+    <a href="section23.html" class="nav-pill primary">Section 23 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section21.html">← Section 21: Interview Masterclass</a>
+  <a href="section23.html">Section 23: DP Cheat Sheet →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#path">Learning Path</a>
+  <a class="toc-item" href="#progress">Your Progress</a>
+  <a class="toc-item" href="#beginner">30 Beginner Problems</a>
+  <a class="toc-item" href="#intermediate">30 Intermediate Problems</a>
+  <a class="toc-item" href="#advanced">30 Advanced Problems</a>
+  <a class="toc-item" href="#companies">Company Strategy</a>
+  <a class="toc-item" href="#placement">Placement Strategy</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section21.html">21 · Interview Masterclass</a>
+  <a class="toc-item active" href="section22.html">22 · DP Roadmap</a>
+  <a class="toc-item" href="section23.html">23 · Cheat Sheet</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 22 of 24 · Complete Roadmap · 90 Problems · Placement Strategy</div>
+  <h1>Complete DP Roadmap</h1>
+  <p>90 carefully curated LeetCode problems organized by difficulty with a clear progression path. Each problem is checkable — track your progress as you work through the roadmap. Follow the topic progression and company-specific strategy to reach interview-ready level efficiently.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 90 LeetCode problems</div>
+    <div class="hero-chip">✅ Progress tracking</div>
+    <div class="hero-chip">🏢 Company strategy</div>
+    <div class="hero-chip">📅 Weekly plan</div>
+  </div>
+</div>
+
+<!-- LEARNING PATH TIMELINE -->
+<div id="path" style="margin-bottom:2rem;">
+  <h2 style="font-size:1.15rem;font-weight:800;color:var(--accent2);margin-bottom:1rem;">🗺️ The Learning Path — Topic Progression</h2>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">1</div>
+      <div class="tl-content">
+        <div class="tl-week">Foundation (Weeks 1–2)</div>
+        <div class="tl-title">Sections 1–5: Recursion → Memoization → Tabulation → Space Optimization</div>
+        <div class="tl-desc">Master the core DP mechanics. Solve every Fibonacci variant. Understand why memoization works and how to convert to tabulation. Practice space optimization until it's automatic.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">2</div>
+      <div class="tl-content">
+        <div class="tl-week">Recognition Skills (Week 3)</div>
+        <div class="tl-title">Sections 6–7: Identify DP Problems + Pattern Recognition</div>
+        <div class="tl-desc">Train your eye to spot DP in problem statements. Use the 4-question classification framework daily. Do 10 recognition exercises from Section 6 before solving.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">3</div>
+      <div class="tl-content">
+        <div class="tl-week">Core Problems (Weeks 4–6)</div>
+        <div class="tl-title">Sections 8–11: 1D DP, 2D DP, Knapsack, Unbounded Knapsack</div>
+        <div class="tl-desc">Solve all 30 Beginner Problems from this roadmap. Every problem here has appeared in placement tests or OAs. Two problems per day minimum.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">4</div>
+      <div class="tl-content">
+        <div class="tl-week">String & Grid DP (Weeks 7–8)</div>
+        <div class="tl-title">Sections 12–13: String DP, Grid DP</div>
+        <div class="tl-desc">LCS, Edit Distance, and 2D grid problems appear in nearly every product-company onsite. Focus on reconstruction of actual paths and subsequences, not just the length/count.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">5</div>
+      <div class="tl-content">
+        <div class="tl-week">Intermediate Problems (Weeks 9–11)</div>
+        <div class="tl-title">Sections 14–17: Stock DP, LIS, Tree DP, Graph DP</div>
+        <div class="tl-desc">Solve all 30 Intermediate Problems. Focus on Stock problems (state machine) and Tree DP (post-order DFS returns pair). These appear frequently in top-company onsites.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">6</div>
+      <div class="tl-content">
+        <div class="tl-week">Advanced Topics (Weeks 12–14)</div>
+        <div class="tl-title">Sections 18–20: Bitmask, Advanced Patterns, Optimizations</div>
+        <div class="tl-desc">Solve all 30 Advanced Problems. TSP, Digit DP, and Interval DP distinguish top performers. You don't need matrix exponentiation in most interviews — but knowing it signals mastery.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">7</div>
+      <div class="tl-content">
+        <div class="tl-week">Interview Readiness (Week 15)</div>
+        <div class="tl-title">Sections 21–24: Masterclass, Roadmap, Cheat Sheet, Revision</div>
+        <div class="tl-desc">Do 4 timed mock interviews per week using Section 21's format. Review the cheat sheet daily. Do 2–3 random DP problems without looking at patterns first.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS TRACKER -->
+<div class="progress-section" id="progress">
+  <h3>📊 Your Progress</h3>
+  <div class="prog-row">
+    <span class="prog-label">🟢 Beginner (30)</span>
+    <div class="prog-bar-wrap"><div class="prog-bar b" id="pb" style="width:0%"></div></div>
+    <span class="prog-count" id="pc">0/30</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">🟡 Intermediate (30)</span>
+    <div class="prog-bar-wrap"><div class="prog-bar i" id="pi" style="width:0%"></div></div>
+    <span class="prog-count" id="pic">0/30</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">🔴 Advanced (30)</span>
+    <div class="prog-bar-wrap"><div class="prog-bar a" id="pa" style="width:0%"></div></div>
+    <span class="prog-count" id="pac">0/30</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">⭐ Total (90)</span>
+    <div class="prog-bar-wrap"><div class="prog-bar b" id="pt" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+    <span class="prog-count" id="ptc">0/90</span>
+  </div>
+  <p style="font-size:0.75rem;color:var(--text-3);margin-top:0.5rem;">Click any problem to mark it complete. Progress is saved in your browser.</p>
+</div>
+
+<!-- BEGINNER PROBLEMS -->
+<div class="prob-section" id="beginner">
+  <div class="prob-section-header">
+    <div class="prob-section-title" style="color:var(--accent3);">🟢 30 Beginner Problems</div>
+    <span class="prob-count" style="background:rgba(52,211,153,0.12);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);">Foundation · Weeks 3–6</span>
+  </div>
+  <div class="prob-grid" id="beginnerGrid"></div>
+</div>
+
+<!-- INTERMEDIATE PROBLEMS -->
+<div class="prob-section" id="intermediate">
+  <div class="prob-section-header">
+    <div class="prob-section-title" style="color:var(--accent4);">🟡 30 Intermediate Problems</div>
+    <span class="prob-count" style="background:rgba(245,158,11,0.12);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);">Core Patterns · Weeks 7–11</span>
+  </div>
+  <div class="prob-grid" id="intermediateGrid"></div>
+</div>
+
+<!-- ADVANCED PROBLEMS -->
+<div class="prob-section" id="advanced">
+  <div class="prob-section-header">
+    <div class="prob-section-title" style="color:var(--accent5);">🔴 30 Advanced Problems</div>
+    <span class="prob-count" style="background:rgba(248,113,113,0.12);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);">Expert Level · Weeks 12–14</span>
+  </div>
+  <div class="prob-grid" id="advancedGrid"></div>
+</div>
+
+<!-- COMPANY STRATEGY -->
+<div id="companies" style="margin-bottom:2rem;">
+  <h2 style="font-size:1.15rem;font-weight:800;color:var(--accent2);margin-bottom:1rem;">🏢 Company-Specific DP Strategy</h2>
+  <div class="company-grid">
+    <div class="company-card" style="border-color:rgba(52,211,153,0.3);">
+      <div class="company-name" style="color:var(--accent3);">Google</div>
+      <p>Hardest DP tier. Focus on correctness and edge cases over speed.</p>
+      <ul>
+        <li>Expect interval DP (Burst Balloons, Matrix Chain)</li>
+        <li>Tree DP and Graph DP questions common</li>
+        <li>Always derive the recurrence live — don't recite</li>
+        <li>Expect "now optimize space" as first follow-up</li>
+        <li>Key problems: #312, #329, #834, #514</li>
+      </ul>
+    </div>
+    <div class="company-card" style="border-color:rgba(245,158,11,0.3);">
+      <div class="company-name" style="color:var(--accent4);">Amazon</div>
+      <p>Medium-Hard. Leadership Principles + coding. DP in 2–3 of 4 rounds.</p>
+      <ul>
+        <li>Knapsack, Coin Change, LCS appear frequently</li>
+        <li>Explain time/space complexity unprompted</li>
+        <li>Connect problem to real Amazon use case</li>
+        <li>Stock problems, Decode Ways, Word Break</li>
+        <li>Key problems: #322, #139, #416, #300, #72</li>
+      </ul>
+    </div>
+    <div class="company-card" style="border-color:rgba(248,113,113,0.3);">
+      <div class="company-name" style="color:var(--accent5);">Meta / Facebook</div>
+      <p>Fast-paced. 2 problems per round. Clean code matters most.</p>
+      <ul>
+        <li>1D DP and 2D DP are bread and butter</li>
+        <li>String DP (LCS, Edit Distance) very common</li>
+        <li>Start with brute force, optimize iteratively</li>
+        <li>House Robber variants, Stock problems</li>
+        <li>Key problems: #198, #213, #1143, #10, #97</li>
+      </ul>
+    </div>
+    <div class="company-card" style="border-color:rgba(56,189,248,0.3);">
+      <div class="company-name" style="color:var(--accent6);">Microsoft</div>
+      <p>Moderate difficulty. Communication valued highly.</p>
+      <ul>
+        <li>Focus on classic DP: Fibonacci variants, Knapsack</li>
+        <li>Explain every step — they interrupt to ask questions</li>
+        <li>Path problems (grid DP) very common in OA</li>
+        <li>Coin Change, Longest Common Subsequence</li>
+        <li>Key problems: #509, #70, #322, #64, #62</li>
+      </ul>
+    </div>
+    <div class="company-card" style="border-color:rgba(167,139,250,0.3);">
+      <div class="company-name" style="color:var(--accent2);">Startups / Service Companies</div>
+      <p>Easy to Medium. Online Assessment focused.</p>
+      <ul>
+        <li>Classic 1D DP: Fibonacci, Stairs, Robber</li>
+        <li>Grid DP: Unique Paths, Min Path Sum</li>
+        <li>MCQ + coding format in many OAs</li>
+        <li>Know complexity analysis cold</li>
+        <li>Key problems: All 30 Beginner problems</li>
+      </ul>
+    </div>
+    <div class="company-card" style="border-color:rgba(124,106,245,0.3);">
+      <div class="company-name" style="color:var(--accent);">Competitive Programming / FAANG+</div>
+      <p>Expert. Bitmask, Interval DP, advanced optimizations.</p>
+      <ul>
+        <li>CHT, Divide & Conquer DP, Matrix Expo</li>
+        <li>Digit DP, Re-rooting, Complex state machines</li>
+        <li>Multi-hour contests: CodeForces, AtCoder</li>
+        <li>All 30 Advanced problems + more</li>
+        <li>Key: sections 18–20 of this masterclass</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- PLACEMENT STRATEGY -->
+<div id="placement" style="margin-bottom:2rem;">
+  <h2 style="font-size:1.15rem;font-weight:800;color:var(--accent2);margin-bottom:1rem;">🎯 Placement Preparation Strategy</h2>
+
+  <div class="ibox info">
+    <p><strong>3-Month Plan Overview:</strong></p>
+    <ul>
+      <li><strong>Month 1:</strong> Complete all beginner problems. Do Sections 1–11. Focus on understanding, not speed. Aim for 2 problems/day.</li>
+      <li><strong>Month 2:</strong> Complete all intermediate problems. Do Sections 12–17. Time yourself (30 min max per problem). Weekly mock interviews.</li>
+      <li><strong>Month 3:</strong> Advanced problems + company-specific prep. Sections 18–24. Daily revision using cheat sheet. Interview every week.</li>
+    </ul>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;">
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.85rem;font-weight:700;color:var(--accent3);margin-bottom:0.5rem;">✅ Daily Habits</div>
+      <ul style="font-size:0.78rem;color:var(--text-2);padding-left:1rem;line-height:1.7;">
+        <li>1–2 new problems from this roadmap</li>
+        <li>Revisit 1 problem from 2 days ago</li>
+        <li>Read cheat sheet (Section 23) for 5 min</li>
+        <li>Write state + recurrence BEFORE code</li>
+        <li>Time each problem (target: 20–30 min)</li>
+      </ul>
+    </div>
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.85rem;font-weight:700;color:var(--accent4);margin-bottom:0.5rem;">⚡ Weekly Goals</div>
+      <ul style="font-size:0.78rem;color:var(--text-2);padding-left:1rem;line-height:1.7;">
+        <li>Complete 10–14 problems (2/day)</li>
+        <li>1 full mock interview (timed, narrated)</li>
+        <li>Review all mistakes from the week</li>
+        <li>Learn one new pattern from sections 15–20</li>
+        <li>Re-solve 3 problems you got wrong</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ibox tip">
+    <p><strong>Most impactful 10 problems for placements (must-know):</strong> #70 Climbing Stairs, #198 House Robber, #322 Coin Change, #300 LIS, #1143 LCS, #72 Edit Distance, #62 Unique Paths, #416 Partition Equal Subset, #121 Best Time to Buy Stock, #139 Word Break. If you can solve all 10 in under 20 minutes each, you're ready for most placement tests.</p>
+  </div>
+</div>
+
+<div class="takeaway">
+  <h4>🏆 Section 22 — Roadmap Summary</h4>
+  <ul>
+    <li>Follow the 7-phase learning path: Foundation → Recognition → Core → String/Grid → Intermediate → Advanced → Interview Ready</li>
+    <li>Minimum time: 15 weeks at 2 problems/day (including revision). Dedicated learners can do it in 8–10 weeks.</li>
+    <li>The 10 must-know problems: Stairs, Robber, Coin Change, LIS, LCS, Edit Distance, Unique Paths, Partition, Stock I, Word Break</li>
+    <li>After each section in this course, immediately solve the relevant problems from this roadmap</li>
+    <li>For placements: all 30 beginner + first 15 intermediate = strong foundation for 90% of OA tests</li>
+    <li>For FAANG onsite: all 90 problems + sections 18–21 of this course</li>
+    <li>Progress tracking: use the checkboxes above to track what you've solved</li>
+    <li>If stuck on a problem for >45 min: read the hint, solve it, then revisit it 3 days later without hints</li>
+    <li>Quality > Quantity: understanding 50 problems deeply beats rushing through 150 shallowly</li>
+    <li>Mock interviews weekly: you'll find that solving problems alone is very different from explaining live</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section21.html" class="sfooter-btn">← Section 21: Interview Masterclass</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section23.html" class="sfooter-btn primary">Section 23: Cheat Sheet →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(22)){d.push(22);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(22)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+
+const BEGINNER=[
+  {lc:'509',name:'Fibonacci Number',tag:'1D DP'},
+  {lc:'70',name:'Climbing Stairs',tag:'1D DP'},
+  {lc:'746',name:'Min Cost Climbing Stairs',tag:'1D DP'},
+  {lc:'198',name:'House Robber',tag:'1D DP'},
+  {lc:'121',name:'Best Time to Buy & Sell Stock',tag:'Greedy/DP'},
+  {lc:'338',name:'Counting Bits',tag:'1D DP'},
+  {lc:'62',name:'Unique Paths',tag:'Grid DP'},
+  {lc:'64',name:'Minimum Path Sum',tag:'Grid DP'},
+  {lc:'118',name:"Pascal's Triangle",tag:'2D DP'},
+  {lc:'53',name:'Maximum Subarray',tag:'1D DP'},
+  {lc:'303',name:'Range Sum Query (Immutable)',tag:'Prefix Sum'},
+  {lc:'392',name:'Is Subsequence',tag:'Two Pointer'},
+  {lc:'455',name:'Assign Cookies',tag:'Greedy'},
+  {lc:'674',name:'Longest Continuous Increasing Subseq',tag:'1D DP'},
+  {lc:'1137',name:'N-th Tribonacci Number',tag:'1D DP'},
+  {lc:'1025',name:'Divisor Game',tag:'Math/DP'},
+  {lc:'1646',name:'Get Maximum in Generated Array',tag:'1D DP'},
+  {lc:'2',name:'Add Two Numbers',tag:'Simulation'},
+  {lc:'1',name:'Two Sum',tag:'HashMap'},
+  {lc:'322',name:'Coin Change',tag:'Unbounded KS'},
+  {lc:'91',name:'Decode Ways',tag:'1D DP'},
+  {lc:'343',name:'Integer Break',tag:'1D DP'},
+  {lc:'279',name:'Perfect Squares',tag:'BFS/DP'},
+  {lc:'139',name:'Word Break',tag:'1D DP'},
+  {lc:'416',name:'Partition Equal Subset Sum',tag:'0/1 Knapsack'},
+  {lc:'300',name:'Longest Increasing Subsequence',tag:'LIS O(n²)'},
+  {lc:'120',name:'Triangle',tag:'Grid DP'},
+  {lc:'63',name:'Unique Paths II',tag:'Grid DP'},
+  {lc:'96',name:'Unique Binary Search Trees',tag:'Catalan/DP'},
+  {lc:'152',name:'Maximum Product Subarray',tag:'1D DP'},
+];
+
+const INTERMEDIATE=[
+  {lc:'213',name:'House Robber II',tag:'1D DP'},
+  {lc:'337',name:'House Robber III',tag:'Tree DP'},
+  {lc:'740',name:'Delete and Earn',tag:'1D DP'},
+  {lc:'1143',name:'Longest Common Subsequence',tag:'2D DP'},
+  {lc:'72',name:'Edit Distance',tag:'2D DP'},
+  {lc:'583',name:'Delete Operation for Two Strings',tag:'2D DP'},
+  {lc:'1312',name:'Minimum Insertions for Palindrome',tag:'Interval DP'},
+  {lc:'516',name:'Longest Palindromic Subsequence',tag:'Interval DP'},
+  {lc:'5',name:'Longest Palindromic Substring',tag:'Expand/DP'},
+  {lc:'647',name:'Palindromic Substrings',tag:'Expand/DP'},
+  {lc:'122',name:'Best Time to Buy & Sell Stock II',tag:'Greedy/DP'},
+  {lc:'309',name:'Stock with Cooldown',tag:'State Machine'},
+  {lc:'714',name:'Stock with Transaction Fee',tag:'State Machine'},
+  {lc:'123',name:'Stock III — at most 2',tag:'State Machine'},
+  {lc:'376',name:'Wiggle Subsequence',tag:'Greedy/DP'},
+  {lc:'486',name:'Predict the Winner',tag:'Interval DP'},
+  {lc:'494',name:'Target Sum',tag:'0/1 Knapsack'},
+  {lc:'474',name:'Ones and Zeroes',tag:'2D Knapsack'},
+  {lc:'518',name:'Coin Change II',tag:'Unbounded KS'},
+  {lc:'377',name:'Combination Sum IV',tag:'Unbounded KS'},
+  {lc:'673',name:'Number of Longest Increasing Subseq',tag:'LIS count'},
+  {lc:'1671',name:'Minimum Number of Removals to Sort',tag:'LIS'},
+  {lc:'1035',name:'Uncrossed Lines',tag:'LCS'},
+  {lc:'97',name:'Interleaving String',tag:'2D DP'},
+  {lc:'115',name:'Distinct Subsequences',tag:'2D DP'},
+  {lc:'1092',name:'Shortest Common Supersequence',tag:'2D DP'},
+  {lc:'221',name:'Maximal Square',tag:'Grid DP'},
+  {lc:'174',name:'Dungeon Game',tag:'Reverse Grid DP'},
+  {lc:'1696',name:'Jump Game VI',tag:'DP + Deque'},
+  {lc:'1248',name:'Count Subarrays with K Odd Numbers',tag:'Prefix Sum'},
+];
+
+const ADVANCED=[
+  {lc:'188',name:'Stock IV — at most k',tag:'State Machine'},
+  {lc:'354',name:'Russian Doll Envelopes',tag:'LIS 2D'},
+  {lc:'312',name:'Burst Balloons',tag:'Interval DP'},
+  {lc:'664',name:'Strange Printer',tag:'Interval DP'},
+  {lc:'1039',name:'Minimum Score Triangulation of Polygon',tag:'Interval DP'},
+  {lc:'1547',name:'Minimum Cost to Cut a Stick',tag:'Interval DP'},
+  {lc:'375',name:'Guess Number Higher or Lower II',tag:'Interval DP'},
+  {lc:'329',name:'Longest Increasing Path in Matrix',tag:'Graph DP'},
+  {lc:'741',name:'Cherry Pickup',tag:'3D Grid DP'},
+  {lc:'1463',name:'Cherry Pickup II',tag:'3D Grid DP'},
+  {lc:'688',name:"Knight Probability in Chessboard",tag:'Probability DP'},
+  {lc:'1986',name:'Min Work Sessions to Finish Tasks',tag:'Bitmask DP'},
+  {lc:'847',name:'Shortest Path Visiting All Nodes',tag:'Bitmask+BFS'},
+  {lc:'1434',name:'Number of Ways to Wear Different Hats',tag:'Bitmask DP'},
+  {lc:'943',name:'Find the Shortest Superstring',tag:'Bitmask DP'},
+  {lc:'2209',name:'Min Operations to Make Array Continuous',tag:'Sliding Window'},
+  {lc:'1977',name:'Number of Ways to Separate Numbers',tag:'Digit DP'},
+  {lc:'2719',name:'Count of Integers',tag:'Digit DP'},
+  {lc:'664',name:'Strange Printer',tag:'Interval DP'},
+  {lc:'1130',name:'Minimum Cost Tree From Leaf Values',tag:'Interval/Stack'},
+  {lc:'514',name:'Freedom Trail',tag:'Graph+DP'},
+  {lc:'552',name:'Student Attendance Record II',tag:'State Machine'},
+  {lc:'1751',name:'Max Points inside the Rectangle',tag:'DP+BSearch'},
+  {lc:'1770',name:'Max Score from Multiplication Operations',tag:'2D DP'},
+  {lc:'1871',name:'Jump Game VII',tag:'Prefix DP'},
+  {lc:'1335',name:'Min Difficulty of a Job Schedule',tag:'1D DP + Mono'},
+  {lc:'1406',name:'Stone Game III',tag:'Interval DP'},
+  {lc:'1510',name:'Stone Game IV',tag:'Game DP'},
+  {lc:'664',name:'Strange Printer II',tag:'Topo Sort'},
+  {lc:'2218',name:'Maximum Value of K Coins from Piles',tag:'2D DP'},
+];
+
+const STORED_KEY='dp_roadmap_v1';
+let solved=JSON.parse(localStorage.getItem(STORED_KEY)||'{}');
+
+function getKey(lc,name){return lc+'_'+name.replace(/\s/g,'_');}
+
+function buildGrid(probs,containerId,tier){
+  const g=document.getElementById(containerId);
+  g.innerHTML=probs.map((p,i)=>{
+    const key=getKey(p.lc,p.name);
+    const done=!!solved[key];
+    const tagCls=tier==='b'?'tag-b':tier==='i'?'tag-i':'tag-a';
+    return`<div class="prob-item${done?' done':''}" id="pi_${key}" onclick="toggleProb('${key}','${tier}')">
+      <div class="prob-check">${done?'✓':''}</div>
+      <span class="prob-num">#${p.lc}</span>
+      <span class="prob-name">${p.name}</span>
+      <span class="prob-tag ${tagCls}">${p.tag}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleProb(key,tier){
+  solved[key]=!solved[key];
+  if(!solved[key]) delete solved[key];
+  localStorage.setItem(STORED_KEY,JSON.stringify(solved));
+  const el=document.getElementById('pi_'+key);
+  if(el){
+    el.classList.toggle('done',!!solved[key]);
+    const chk=el.querySelector('.prob-check');
+    if(chk) chk.textContent=solved[key]?'✓':'';
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const bc=BEGINNER.filter(p=>solved[getKey(p.lc,p.name)]).length;
+  const ic=INTERMEDIATE.filter(p=>solved[getKey(p.lc,p.name)]).length;
+  const ac=ADVANCED.filter(p=>solved[getKey(p.lc,p.name)]).length;
+  const tot=bc+ic+ac;
+  document.getElementById('pb').style.width=(bc/30*100)+'%';
+  document.getElementById('pi').style.width=(ic/30*100)+'%';
+  document.getElementById('pa').style.width=(ac/30*100)+'%';
+  document.getElementById('pt').style.width=(tot/90*100)+'%';
+  document.getElementById('pc').textContent=bc+'/30';
+  document.getElementById('pic').textContent=ic+'/30';
+  document.getElementById('pac').textContent=ac+'/30';
+  document.getElementById('ptc').textContent=tot+'/90';
+}
+
+buildGrid(BEGINNER,'beginnerGrid','b');
+buildGrid(INTERMEDIATE,'intermediateGrid','i');
+buildGrid(ADVANCED,'advancedGrid','a');
+updateProgress();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

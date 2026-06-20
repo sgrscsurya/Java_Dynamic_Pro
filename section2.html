@@ -1,0 +1,1383 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 2 — Recursion Foundation for DP | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-3:#1a1a2e;
+  --bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;
+  --accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;
+  --cm:#64748b;--cls:#f9a8d4;--op:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;gap:0.5rem;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+.section-hero{background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(56,189,248,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent6);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+
+.content h2{font-size:1.45rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.1rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.97rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.9rem;font-size:0.93rem;line-height:1.8;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.8;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.35rem;}
+.content li strong{color:var(--text-1);}
+.content code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.4rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85em;}
+
+.callout{border-radius:12px;padding:1.1rem 1.25rem;margin:1.2rem 0;border-left:4px solid;font-size:0.9rem;line-height:1.7;}
+.callout-title{font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;}
+.callout p{margin-bottom:0.3rem;color:var(--text-2);}
+.callout ul{margin-bottom:0;color:var(--text-2);}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:12px;margin:1rem 0;overflow:hidden;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.75;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#6ee7b7;}.num{color:#fcd34d;}.cm{color:#64748b;font-style:italic;}.cls{color:#f9a8d4;}.op{color:#94a3b8;}
+
+.output-block{background:#050510;border:1px solid var(--border);border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;}
+.output-header{padding:0.5rem 1rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);display:flex;align-items:center;gap:0.5rem;}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.75;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}.red{color:var(--accent5)!important;}.yellow{color:var(--accent4)!important;}
+
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-card);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+.diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1.2rem 0;overflow-x:auto;text-align:center;}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+.complexity{display:inline-flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;}
+.cx-item{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.75rem;font-size:0.78rem;}
+.cx-label{color:var(--text-3);margin-right:0.3rem;}
+.cx-val{color:var(--accent4);font-weight:700;font-family:monospace;}
+
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.86rem;font-weight:700;margin-bottom:0.4rem;color:var(--text-1);}
+.mini-card p{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.mini-card ul{font-size:0.8rem;color:var(--text-2);margin:0;padding-left:1.2rem;}
+
+.highlight-box{background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(167,139,250,0.04));border:1px solid rgba(124,106,245,0.25);border-radius:12px;padding:1.2rem 1.4rem;margin:1rem 0;}
+.highlight-box h4{color:var(--accent2);font-size:0.9rem;margin-bottom:0.5rem;}
+
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+
+/* Dry-run box */
+.dryrun{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:12px;padding:1.2rem;margin:1rem 0;}
+.dryrun-title{font-size:0.78rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem;}
+.dryrun-row{display:flex;gap:0.5rem;align-items:center;font-size:0.82rem;color:var(--text-2);padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.dryrun-row:last-child{border-bottom:none;}
+.dryrun-row .label{color:var(--accent6);font-weight:700;min-width:110px;font-family:monospace;}
+.dryrun-row .val{color:var(--text-1);}
+.dryrun-row .note{color:var(--text-3);font-style:italic;margin-left:auto;font-size:0.78rem;}
+
+/* comparison band */
+.compare-band{display:flex;gap:1px;border-radius:12px;overflow:hidden;margin:1rem 0;border:1px solid var(--border);}
+.compare-col{flex:1;padding:1rem;background:var(--bg-card);}
+.compare-col:not(:last-child){border-right:1px solid var(--border);}
+.compare-col h4{font-size:0.82rem;font-weight:700;margin-bottom:0.6rem;text-align:center;padding:0.3rem;border-radius:6px;}
+.compare-col ul{font-size:0.78rem;color:var(--text-2);padding-left:1rem;margin:0;}
+.compare-col li{margin-bottom:0.3rem;}
+
+.section-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.grid2{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.main{padding:1rem 0.8rem 3rem;}pre{font-size:0.74rem;}.compare-band{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span>
+      <span>Section 2</span><span>›</span>
+      <span>Recursion Foundation</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section1.html" class="nav-pill">← Section 1</a>
+    <a href="section3.html" class="nav-pill primary">Section 3 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section1.html">← Section 1: Introduction to DP</a>
+  <a href="section3.html">Section 3: Memoization →</a>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+  <a class="toc-item" href="#what-is-recursion">1. What is Recursion?</a>
+  <a class="toc-item" href="#how-it-works">2. How Recursion Works</a>
+  <a class="toc-item" href="#call-stack">3. The Call Stack</a>
+  <a class="toc-item" href="#base-case">4. Base Case — The Exit Door</a>
+  <a class="toc-item" href="#recursive-relation">5. Recursive Relation</a>
+  <a class="toc-item" href="#3-questions">6. Three Questions to Ask</a>
+  <a class="toc-item" href="#examples">7. Core Examples</a>
+  <a class="toc-item toc-sub" href="#factorial">Factorial</a>
+  <a class="toc-item toc-sub" href="#countdown">Countdown (Print N→1)</a>
+  <a class="toc-item toc-sub" href="#countup">Count Up (Print 1→N)</a>
+  <a class="toc-item toc-sub" href="#sum">Sum of N Numbers</a>
+  <a class="toc-item toc-sub" href="#power">Power Function</a>
+  <a class="toc-item toc-sub" href="#palindrome">Palindrome Check</a>
+  <a class="toc-item toc-sub" href="#fibonacci-naive">Fibonacci (Naive)</a>
+  <a class="toc-item" href="#rec-trees">8. Recursive Trees</a>
+  <a class="toc-item" href="#stack-overflow">9. Stack Overflow</a>
+  <a class="toc-item" href="#tail-recursion">10. Tail Recursion</a>
+  <a class="toc-item" href="#backtrack-vs-dp">11. Backtracking vs Recursion vs DP</a>
+  <a class="toc-item" href="#evolves-to-dp">12. How Recursion Becomes DP</a>
+  <a class="toc-item" href="#interview-tips">13. Interview Tips</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="index.html">🏠 Landing Page</a>
+  <a class="toc-item" href="section1.html">1 · Introduction to DP</a>
+  <a class="toc-item active" href="section2.html">2 · Recursion Foundation</a>
+  <a class="toc-item" href="section3.html">3 · Memoization</a>
+  <a class="toc-item" href="section4.html">4 · Tabulation</a>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="section-hero">
+  <div class="section-tag">Section 2 of 24 · Beginner Friendly · Must-Know Foundation</div>
+  <h1>Recursion Foundation for DP</h1>
+  <p>You cannot learn Dynamic Programming without first mastering recursion. This section teaches you recursion from scratch — using the simplest possible language and lots of pictures. By the end, you will see exactly how recursion naturally becomes DP.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~75 min read</div>
+    <div class="hero-chip">💻 7 complete Java programs</div>
+    <div class="hero-chip">📊 6 visual diagrams</div>
+    <div class="hero-chip">🧱 Foundation for all DP</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════
+  1. WHAT IS RECURSION
+══════════════════════════════ -->
+<h2 id="what-is-recursion">1. What is Recursion?</h2>
+
+<p><strong>Recursion</strong> is when a function calls itself to solve a smaller version of the same problem.</p>
+
+<p>That's it. One sentence. Let's understand it with a story.</p>
+
+<div class="callout info">
+  <div class="callout-title">📖 Story: The Box Inside a Box</div>
+  <p>Imagine you have a big box. Inside it is a smaller box. Inside that is an even smaller box. And so on… until you find the <strong>tiniest box</strong> that has a key inside.</p>
+  <p>To find the key, you:</p>
+  <ul>
+    <li>Open the big box → find a smaller box</li>
+    <li>Open that box → find an even smaller box</li>
+    <li>Keep going… until you reach the <strong>smallest box</strong> → find the key!</li>
+    <li>Now close all the boxes as you go back up</li>
+  </ul>
+  <p>This "keep going deeper until you find the simplest case" is exactly how recursion works.</p>
+</div>
+
+<h3>Analogy 2: The Mirror Facing a Mirror</h3>
+<p>When you stand between two mirrors facing each other, you see an infinite reflection of yourself — each reflection contains another, smaller reflection. Recursion is like that: a function contains a call to itself, which contains another call to itself, and so on.</p>
+
+<h3>Analogy 3: Russian Dolls (Matryoshka)</h3>
+<p>A Russian doll has a smaller doll inside. That doll has an even smaller one. This continues until you reach the <strong>solid doll</strong> — the one with nothing inside. In recursion, the solid doll is the <strong>base case</strong> — the point where we stop.</p>
+
+<div class="highlight-box">
+  <h4>🔑 The Two Parts Every Recursive Function Must Have</h4>
+  <ul>
+    <li><strong>Base Case:</strong> When do we stop? (The tiny box with the key. The solid Russian doll.)</li>
+    <li><strong>Recursive Case:</strong> How do we make the problem smaller? (Open the next box. Open the next doll.)</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════
+  2. HOW IT WORKS
+══════════════════════════════ -->
+<h2 id="how-it-works">2. How Recursion Works — The Big Picture</h2>
+
+<p>Let's look at the simplest possible recursive function first — just to understand the <em>flow</em>.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Simplest Recursive Function</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">HelloRecursion</span> {
+
+    <span class="kw">static void</span> <span class="fn">sayHello</span>(<span class="kw">int</span> n) {
+        <span class="cm">// BASE CASE: stop when n reaches 0</span>
+        <span class="kw">if</span> (n == <span class="num">0</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Done!"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="cm">// RECURSIVE CASE: do something, then call yourself with a smaller n</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Hello #"</span> + n);
+        <span class="fn">sayHello</span>(n - <span class="num">1</span>); <span class="cm">// call itself with n-1 (smaller problem)</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="fn">sayHello</span>(<span class="num">3</span>);
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">Hello #3
+Hello #2
+Hello #1
+Done!</pre>
+</div>
+
+<p>What happened here? Let's trace it step by step:</p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — sayHello(3)</div>
+  <div class="dryrun-row"><span class="label">sayHello(3)</span><span class="val">prints "Hello #3", then calls sayHello(2)</span></div>
+  <div class="dryrun-row"><span class="label">sayHello(2)</span><span class="val">prints "Hello #2", then calls sayHello(1)</span></div>
+  <div class="dryrun-row"><span class="label">sayHello(1)</span><span class="val">prints "Hello #1", then calls sayHello(0)</span></div>
+  <div class="dryrun-row"><span class="label">sayHello(0)</span><span class="val">n==0 → prints "Done!" and RETURNS</span><span class="note">← BASE CASE hit!</span></div>
+  <div class="dryrun-row"><span class="label">↩ back to sayHello(1)</span><span class="val">nothing left to do, returns</span></div>
+  <div class="dryrun-row"><span class="label">↩ back to sayHello(2)</span><span class="val">nothing left to do, returns</span></div>
+  <div class="dryrun-row"><span class="label">↩ back to sayHello(3)</span><span class="val">nothing left to do, returns</span></div>
+</div>
+
+<p>The function goes <strong>deeper and deeper</strong> until it hits the base case, then comes <strong>back up</strong> one level at a time. This "going down then coming back up" is the heart of recursion.</p>
+
+<!-- ══════════════════════════════
+  3. THE CALL STACK
+══════════════════════════════ -->
+<h2 id="call-stack">3. The Call Stack — How Your Computer Remembers</h2>
+
+<p>When one function calls another, the computer needs to remember where to come back. It does this using a special memory area called the <strong>Call Stack</strong>.</p>
+
+<div class="callout info">
+  <div class="callout-title">📚 What is the Call Stack?</div>
+  <p>Think of the call stack like a stack of plates in a cafeteria.</p>
+  <ul>
+    <li>Each time you call a function, you <strong>put a new plate on top</strong> (PUSH)</li>
+    <li>When a function finishes, its plate is <strong>removed from the top</strong> (POP)</li>
+    <li>The plate on top is always the function currently running</li>
+    <li>This is called <strong>LIFO — Last In, First Out</strong></li>
+  </ul>
+</div>
+
+<!-- CALL STACK DIAGRAM for sayHello(3) -->
+<div class="diagram">
+  <div class="diagram-title">📊 Call Stack Visualization — sayHello(3)</div>
+  <svg viewBox="0 0 700 310" width="100%" style="max-width:700px;">
+    <defs>
+      <marker id="arr2" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+        <path d="M0,0 L7,3.5 L0,7 Z" fill="#7c6af5"/>
+      </marker>
+    </defs>
+
+    <!-- Phase 1: Pushing -->
+    <text x="155" y="22" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700">PUSH PHASE (going deeper)</text>
+
+    <!-- Stack at step 1: only sayHello(3) -->
+    <g transform="translate(20,35)">
+      <rect x="0" y="160" width="270" height="44" rx="6" fill="rgba(124,106,245,0.2)" stroke="#7c6af5" stroke-width="1.5"/>
+      <text x="135" y="177" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700" font-family="monospace">sayHello(3)</text>
+      <text x="135" y="193" text-anchor="middle" fill="#5a5a80" font-size="11">n=3 → prints "Hello #3"</text>
+      <rect x="0" y="210" width="270" height="30" rx="0" fill="rgba(30,30,53,0.5)" stroke="var(--border)" stroke-width="1"/>
+      <text x="135" y="230" text-anchor="middle" fill="#5a5a80" font-size="11">[ main() below ]</text>
+      <text x="135" y="155" text-anchor="middle" fill="#34d399" font-size="10">Step 1</text>
+    </g>
+
+    <!-- Stack at step 2: sayHello(3) + sayHello(2) -->
+    <g transform="translate(215,35)">
+      <rect x="0" y="112" width="270" height="44" rx="6" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="135" y="129" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">sayHello(2) ← TOP</text>
+      <text x="135" y="145" text-anchor="middle" fill="#5a5a80" font-size="11">n=2 → prints "Hello #2"</text>
+      <rect x="0" y="160" width="270" height="44" rx="6" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1"/>
+      <text x="135" y="180" text-anchor="middle" fill="#a78bfa" font-size="12" font-family="monospace">sayHello(3) — waiting</text>
+      <rect x="0" y="208" width="270" height="30" rx="0" fill="rgba(30,30,53,0.5)" stroke="var(--border)" stroke-width="1"/>
+      <text x="135" y="228" text-anchor="middle" fill="#5a5a80" font-size="11">[ main() below ]</text>
+      <text x="135" y="104" text-anchor="middle" fill="#34d399" font-size="10">Step 2</text>
+    </g>
+
+    <!-- Stack at step 3: all 4 frames -->
+    <g transform="translate(410,35)">
+      <rect x="0" y="16" width="270" height="44" rx="6" fill="rgba(248,113,113,0.2)" stroke="#f87171" stroke-width="1.5"/>
+      <text x="135" y="33" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700" font-family="monospace">sayHello(0) ← TOP</text>
+      <text x="135" y="49" text-anchor="middle" fill="#f87171" font-size="11">BASE CASE! Returns.</text>
+      <rect x="0" y="64" width="270" height="40" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1"/>
+      <text x="135" y="89" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="monospace">sayHello(1) — waiting</text>
+      <rect x="0" y="108" width="270" height="40" rx="6" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1"/>
+      <text x="135" y="133" text-anchor="middle" fill="#7c6af5" font-size="12" font-family="monospace">sayHello(2) — waiting</text>
+      <rect x="0" y="152" width="270" height="40" rx="6" fill="rgba(124,106,245,0.08)" stroke="#7c6af5" stroke-width="1"/>
+      <text x="135" y="177" text-anchor="middle" fill="#7c6af5" font-size="12" font-family="monospace">sayHello(3) — waiting</text>
+      <rect x="0" y="196" width="270" height="30" rx="0" fill="rgba(30,30,53,0.5)" stroke="var(--border)" stroke-width="1"/>
+      <text x="135" y="216" text-anchor="middle" fill="#5a5a80" font-size="11">[ main() — bottom ]</text>
+      <text x="135" y="8" text-anchor="middle" fill="#f87171" font-size="10">Step 3 — Base Case Hit! Now POP.</text>
+    </g>
+
+    <!-- Labels under diagrams -->
+    <text x="155" y="285" text-anchor="middle" fill="#5a5a80" font-size="11">Each call PUSHES a new frame</text>
+    <text x="350" y="285" text-anchor="middle" fill="#5a5a80" font-size="11">onto the stack</text>
+    <text x="548" y="285" text-anchor="middle" fill="#f87171" font-size="11">Base case reached → POP back up</text>
+    <line x1="290" y1="270" x2="310" y2="270" stroke="#7c6af5" stroke-width="1.5" marker-end="url(#arr2)"/>
+    <line x1="485" y1="270" x2="505" y2="270" stroke="#7c6af5" stroke-width="1.5" marker-end="url(#arr2)"/>
+  </svg>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ Important — What "Waiting" Means</div>
+  <p>When <code>sayHello(3)</code> calls <code>sayHello(2)</code>, the code in <code>sayHello(3)</code> <strong>pauses and waits</strong>. It sits in the call stack, frozen, until <code>sayHello(2)</code> finishes. Then it resumes from where it left off.</p>
+  <p>This is why the call stack can grow large — every recursive call adds a waiting frame.</p>
+</div>
+
+<!-- ══════════════════════════════
+  4. BASE CASE
+══════════════════════════════ -->
+<h2 id="base-case">4. The Base Case — The Exit Door</h2>
+
+<p>The <strong>base case</strong> is the condition that stops the recursion. Without it, the function would call itself forever until your program crashes.</p>
+
+<div class="callout danger">
+  <div class="callout-title">💥 What Happens Without a Base Case?</div>
+  <p>The function calls itself → calls itself → calls itself → … the call stack grows until all memory is used up → your program crashes with a <strong>StackOverflowError</strong>.</p>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">No Base Case = Stack Overflow!</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm">// ❌ WRONG — this will crash! No base case.</span>
+<span class="kw">static void</span> <span class="fn">badFunction</span>(<span class="kw">int</span> n) {
+    <span class="cls">System</span>.out.<span class="fn">println</span>(n);
+    <span class="fn">badFunction</span>(n - <span class="num">1</span>); <span class="cm">// keeps going forever!</span>
+}
+
+<span class="cm">// ✅ CORRECT — has a base case</span>
+<span class="kw">static void</span> <span class="fn">goodFunction</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span>; <span class="cm">// ← exit door!</span>
+    <span class="cls">System</span>.out.<span class="fn">println</span>(n);
+    <span class="fn">goodFunction</span>(n - <span class="num">1</span>);
+}</pre>
+</div>
+
+<h3>Rules for a Good Base Case</h3>
+<ul class="checklist">
+  <li>It must be reachable — every recursion path must eventually hit it</li>
+  <li>It should NOT make another recursive call</li>
+  <li>It should return a directly known value (like 0, 1, true, false)</li>
+  <li>There can be more than one base case (e.g., n==0 and n==1 for Fibonacci)</li>
+</ul>
+
+<!-- ══════════════════════════════
+  5. RECURSIVE RELATION
+══════════════════════════════ -->
+<h2 id="recursive-relation">5. Recursive Relation — The Core Formula</h2>
+
+<p>A <strong>recursive relation</strong> (also called recurrence relation) is a formula that expresses the answer to a problem in terms of the answer to a smaller version of the same problem.</p>
+
+<p>Think of it as: <em>"How do I express the big problem using a smaller problem?"</em></p>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>Problem</th><th>Recursive Relation</th><th>Base Case(s)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Factorial(n)</td>
+      <td><code>n × Factorial(n-1)</code></td>
+      <td>Factorial(0) = 1</td>
+    </tr>
+    <tr>
+      <td>Sum of 1..n</td>
+      <td><code>n + Sum(n-1)</code></td>
+      <td>Sum(0) = 0</td>
+    </tr>
+    <tr>
+      <td>Fibonacci(n)</td>
+      <td><code>Fibonacci(n-1) + Fibonacci(n-2)</code></td>
+      <td>F(0)=0, F(1)=1</td>
+    </tr>
+    <tr>
+      <td>Power(x, n)</td>
+      <td><code>x × Power(x, n-1)</code></td>
+      <td>Power(x, 0) = 1</td>
+    </tr>
+    <tr>
+      <td>String Length</td>
+      <td><code>1 + Length(rest of string)</code></td>
+      <td>Length("") = 0</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════════════════
+  6. THREE QUESTIONS
+══════════════════════════════ -->
+<h2 id="3-questions">6. Three Questions to Ask Before Writing Any Recursive Function</h2>
+
+<p>Before writing a single line of code, answer these three questions. They will guide you every time.</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-text">
+      <strong>What is the simplest possible input?</strong><br>
+      This becomes your base case. For factorial: n=0. For sum: n=0. For Fibonacci: n=0 and n=1. For a string: empty string.
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-text">
+      <strong>How can I express the answer in terms of a smaller answer?</strong><br>
+      This becomes your recursive relation. "factorial(n) = n × factorial(n-1)". Write it as a math formula first. Then translate to code.
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-text">
+      <strong>Does every recursive call move closer to the base case?</strong><br>
+      If yes, your recursion will terminate. If no, you have an infinite loop. Always make sure the problem gets <em>smaller</em> with every call.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+  7. CORE EXAMPLES
+══════════════════════════════ -->
+<h2 id="examples">7. Core Recursion Examples — From Simple to Advanced</h2>
+
+<!-- FACTORIAL -->
+<h3 id="factorial">Example 1: Factorial</h3>
+
+<p>Factorial of n (written as n!) means: multiply all numbers from 1 to n.</p>
+<p>Example: <code>5! = 5 × 4 × 3 × 2 × 1 = 120</code></p>
+
+<p><strong>Three Questions:</strong></p>
+<ul>
+  <li>Simplest input? → n = 0 (by definition, 0! = 1)</li>
+  <li>Recursive relation? → <code>factorial(n) = n × factorial(n-1)</code></li>
+  <li>Moving to base case? → Yes, n decreases by 1 each call</li>
+</ul>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Factorial — Complete Program</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">Factorial</span> {
+
+    <span class="kw">static long</span> <span class="fn">factorial</span>(<span class="kw">int</span> n) {
+        <span class="cm">// BASE CASE</span>
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cm">// RECURSIVE CASE: n! = n × (n-1)!</span>
+        <span class="kw">return</span> (<span class="kw">long</span>) n * <span class="fn">factorial</span>(n - <span class="num">1</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">10</span>; i++) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"%2d! = %d\n"</span>, i, <span class="fn">factorial</span>(i));
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output"> 0! = 1
+ 1! = 1
+ 2! = 2
+ 3! = 6
+ 4! = 24
+ 5! = 120
+ 6! = 720
+ 7! = 5040
+ 8! = 40320
+ 9! = 362880
+10! = 3628800</pre>
+</div>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — factorial(4)</div>
+  <div class="dryrun-row"><span class="label">factorial(4)</span><span class="val">= 4 × factorial(3)</span><span class="note">calls down</span></div>
+  <div class="dryrun-row"><span class="label">factorial(3)</span><span class="val">= 3 × factorial(2)</span><span class="note">calls down</span></div>
+  <div class="dryrun-row"><span class="label">factorial(2)</span><span class="val">= 2 × factorial(1)</span><span class="note">calls down</span></div>
+  <div class="dryrun-row"><span class="label">factorial(1)</span><span class="val">= 1 × factorial(0)</span><span class="note">calls down</span></div>
+  <div class="dryrun-row"><span class="label">factorial(0)</span><span class="val">returns 1</span><span class="note">← BASE CASE!</span></div>
+  <div class="dryrun-row"><span class="label">factorial(1)</span><span class="val">= 1 × 1 = 1</span><span class="note">↩ returning</span></div>
+  <div class="dryrun-row"><span class="label">factorial(2)</span><span class="val">= 2 × 1 = 2</span><span class="note">↩ returning</span></div>
+  <div class="dryrun-row"><span class="label">factorial(3)</span><span class="val">= 3 × 2 = 6</span><span class="note">↩ returning</span></div>
+  <div class="dryrun-row"><span class="label">factorial(4)</span><span class="val">= 4 × 6 = 24 ✓</span><span class="note">↩ final answer</span></div>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n) — call stack depth</span></div>
+</div>
+
+<!-- COUNTDOWN -->
+<h3 id="countdown">Example 2: Countdown — Print N down to 1</h3>
+
+<p>This example shows the difference between printing <em>before</em> vs <em>after</em> the recursive call. Understanding this is critical for DP.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Countdown — Two Versions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">Countdown</span> {
+
+    <span class="cm">// Version 1: Print BEFORE the recursive call → prints N, N-1, ..., 1</span>
+    <span class="kw">static void</span> <span class="fn">printDown</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span>;     <span class="cm">// base case</span>
+        <span class="cls">System</span>.out.<span class="fn">print</span>(n + <span class="str">" "</span>);  <span class="cm">// ← print FIRST</span>
+        <span class="fn">printDown</span>(n - <span class="num">1</span>);           <span class="cm">// then recurse</span>
+    }
+
+    <span class="cm">// Version 2: Print AFTER the recursive call → prints 1, 2, ..., N</span>
+    <span class="kw">static void</span> <span class="fn">printUp</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span>;     <span class="cm">// base case</span>
+        <span class="fn">printUp</span>(n - <span class="num">1</span>);             <span class="cm">// recurse FIRST</span>
+        <span class="cls">System</span>.out.<span class="fn">print</span>(n + <span class="str">" "</span>);  <span class="cm">// ← print AFTER returning</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"Count DOWN: "</span>);
+        <span class="fn">printDown</span>(<span class="num">5</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>();
+
+        <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"Count UP:   "</span>);
+        <span class="fn">printUp</span>(<span class="num">5</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>();
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">Count DOWN: 5 4 3 2 1
+Count UP:   1 2 3 4 5 </pre>
+</div>
+
+<div class="callout purple">
+  <div class="callout-title">💡 Key Insight — Pre-order vs Post-order</div>
+  <p>Code written <strong>before</strong> the recursive call runs on the way <strong>down</strong> (from n to 0).</p>
+  <p>Code written <strong>after</strong> the recursive call runs on the way <strong>back up</strong> (from 0 to n).</p>
+  <p>This concept is used in <strong>Tree DP</strong> and <strong>Backtracking</strong> extensively.</p>
+</div>
+
+<!-- COUNT UP -->
+<h3 id="countup">Example 3: Sum of First N Natural Numbers</h3>
+
+<p>Formula: Sum(n) = 1 + 2 + 3 + ... + n</p>
+<p>Recursive relation: <code>Sum(n) = n + Sum(n-1)</code></p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Sum of N Natural Numbers</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">SumN</span> {
+
+    <span class="kw">static int</span> <span class="fn">sum</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;    <span class="cm">// sum of 0 numbers = 0</span>
+        <span class="kw">return</span> n + <span class="fn">sum</span>(n - <span class="num">1</span>);   <span class="cm">// n + sum of (n-1) numbers</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sum(5)  = "</span> + <span class="fn">sum</span>(<span class="num">5</span>));   <span class="cm">// 15</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sum(10) = "</span> + <span class="fn">sum</span>(<span class="num">10</span>));  <span class="cm">// 55</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sum(100)= "</span> + <span class="fn">sum</span>(<span class="num">100</span>)); <span class="cm">// 5050</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">Sum(5)  = 15
+Sum(10) = 55
+Sum(100)= 5050</pre>
+</div>
+
+<!-- POWER -->
+<h3 id="power">Example 4: Power Function — x raised to n</h3>
+
+<p>To compute x<sup>n</sup>: multiply x by itself n times.</p>
+<p>Recursive relation: <code>power(x, n) = x × power(x, n-1)</code></p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Power Function</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">PowerFunction</span> {
+
+    <span class="cm">// Simple version: O(n)</span>
+    <span class="kw">static double</span> <span class="fn">power</span>(<span class="kw">double</span> x, <span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;                    <span class="cm">// x^0 = 1 always</span>
+        <span class="kw">if</span> (n &lt; <span class="num">0</span>) <span class="kw">return</span> <span class="num">1.0</span> / <span class="fn">power</span>(x, -n); <span class="cm">// x^-n = 1 / x^n</span>
+        <span class="kw">return</span> x * <span class="fn">power</span>(x, n - <span class="num">1</span>);
+    }
+
+    <span class="cm">// Faster version: O(log n) — Fast Power / Binary Exponentiation</span>
+    <span class="kw">static double</span> <span class="fn">fastPower</span>(<span class="kw">double</span> x, <span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+        <span class="kw">if</span> (n &lt; <span class="num">0</span>) <span class="kw">return</span> <span class="num">1.0</span> / <span class="fn">fastPower</span>(x, -n);
+        <span class="kw">if</span> (n % <span class="num">2</span> == <span class="num">0</span>) {
+            <span class="cm">// even: x^n = (x^(n/2))^2</span>
+            <span class="kw">double</span> half = <span class="fn">fastPower</span>(x, n / <span class="num">2</span>);
+            <span class="kw">return</span> half * half;
+        } <span class="kw">else</span> {
+            <span class="cm">// odd: x^n = x × x^(n-1)</span>
+            <span class="kw">return</span> x * <span class="fn">fastPower</span>(x, n - <span class="num">1</span>);
+        }
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2^10  = "</span> + (<span class="kw">int</span>) <span class="fn">power</span>(<span class="num">2</span>, <span class="num">10</span>));      <span class="cm">// 1024</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"3^5   = "</span> + (<span class="kw">int</span>) <span class="fn">power</span>(<span class="num">3</span>, <span class="num">5</span>));       <span class="cm">// 243</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2^10  = "</span> + (<span class="kw">int</span>) <span class="fn">fastPower</span>(<span class="num">2</span>, <span class="num">10</span>));  <span class="cm">// 1024 (faster)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2^-2  = "</span> + <span class="fn">power</span>(<span class="num">2</span>, -<span class="num">2</span>));           <span class="cm">// 0.25</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">2^10  = 1024
+3^5   = 243
+2^10  = 1024 (faster)
+2^-2  = 0.25</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Simple Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Fast Time:</span><span class="cx-val">O(log n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(log n)</span></div>
+</div>
+
+<!-- PALINDROME -->
+<h3 id="palindrome">Example 5: Palindrome Check</h3>
+
+<p>A palindrome reads the same forwards and backwards. Example: "racecar", "madam", "level".</p>
+<p>Recursive idea: <em>if first and last characters match → check the middle part recursively</em>.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Palindrome Check — Recursive</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">PalindromeCheck</span> {
+
+    <span class="kw">static boolean</span> <span class="fn">isPalindrome</span>(<span class="cls">String</span> s, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+        <span class="cm">// BASE CASE 1: crossed over → all chars matched → it's a palindrome</span>
+        <span class="kw">if</span> (left >= right) <span class="kw">return true</span>;
+
+        <span class="cm">// If first and last chars don't match → NOT a palindrome</span>
+        <span class="kw">if</span> (s.<span class="fn">charAt</span>(left) != s.<span class="fn">charAt</span>(right)) <span class="kw">return false</span>;
+
+        <span class="cm">// RECURSIVE CASE: outer chars match → check inner part</span>
+        <span class="kw">return</span> <span class="fn">isPalindrome</span>(s, left + <span class="num">1</span>, right - <span class="num">1</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">String</span>[] words = {<span class="str">"racecar"</span>, <span class="str">"hello"</span>, <span class="str">"madam"</span>, <span class="str">"level"</span>, <span class="str">"java"</span>, <span class="str">"a"</span>, <span class="str">""</span>};
+        <span class="kw">for</span> (<span class="cls">String</span> w : words) {
+            <span class="kw">boolean</span> result = <span class="fn">isPalindrome</span>(w, <span class="num">0</span>, w.<span class="fn">length</span>() - <span class="num">1</span>);
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"%-10s → %s\n"</span>, w, result ? <span class="str">"Palindrome ✓"</span> : <span class="str">"Not palindrome ✗"</span>);
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">racecar    → Palindrome ✓
+hello      → Not palindrome ✗
+madam      → Palindrome ✓
+level      → Palindrome ✓
+java       → Not palindrome ✗
+a          → Palindrome ✓
+           → Palindrome ✓</pre>
+</div>
+
+<!-- FIBONACCI NAIVE -->
+<h3 id="fibonacci-naive">Example 6: Fibonacci — The Bridge to DP</h3>
+
+<p>We saw Fibonacci in Section 1. Now let's study it deeply as a recursion example. This is the most important example because it directly shows <em>why recursion alone is not enough</em> and why we need DP.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Fibonacci — Naive Recursion with Call Counter</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">FibonacciNaive</span> {
+
+    <span class="kw">static int</span> callCount = <span class="num">0</span>; <span class="cm">// counts how many times fib() is called</span>
+
+    <span class="kw">static int</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        callCount++;
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+        <span class="kw">return</span> <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[] tests = {<span class="num">5</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>};
+        <span class="kw">for</span> (<span class="kw">int</span> n : tests) {
+            callCount = <span class="num">0</span>;
+            <span class="kw">int</span> result = <span class="fn">fib</span>(n);
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"fib(%2d) = %8d  |  calls made = %,d\n"</span>, n, result, callCount);
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">fib( 5) =        5  |  calls made = 15
+fib(10) =       55  |  calls made = 177
+fib(20) =     6765  |  calls made = 21,891
+fib(30) =  832040   |  calls made = 2,692,537</pre>
+</div>
+
+<div class="callout danger">
+  <div class="callout-title">⚠️ Do you see the problem?</div>
+  <p>To compute fib(30), we made <strong>2.6 million function calls!</strong></p>
+  <p>For fib(50), it would be over <strong>2 trillion calls</strong>. This is because many of the same sub-problems are computed over and over again — the very definition of <strong>overlapping subproblems</strong>.</p>
+  <p>This is exactly the problem DP solves. We'll fix this in Section 3 (Memoization).</p>
+</div>
+
+<!-- ══════════════════════════════
+  8. RECURSIVE TREES
+══════════════════════════════ -->
+<h2 id="rec-trees">8. Recursive Trees — Seeing the Full Picture</h2>
+
+<p>A <strong>recursive tree</strong> is a diagram that shows every function call a recursive program makes. Each node in the tree is one function call. The children of a node are the calls that node makes.</p>
+
+<p>Drawing the recursive tree is the most powerful technique for understanding how recursion works — and for discovering optimizations.</p>
+
+<!-- Factorial tree -->
+<div class="diagram">
+  <div class="diagram-title">📊 Recursive Tree — factorial(4)</div>
+  <svg viewBox="0 0 500 250" width="100%" style="max-width:500px;">
+    <defs>
+      <marker id="a3" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#4a4a80"/>
+      </marker>
+    </defs>
+    <!-- Nodes -->
+    <rect x="180" y="10" width="140" height="38" rx="8" fill="rgba(124,106,245,0.2)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="250" y="25" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700" font-family="monospace">factorial(4)</text>
+    <text x="250" y="41" text-anchor="middle" fill="#5a5a80" font-size="10">returns 4×6=24</text>
+
+    <rect x="180" y="82" width="140" height="38" rx="8" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="250" y="97" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700" font-family="monospace">factorial(3)</text>
+    <text x="250" y="113" text-anchor="middle" fill="#5a5a80" font-size="10">returns 3×2=6</text>
+
+    <rect x="180" y="154" width="140" height="38" rx="8" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="250" y="169" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" font-family="monospace">factorial(2)</text>
+    <text x="250" y="185" text-anchor="middle" fill="#5a5a80" font-size="10">returns 2×1=2</text>
+
+    <rect x="120" y="222" width="120" height="24" rx="6" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="180" y="239" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">factorial(1)=1</text>
+
+    <rect x="260" y="222" width="120" height="24" rx="6" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="1"/>
+    <text x="320" y="239" text-anchor="middle" fill="#f87171" font-size="12" font-family="monospace">factorial(0)=1 ✓</text>
+
+    <!-- Edges -->
+    <line x1="250" y1="48" x2="250" y2="82" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#a3)"/>
+    <line x1="250" y1="120" x2="250" y2="154" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#a3)"/>
+    <line x1="225" y1="192" x2="190" y2="222" stroke="#4a4a80" stroke-width="1" marker-end="url(#a3)"/>
+    <line x1="275" y1="192" x2="310" y2="222" stroke="#4a4a80" stroke-width="1" marker-end="url(#a3)"/>
+
+    <!-- Return labels -->
+    <text x="263" y="70" fill="#34d399" font-size="10">returns 6</text>
+    <text x="263" y="143" fill="#34d399" font-size="10">returns 2</text>
+    <text x="190" y="212" fill="#34d399" font-size="10">1</text>
+    <text x="316" y="212" fill="#f87171" font-size="10">1 (base)</text>
+  </svg>
+</div>
+
+<p>Notice that <code>factorial</code> has a <strong>linear</strong> tree — each node has only one child. This gives us O(n) time complexity.</p>
+
+<!-- Fibonacci tree -->
+<div class="diagram">
+  <div class="diagram-title">📊 Recursive Tree — fib(5) — Notice each node has TWO children</div>
+  <svg viewBox="0 0 660 290" width="100%" style="max-width:660px;">
+    <!-- level 0 -->
+    <rect x="270" y="8" width="120" height="34" rx="7" fill="rgba(124,106,245,0.22)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700" font-family="monospace">fib(5)=5</text>
+    <!-- level 1 -->
+    <rect x="90" y="72" width="120" height="34" rx="7" fill="rgba(124,106,245,0.16)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="150" y="94" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700" font-family="monospace">fib(4)=3</text>
+    <rect x="450" y="72" width="120" height="34" rx="7" fill="rgba(248,113,113,0.15)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="510" y="88" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" font-family="monospace">fib(3)=2</text>
+    <text x="510" y="102" text-anchor="middle" fill="#5a5a80" font-size="10">computed again!</text>
+    <!-- level 2 -->
+    <rect x="10" y="140" width="110" height="34" rx="7" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="65" y="162" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700" font-family="monospace">fib(3)=2</text>
+    <rect x="170" y="140" width="110" height="34" rx="7" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="225" y="157" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" font-family="monospace">fib(2)=1</text>
+    <text x="225" y="170" text-anchor="middle" fill="#5a5a80" font-size="10">repeated</text>
+    <rect x="375" y="140" width="110" height="34" rx="7" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+    <text x="430" y="157" text-anchor="middle" fill="#34d399" font-size="13" font-family="monospace">fib(2)=1</text>
+    <text x="430" y="170" text-anchor="middle" fill="#5a5a80" font-size="10">repeated</text>
+    <rect x="540" y="140" width="100" height="34" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="590" y="162" text-anchor="middle" fill="#f59e0b" font-size="13" font-family="monospace">fib(1)=1</text>
+    <!-- level 3 -->
+    <rect x="0" y="210" width="80" height="28" rx="6" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1"/>
+    <text x="40" y="229" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="monospace">fib(2)=1</text>
+    <rect x="90" y="210" width="80" height="28" rx="6" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="130" y="229" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)=1</text>
+    <rect x="163" y="210" width="76" height="28" rx="6" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="201" y="229" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)=1</text>
+    <rect x="248" y="210" width="76" height="28" rx="6" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="286" y="229" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(0)=0</text>
+    <!-- Edges -->
+    <line x1="300" y1="42" x2="205" y2="72" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="360" y1="42" x2="460" y2="72" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="120" y1="106" x2="70" y2="140" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="180" y1="106" x2="225" y2="140" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="490" y1="106" x2="440" y2="140" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="540" y1="106" x2="580" y2="140" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="45" y1="174" x2="35" y2="210" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="85" y1="174" x2="120" y2="210" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="210" y1="174" x2="197" y2="210" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="245" y1="174" x2="275" y2="210" stroke="#4a4a80" stroke-width="1"/>
+    <!-- Note -->
+    <rect x="0" y="252" width="660" height="26" rx="5" fill="rgba(248,113,113,0.07)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+    <text x="330" y="270" text-anchor="middle" fill="#f87171" font-size="12">🔴 fib(3), fib(2), fib(1) are computed MULTIPLE TIMES — this is the waste DP eliminates!</text>
+  </svg>
+</div>
+
+<p>The key lesson: Fibonacci's tree branches in two at every node, giving us O(2ⁿ) work. DP cuts this down to O(n) by remembering answers.</p>
+
+<!-- ══════════════════════════════
+  9. STACK OVERFLOW
+══════════════════════════════ -->
+<h2 id="stack-overflow">9. Stack Overflow — When Recursion Goes Too Deep</h2>
+
+<p>Java's call stack has a limited size (usually a few thousand frames). If your recursion goes too deep, Java throws a <code>StackOverflowError</code>.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Demonstrating Stack Overflow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">StackOverflowDemo</span> {
+
+    <span class="kw">static int</span> depth = <span class="num">0</span>;
+
+    <span class="kw">static void</span> <span class="fn">recurse</span>() {
+        depth++;
+        <span class="fn">recurse</span>(); <span class="cm">// no base case — will crash!</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="fn">recurse</span>();
+        } <span class="kw">catch</span> (<span class="cls">StackOverflowError</span> e) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Stack overflow at depth: "</span> + depth);
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Java's call stack has a limited size!"</span>);
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output (typical result — varies by JVM)</div>
+<pre class="output">Stack overflow at depth: 8742
+Java's call stack has a limited size!</pre>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ When Does This Matter for DP?</div>
+  <p>For large inputs (n = 10,000+), memoized recursion can still cause StackOverflow because the call stack depth is proportional to n.</p>
+  <p>Solution: Use <strong>Tabulation (Bottom-Up DP)</strong> which uses iteration instead of recursion and avoids this problem completely. This is one reason Tabulation is preferred over Memoization in practice.</p>
+</div>
+
+<!-- ══════════════════════════════
+  10. TAIL RECURSION
+══════════════════════════════ -->
+<h2 id="tail-recursion">10. Tail Recursion</h2>
+
+<p>A recursive function is called <strong>tail-recursive</strong> when the recursive call is the <em>very last thing</em> the function does — there is no work left to do after returning.</p>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4>❌ NOT Tail Recursive</h4>
+    <p>After the recursive call returns, there is still work to do (multiply by n).</p>
+    <pre style="font-size:0.78rem;color:var(--accent3);background:var(--bg-code);padding:0.6rem;border-radius:6px;margin-top:0.5rem;">return n * factorial(n-1);
+// must wait for result,
+// then multiply</pre>
+  </div>
+  <div class="mini-card">
+    <h4>✅ Tail Recursive Version</h4>
+    <p>The recursive call is the last operation — nothing happens after it returns.</p>
+    <pre style="font-size:0.78rem;color:var(--accent3);background:var(--bg-code);padding:0.6rem;border-radius:6px;margin-top:0.5rem;">return factHelper(n-1, n*acc);
+// result IS the recursive call
+// no work after returning</pre>
+  </div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Tail Recursive Factorial — Using Accumulator</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">TailRecursion</span> {
+
+    <span class="cm">// Regular (non-tail) recursive factorial</span>
+    <span class="kw">static long</span> <span class="fn">factorial</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+        <span class="kw">return</span> n * <span class="fn">factorial</span>(n - <span class="num">1</span>); <span class="cm">// ← NOT tail: must multiply after call</span>
+    }
+
+    <span class="cm">// Tail recursive factorial — uses accumulator to carry the result</span>
+    <span class="kw">static long</span> <span class="fn">factTail</span>(<span class="kw">int</span> n, <span class="kw">long</span> accumulator) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> accumulator;         <span class="cm">// return accumulated result</span>
+        <span class="kw">return</span> <span class="fn">factTail</span>(n - <span class="num">1</span>, n * accumulator); <span class="cm">// ← TAIL: this IS the last thing</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">factorial</span>(<span class="num">10</span>));          <span class="cm">// 3628800</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">factTail</span>(<span class="num">10</span>, <span class="num">1</span>));       <span class="cm">// 3628800 — same answer</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">3628800
+3628800</pre>
+</div>
+
+<div class="callout info">
+  <div class="callout-title">📌 Tail Recursion in Java</div>
+  <p>Some languages (like Scala, Haskell) automatically convert tail recursion into a loop, avoiding stack overflow. <strong>Java does NOT do this optimization</strong>. So in Java, tail recursion still uses call stack space the same way.</p>
+  <p>However, understanding the concept is still important because: (1) it shows up in interviews, and (2) it's the foundation for converting recursion into iteration (which is what Tabulation does!).</p>
+</div>
+
+<!-- ══════════════════════════════
+  11. BACKTRACKING vs RECURSION vs DP
+══════════════════════════════ -->
+<h2 id="backtrack-vs-dp">11. Backtracking vs Recursion vs DP — The Difference Explained Simply</h2>
+
+<p>Many beginners get confused between these three. Let's clear it up with a simple comparison.</p>
+
+<div class="compare-band">
+  <div class="compare-col">
+    <h4 style="background:rgba(56,189,248,0.15);color:#38bdf8;">🔁 Recursion</h4>
+    <ul>
+      <li>A technique where a function calls itself</li>
+      <li>Used as the <em>building block</em> for both DP and Backtracking</li>
+      <li>No caching, no undoing choices</li>
+      <li>Just: solve big problem using smaller problems</li>
+    </ul>
+  </div>
+  <div class="compare-col">
+    <h4 style="background:rgba(248,113,113,0.15);color:#f87171;">🔙 Backtracking</h4>
+    <ul>
+      <li>Try a choice, explore further</li>
+      <li>If it doesn't work, <strong>undo</strong> and try the next choice</li>
+      <li>Used to find all solutions or check feasibility</li>
+      <li>Example: N-Queens, Sudoku solver, subsets</li>
+      <li>Does NOT store/reuse answers</li>
+    </ul>
+  </div>
+  <div class="compare-col">
+    <h4 style="background:rgba(52,211,153,0.15);color:#34d399;">⚡ Dynamic Programming</h4>
+    <ul>
+      <li>Like recursion, but <strong>stores answers</strong> to avoid recomputation</li>
+      <li>Used when subproblems repeat (overlapping subproblems)</li>
+      <li>Used to find the optimal (best) solution</li>
+      <li>Example: Fibonacci, Knapsack, LCS</li>
+      <li>Does NOT undo — each subproblem solved once</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Simple Analogy: The Lost Keys</h3>
+<div class="grid2">
+  <div class="mini-card">
+    <h4>🔙 Backtracking Approach</h4>
+    <p>Check the first drawer. Not there. Close it. Check the second drawer. Not there. Close it. Keep trying until found. If the whole house is searched and nothing found, report "not found".</p>
+    <p>You <strong>undo</strong> each search attempt and <strong>try the next</strong>.</p>
+  </div>
+  <div class="mini-card">
+    <h4>⚡ DP Approach</h4>
+    <p>You remember which drawers you already searched. If your helper asks "did you check drawer 3?", you answer immediately: "yes, checked, key is not there." No repeat searching.</p>
+    <p>You <strong>remember results</strong> so you never search the same place twice.</p>
+  </div>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Feature</th><th>Recursion</th><th>Backtracking</th><th>Dynamic Programming</th></tr></thead>
+  <tbody>
+    <tr><td>Goal</td><td>Solve subproblems</td><td>Find all solutions / check feasibility</td><td>Find optimal solution</td></tr>
+    <tr><td>Stores answers?</td><td class="red">No</td><td class="red">No</td><td class="green">Yes</td></tr>
+    <tr><td>Undoes choices?</td><td class="red">No</td><td class="green">Yes</td><td class="red">No</td></tr>
+    <tr><td>Overlapping subproblems?</td><td class="yellow">May have</td><td class="red">Not usually</td><td class="green">Must have</td></tr>
+    <tr><td>Common use</td><td>Everything</td><td>Sudoku, N-Queens, Maze</td><td>Fibonacci, Knapsack, LCS</td></tr>
+    <tr><td>Typical complexity</td><td>Varies</td><td>Exponential</td><td>Polynomial</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Backtracking Example — Generate All Subsets</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">ArrayList</span>;
+<span class="kw">import</span> java.util.<span class="cls">List</span>;
+
+<span class="kw">public class</span> <span class="cls">Subsets</span> {
+
+    <span class="kw">static void</span> <span class="fn">generateSubsets</span>(<span class="kw">int</span>[] nums, <span class="kw">int</span> index, <span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; current, <span class="cls">List</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt;&gt; result) {
+        <span class="cm">// Base case: processed all elements → save current subset</span>
+        <span class="kw">if</span> (index == nums.length) {
+            result.<span class="fn">add</span>(<span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(current));
+            <span class="kw">return</span>;
+        }
+
+        <span class="cm">// CHOICE 1: INCLUDE nums[index]</span>
+        current.<span class="fn">add</span>(nums[index]);           <span class="cm">// make choice</span>
+        <span class="fn">generateSubsets</span>(nums, index + <span class="num">1</span>, current, result); <span class="cm">// explore</span>
+        current.<span class="fn">remove</span>(current.<span class="fn">size</span>() - <span class="num">1</span>); <span class="cm">// ← UNDO (backtrack!)</span>
+
+        <span class="cm">// CHOICE 2: EXCLUDE nums[index]</span>
+        <span class="fn">generateSubsets</span>(nums, index + <span class="num">1</span>, current, result); <span class="cm">// explore without it</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[] nums = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+        <span class="cls">List</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt;&gt; result = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();
+        <span class="fn">generateSubsets</span>(nums, <span class="num">0</span>, <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(), result);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"All subsets of [1,2,3]:"</span>);
+        result.<span class="fn">forEach</span>(<span class="cls">System</span>.out::<span class="fn">println</span>);
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">All subsets of [1,2,3]:
+[1, 2, 3]
+[1, 2]
+[1, 3]
+[1]
+[2, 3]
+[2]
+[3]
+[]</pre>
+</div>
+
+<!-- ══════════════════════════════
+  12. HOW RECURSION BECOMES DP
+══════════════════════════════ -->
+<h2 id="evolves-to-dp">12. How Recursion Evolves Into DP — The 3-Step Journey</h2>
+
+<p>Every DP solution starts life as a recursive solution. Here is the exact 3-step process to go from recursion to full DP:</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-text">
+      <strong>Write the pure recursive solution.</strong> Don't worry about efficiency yet. Just make it work. Identify the base cases and recursive relation. Think: "What is the simplest version of this problem? How do I express the big answer using smaller answers?"
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-text">
+      <strong>Add a memo table (Memoization = Top-Down DP).</strong> Create an array or HashMap. Before computing any value, check if it's already in the memo. If yes, return it. If no, compute it, store it, return it. This one step turns O(2ⁿ) into O(n)!
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-text">
+      <strong>Convert to a table-filling loop (Tabulation = Bottom-Up DP).</strong> Remove all recursion. Fill the DP table starting from base cases, iterating upward. This avoids call stack depth limits and is usually slightly faster in practice.
+    </div>
+  </div>
+</div>
+
+<p>Let's do this transformation for the <strong>Sum of First N Numbers</strong> problem:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">The 3-Step Journey: Recursion → Memoization → Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">RecursionToDP</span> {
+
+    <span class="cm">// ── STEP 1: Pure Recursion ──</span>
+    <span class="cm">// Simple, correct, but recomputes everything</span>
+    <span class="kw">static int</span> <span class="fn">sumRecursive</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;       <span class="cm">// base case</span>
+        <span class="kw">return</span> n + <span class="fn">sumRecursive</span>(n - <span class="num">1</span>); <span class="cm">// recursive</span>
+    }
+
+    <span class="cm">// ── STEP 2: Memoization (Top-Down DP) ──</span>
+    <span class="cm">// Same logic + a cache to avoid repeated work</span>
+    <span class="kw">static int</span>[] memo = <span class="kw">new int</span>[<span class="num">1001</span>];
+    <span class="kw">static int</span> <span class="fn">sumMemo</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (memo[n] != <span class="num">0</span>) <span class="kw">return</span> memo[n]; <span class="cm">// already computed!</span>
+        memo[n] = n + <span class="fn">sumMemo</span>(n - <span class="num">1</span>);   <span class="cm">// compute and store</span>
+        <span class="kw">return</span> memo[n];
+    }
+
+    <span class="cm">// ── STEP 3: Tabulation (Bottom-Up DP) ──</span>
+    <span class="cm">// No recursion at all — fill table from small to large</span>
+    <span class="kw">static int</span> <span class="fn">sumTabulation</span>(<span class="kw">int</span> n) {
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+        dp[<span class="num">0</span>] = <span class="num">0</span>; <span class="cm">// base case</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+            dp[i] = dp[i - <span class="num">1</span>] + i; <span class="cm">// build on previous answer</span>
+        }
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="cm">// ── BONUS: Space Optimized ──</span>
+    <span class="cm">// We only need the previous value, not the whole array</span>
+    <span class="kw">static int</span> <span class="fn">sumOptimized</span>(<span class="kw">int</span> n) {
+        <span class="kw">int</span> prev = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+            prev = prev + i; <span class="cm">// update single variable</span>
+        }
+        <span class="kw">return</span> prev;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> n = <span class="num">10</span>;
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, <span class="num">0</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"n = "</span> + n);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Step 1 - Recursive:   Sum = "</span> + <span class="fn">sumRecursive</span>(n));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Step 2 - Memoization: Sum = "</span> + <span class="fn">sumMemo</span>(n));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Step 3 - Tabulation:  Sum = "</span> + <span class="fn">sumTabulation</span>(n));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Bonus  - Optimized:   Sum = "</span> + <span class="fn">sumOptimized</span>(n));
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">n = 10
+Step 1 - Recursive:   Sum = 55
+Step 2 - Memoization: Sum = 55
+Step 3 - Tabulation:  Sum = 55
+Bonus  - Optimized:   Sum = 55</pre>
+</div>
+
+<p>All four approaches give the same answer — but with very different performance. The key insight: <strong>every DP solution is just recursion with memory.</strong></p>
+
+<!-- ══════════════════════════════
+  13. INTERVIEW TIPS
+══════════════════════════════ -->
+<h2 id="interview-tips">13. Interview Tips for Recursion</h2>
+
+<div class="callout tip">
+  <div class="callout-title">🎯 The "Trust the Recursion" Mindset</div>
+  <p>The biggest mistake beginners make is trying to mentally trace every single recursive call. <strong>Don't do this.</strong> Instead, learn to trust recursion.</p>
+  <p>When writing a recursive function, just assume: <em>"If I call my function with a smaller input, it will give me the correct answer."</em> Then just use that answer.</p>
+  <p>This is called the <strong>recursive leap of faith</strong> — and it's how experienced developers think.</p>
+</div>
+
+<div class="collapsible" id="c1">
+  <div class="collapsible-header" onclick="toggleCollapse('c1')">
+    <h4>✅ Checklist — Before Submitting Any Recursive Solution</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li>Does your function have a base case?</li>
+      <li>Does every recursive call make the input smaller (closer to the base case)?</li>
+      <li>Does your base case return a correct, directly known value?</li>
+      <li>Did you test with n=0 and n=1?</li>
+      <li>Did you test with a small n (like 4 or 5) by hand (dry run)?</li>
+      <li>Have you analyzed the time complexity?</li>
+      <li>Can you identify if subproblems repeat? (If yes, consider DP!)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c2">
+  <div class="collapsible-header" onclick="toggleCollapse('c2')">
+    <h4>🚨 Common Mistakes in Recursion</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li class="no">Missing base case → infinite recursion → StackOverflowError</li>
+      <li class="no">Wrong base case value (e.g., returning 0 instead of 1 for factorial(0))</li>
+      <li class="no">Not shrinking the problem — calling with the same n instead of n-1</li>
+      <li class="no">Off-by-one error in the base case (using n==1 when n==0 is needed)</li>
+      <li class="no">Forgetting to return the recursive call's result (especially with boolean/int return types)</li>
+      <li class="no">Using global variables incorrectly when multiple recursive paths share state</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c3">
+  <div class="collapsible-header" onclick="toggleCollapse('c3')">
+    <h4>❓ Common Follow-Up Questions in Interviews</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>"Can you solve this iteratively instead of recursively?"</li>
+      <li>"What is the maximum depth of recursion for your solution?"</li>
+      <li>"What happens if n is very large (e.g., 100,000)? Will your solution still work?"</li>
+      <li>"Can you identify the overlapping subproblems and apply memoization?"</li>
+      <li>"What is the space complexity of your recursive solution?" (Remember: call stack counts!)</li>
+      <li>"Is this tail recursive? What would a tail-recursive version look like?"</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c4">
+  <div class="collapsible-header" onclick="toggleCollapse('c4')">
+    <h4>🔍 Edge Cases to Always Test</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>n = 0 (empty / zero case — triggers base case immediately)</li>
+      <li>n = 1 (smallest meaningful input)</li>
+      <li>n = negative number (handle or throw exception?)</li>
+      <li>Very large n (check for StackOverflow and integer overflow)</li>
+      <li>n = 2 (first case where recursion actually does something beyond base)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 2 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>Recursion = a function calling itself with a smaller input to solve a big problem</li>
+    <li>Every recursive function needs: <strong>Base Case</strong> (stop) + <strong>Recursive Case</strong> (shrink)</li>
+    <li>The <strong>Call Stack</strong> stores each function call — deep recursion = large stack</li>
+    <li>Code before the recursive call runs going <strong>down</strong>; code after runs coming <strong>back up</strong></li>
+    <li>Draw <strong>recursive trees</strong> to understand what's happening — they reveal overlapping subproblems</li>
+    <li>Backtracking = recursion + undo. DP = recursion + remember</li>
+    <li>Every DP solution is just recursion + a memo table. That's all.</li>
+    <li>The 3-step journey: Pure Recursion → Memoization → Tabulation</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section1.html" class="sfooter-btn">← Section 1: Introduction</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section3.html" class="sfooter-btn primary">Section 3: Memoization →</a>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /layout -->
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const text=btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='Copied!';btn.style.color='#34d399';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);
+  });
+}
+// TOC highlight
+const tocItems=document.querySelectorAll('.toc-item');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tocItems.forEach(t=>t.classList.remove('active'));
+      const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);
+      if(l)l.classList.add('active');
+    }
+  });
+},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>observer.observe(s));
+// Scroll top
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400);
+});
+// Mark done
+function markDone(){
+  let done=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(!done.includes(2)){done.push(2);localStorage.setItem('dp_completed',JSON.stringify(done));}
+  const btn=document.getElementById('markDoneBtn');
+  btn.textContent='✅ Section Complete!';btn.classList.add('done');
+}
+(function(){
+  const done=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(done.includes(2)){
+    const btn=document.getElementById('markDoneBtn');
+    if(btn){btn.textContent='✅ Section Complete!';btn.classList.add('done');}
+  }
+})();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

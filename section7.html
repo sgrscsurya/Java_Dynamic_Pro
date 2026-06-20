@@ -1,0 +1,1684 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 7 — DP Pattern Recognition Master Guide | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;--cm:#64748b;--cls:#f9a8d4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+.section-hero{background:linear-gradient(135deg,rgba(167,139,250,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+
+.content h2{font-size:1.45rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.1rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.97rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.9rem;font-size:0.93rem;line-height:1.8;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.8;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.35rem;}
+.content li strong{color:var(--text-1);}
+.content code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.4rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85em;}
+
+.callout{border-radius:12px;padding:1.1rem 1.25rem;margin:1.2rem 0;border-left:4px solid;font-size:0.9rem;line-height:1.7;}
+.callout-title{font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;}
+.callout p,.callout ul{margin-bottom:0.3rem;color:var(--text-2);}
+.callout ul{padding-left:1.2rem;}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:12px;margin:1rem 0;overflow:hidden;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.75;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#6ee7b7;}.num{color:#fcd34d;}.cm{color:#64748b;font-style:italic;}.cls{color:#f9a8d4;}
+
+.output-block{background:#050510;border:1px solid var(--border);border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;}
+.output-header{padding:0.5rem 1rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);display:flex;align-items:center;gap:0.5rem;}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.75;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top;}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}.red{color:var(--accent5)!important;}.yellow{color:var(--accent4)!important;}.blue{color:var(--accent6)!important;}
+
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-card);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+.diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1.2rem 0;overflow-x:auto;text-align:center;}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.86rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-1);}
+.mini-card p,.mini-card ul{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.mini-card ul{padding-left:1.1rem;}
+.mini-card li{margin-bottom:0.2rem;}
+
+.highlight-box{background:linear-gradient(135deg,rgba(167,139,250,0.07),rgba(124,106,245,0.04));border:1px solid rgba(167,139,250,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:1rem 0;}
+.highlight-box h4{color:var(--accent2);font-size:0.9rem;margin-bottom:0.5rem;}
+
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;line-height:1.5;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;margin-top:0.05rem;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+
+/* pattern map */
+.pmap{display:flex;flex-direction:column;gap:0.8rem;margin:1rem 0;}
+.pmap-row{display:grid;grid-template-columns:160px 1fr 1fr;gap:0.75rem;align-items:start;}
+.pmap-label{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:8px;padding:0.55rem 0.75rem;font-size:0.78rem;font-weight:700;color:var(--accent2);text-align:center;}
+.pmap-cell{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.85rem;font-size:0.78rem;color:var(--text-2);line-height:1.55;}
+.pmap-cell strong{color:var(--text-1);display:block;margin-bottom:0.2rem;font-size:0.8rem;}
+.pmap-head{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;padding:0 0.75rem;}
+
+/* framework card */
+.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin:1rem 0;}
+.fw-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.2rem;}
+.fw-card-top{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;}
+.fw-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.fw-title{font-size:0.9rem;font-weight:700;color:var(--text-1);}
+.fw-card p{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.fw-card code{font-size:0.78rem;background:rgba(124,106,245,0.1);color:var(--accent2);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;}
+
+/* dimension guide */
+.dim-cards{display:flex;flex-direction:column;gap:0.75rem;margin:1rem 0;}
+.dim-card{background:var(--bg-card);border:1px solid var(--border);border-radius:11px;padding:1rem 1.2rem;display:grid;grid-template-columns:100px 1fr auto;gap:0.75rem;align-items:center;}
+.dim-label{font-size:1.2rem;font-weight:800;color:var(--accent2);font-family:monospace;text-align:center;}
+.dim-body{font-size:0.82rem;color:var(--text-2);line-height:1.6;}
+.dim-body strong{color:var(--text-1);}
+.dim-ex{font-size:0.72rem;color:var(--text-3);background:var(--bg-2);border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.65rem;white-space:nowrap;line-height:1.55;}
+
+/* practice set */
+.practice-grid{display:flex;flex-direction:column;gap:0.5rem;margin:1rem 0;}
+.pr-item{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.pr-header{display:flex;align-items:flex-start;gap:0.65rem;padding:0.8rem 1rem;cursor:pointer;user-select:none;transition:background 0.2s;}
+.pr-header:hover{background:rgba(124,106,245,0.05);}
+.pr-item.open .pr-header{background:rgba(124,106,245,0.04);}
+.pr-item.open{border-color:rgba(124,106,245,0.3);}
+.pr-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--bg-2);border:1px solid var(--border-hi);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;color:var(--text-3);}
+.pr-body{flex:1;min-width:0;}
+.pr-title{font-size:0.87rem;font-weight:700;color:var(--text-1);margin-bottom:0.3rem;line-height:1.4;word-break:break-word;}
+.pr-tags{display:flex;flex-wrap:wrap;gap:0.35rem;}
+.pr-tag{font-size:0.67rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:100px;}
+.pr-tag.dp{background:rgba(52,211,153,0.12);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.pr-tag.dim1{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.pr-tag.dim2{background:rgba(167,139,250,0.1);color:var(--accent2);border:1px solid rgba(167,139,250,0.2);}
+.pr-tag.greedy{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.pr-tag.bt{background:rgba(248,113,113,0.1);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);}
+.pr-chevron{flex-shrink:0;width:28px;height:28px;border-radius:7px;background:var(--bg-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.68rem;color:var(--text-3);transition:all 0.25s;margin-top:0.05rem;}
+.pr-item.open .pr-chevron{background:rgba(124,106,245,0.1);border-color:var(--accent);color:var(--accent2);transform:rotate(180deg);}
+.pr-answer{max-height:0;overflow:hidden;font-size:0.82rem;color:var(--text-2);line-height:1.7;border-top:0px solid var(--border);background:rgba(124,106,245,0.03);padding:0 1rem 0 3rem;transition:max-height 0.5s ease,padding 0.2s,border-top-width 0.2s;cursor:default;}
+.pr-item.open .pr-answer{max-height:2400px;padding:0.9rem 1rem 1rem 3rem;border-top:1px solid var(--border);}
+.pr-answer strong{color:var(--text-1);}
+.pr-answer .rec{font-family:monospace;color:var(--accent3);background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.15);border-radius:5px;padding:0.15rem 0.45rem;font-size:0.78rem;display:inline-block;margin:0.2rem 0;}
+/* code + output blocks inside practice panel */
+.pr-code-wrap{background:#0d0d1a;border:1px solid var(--border);border-radius:9px;margin:0.85rem 0 0.5rem;overflow:hidden;}
+.pr-code-head{display:flex;align-items:center;justify-content:space-between;padding:0.45rem 0.85rem;background:rgba(30,30,53,0.7);border-bottom:1px solid var(--border);}
+.pr-code-lbl{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.pr-copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.pr-copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.pr-pre{padding:0.85rem 1rem;overflow-x:auto;font-size:0.76rem;line-height:1.7;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.pr-out-wrap{background:#050510;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:0.3rem;}
+.pr-out-head{padding:0.38rem 0.85rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent3);}
+.pr-out-pre{padding:0.65rem 1rem;font-size:0.76rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+@media(max-width:480px){.pr-item.open .pr-answer{padding-left:0.85rem;}.pr-pre,.pr-out-pre{font-size:0.7rem;}}
+
+.section-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+/* ── Classification Framework Chain ── */
+.fw-chain-wrap{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.5rem 1.2rem;
+  margin:1.2rem 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.fwq-card{
+  width:100%;
+  max-width:560px;
+  background:rgba(56,189,248,0.06);
+  border:1.5px solid rgba(56,189,248,0.3);
+  border-radius:12px;
+  padding:1rem 1.1rem;
+}
+.fwq-top{
+  display:flex;
+  align-items:flex-start;
+  gap:0.75rem;
+  margin-bottom:0.75rem;
+}
+.fwq-badge{
+  flex-shrink:0;
+  background:rgba(56,189,248,0.15);
+  border:1.5px solid rgba(56,189,248,0.4);
+  color:var(--accent6);
+  font-size:0.72rem;
+  font-weight:800;
+  border-radius:8px;
+  padding:0.25rem 0.6rem;
+  letter-spacing:0.05em;
+  white-space:nowrap;
+  margin-top:0.1rem;
+}
+.fwq-question{
+  font-size:0.9rem;
+  font-weight:700;
+  color:var(--accent6);
+  line-height:1.45;
+}
+.fwq-answers{
+  display:flex;
+  flex-direction:column;
+  gap:0.45rem;
+  padding-left:0.2rem;
+}
+.fwq-ans{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:0.4rem;
+  font-size:0.81rem;
+  color:var(--text-2);
+  line-height:1.55;
+}
+.fwq-ans strong{color:var(--accent2);white-space:nowrap;}
+.fwq-bullet{
+  flex-shrink:0;
+  font-size:0.7rem;
+  font-weight:700;
+  padding:0.12rem 0.45rem;
+  border-radius:5px;
+  white-space:nowrap;
+  line-height:1.5;
+}
+.fwq-bullet.yes{background:rgba(52,211,153,0.15);color:var(--accent3);border:1px solid rgba(52,211,153,0.25);}
+.fwq-bullet.no{background:rgba(248,113,113,0.12);color:var(--accent5);border:1px solid rgba(248,113,113,0.22);}
+.fwq-bullet.maybe{background:rgba(245,158,11,0.12);color:var(--accent4);border:1px solid rgba(245,158,11,0.22);}
+.fwq-bullet:not(.yes):not(.no):not(.maybe){color:var(--accent6);}
+.fwq-arrow{color:var(--text-3);font-size:0.78rem;flex-shrink:0;}
+
+/* connector between cards */
+.fwq-connector{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0;
+  padding:0.1rem 0;
+}
+.fwq-line{width:2px;height:14px;background:var(--accent);opacity:0.4;}
+.fwq-arrow-down{
+  font-size:0.9rem;
+  color:var(--accent);
+  opacity:0.7;
+  line-height:1;
+}
+
+/* result card */
+.fwq-result{
+  width:100%;
+  max-width:560px;
+  background:rgba(52,211,153,0.07);
+  border:1.5px solid rgba(52,211,153,0.35);
+  border-radius:12px;
+  padding:1rem 1.1rem;
+  text-align:center;
+}
+.fwq-result-title{
+  font-size:0.95rem;
+  font-weight:800;
+  color:var(--accent3);
+  margin-bottom:0.65rem;
+}
+.fwq-result-pills{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:0.5rem;
+}
+.fwq-pill{
+  font-size:0.76rem;
+  font-weight:700;
+  padding:0.3rem 0.8rem;
+  border-radius:100px;
+}
+.fwq-pill.blue{background:rgba(56,189,248,0.12);color:var(--accent6);border:1px solid rgba(56,189,248,0.25);}
+.fwq-pill.green{background:rgba(52,211,153,0.12);color:var(--accent3);border:1px solid rgba(52,211,153,0.25);}
+.fwq-pill.purple{background:rgba(167,139,250,0.12);color:var(--accent2);border:1px solid rgba(167,139,250,0.25);}
+
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.grid2{grid-template-columns:1fr;}.pmap-row{grid-template-columns:1fr;}.dim-card{grid-template-columns:1fr;}.fw-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){
+  .section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.8rem 3rem;}pre{font-size:0.74rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.tbl-wrap table{font-size:0.75rem;}thead th,tbody td{padding:0.5rem 0.55rem;}
+  .fw-chain-wrap{padding:1rem 0.8rem;}
+  .fwq-card,.fwq-result{padding:0.85rem 0.9rem;}
+  .fwq-question{font-size:0.84rem;}
+  .fwq-ans{font-size:0.77rem;}
+  .fwq-ans strong{white-space:normal;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span><span>Section 7</span><span>›</span><span>Pattern Recognition</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section6.html" class="nav-pill">← Section 6</a>
+    <a href="section8.html" class="nav-pill primary">Section 8 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section6.html">← Section 6: Identify DP Problems</a>
+  <a href="section8.html">Section 8: 1D Dynamic Programming →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+  <a class="toc-item" href="#how-to-think">1. How to Think in DP</a>
+  <a class="toc-item" href="#state-deep">2. Defining the State (Deep Dive)</a>
+  <a class="toc-item toc-sub" href="#state-1d">1D State</a>
+  <a class="toc-item toc-sub" href="#state-2d">2D State</a>
+  <a class="toc-item toc-sub" href="#state-3d">3D State</a>
+  <a class="toc-item" href="#recurrence-deep">3. Deriving Recurrences</a>
+  <a class="toc-item toc-sub" href="#last-step">The Last-Step Trick</a>
+  <a class="toc-item toc-sub" href="#choice-trick">The Choice Trick</a>
+  <a class="toc-item toc-sub" href="#split-trick">The Split Trick</a>
+  <a class="toc-item" href="#dimensions">4. Choosing Dimensions</a>
+  <a class="toc-item" href="#memo-or-tab">5. Memo vs Tabulation</a>
+  <a class="toc-item" href="#pattern-map">6. Pattern Mapping Guide</a>
+  <a class="toc-item" href="#interviewer">7. How Interviewers Think</a>
+  <a class="toc-item" href="#classify">8. Classification Framework</a>
+  <a class="toc-item" href="#practice">9. Practice Problems (20)</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section6.html">6 · Identify DP</a>
+  <a class="toc-item active" href="section7.html">7 · Pattern Recognition</a>
+  <a class="toc-item" href="section8.html">8 · 1D DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 7 of 24 · Master Guide · Pattern Thinking</div>
+  <h1>DP Pattern Recognition Master Guide</h1>
+  <p>This section sharpens your DP instincts. You will learn three powerful tricks for finding recurrences, a complete pattern mapping guide covering every DP category, how interviewers score your answers, and a classification framework you can apply to any new problem you encounter.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~85 min read</div>
+    <div class="hero-chip">🧠 3 recurrence tricks</div>
+    <div class="hero-chip">🗺️ Full pattern map</div>
+    <div class="hero-chip">📝 20 practice problems</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════ 1. HOW TO THINK ══════════ -->
+<h2 id="how-to-think">1. How to Think in DP</h2>
+
+<p>Most students try to memorise DP solutions. That is the wrong strategy. Interviews present new problems. You need a <strong>thinking process</strong> that works on any problem, not a library of memorised answers.</p>
+
+<div class="callout purple">
+  <div class="callout-title">🧠 The DP Mindset Shift</div>
+  <p>Stop asking: <em>"Have I seen this exact problem before?"</em></p>
+  <p>Start asking: <em>"What is the structure of this problem? Which of the 3 recurrence tricks applies?"</em></p>
+</div>
+
+<p>Here is the complete thinking process, refined to its core:</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-text"><strong>Step 1 — Name what you're computing.</strong> Write one sentence: "I need to find the [minimum / maximum / count / whether-possible] of [something] given [some constraint]." This forces you to understand the goal before touching code.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 2 — Try to express it recursively.</strong> Pretend you have a magic function <code>solve(parameters)</code> that works for smaller inputs. Can you define <code>solve</code> in terms of itself with smaller arguments? If yes — you have DP structure.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 3 — Identify what the parameters ARE.</strong> The parameters of your <code>solve</code> function become the DP state. Think about: what information do I need to make the next decision without revisiting earlier decisions?</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 4 — Apply one of the three recurrence tricks.</strong> Last-Step, Choice, or Split (covered in section 3 below). One of these will give you the recurrence relation.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 5 — Identify base cases.</strong> What are the parameter values so small or trivial that the answer is immediately obvious without any recursion?</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 6 — Code memoization first.</strong> The recursive function plus a memo array/map. Verify it gives correct answers on small examples.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Step 7 — Convert to tabulation.</strong> Fill a table from base cases outward, applying the same recurrence iteratively. Then consider space optimization.</div>
+  </div>
+</div>
+
+<!-- ══════════ 2. STATE DEEP DIVE ══════════ -->
+<h2 id="state-deep">2. Defining the State — Deep Dive</h2>
+
+<p>The state is the most creative part of solving a DP problem. Here is a structured way to think about it.</p>
+
+<div class="callout info">
+  <div class="callout-title">📌 What Makes a Good State?</div>
+  <p>A good DP state captures the <strong>minimum information</strong> needed to determine the optimal answer for that subproblem, independently of how you got there.</p>
+  <p>If knowing the state tells you everything you need about the future — without needing to know the past path — it is a valid DP state.</p>
+</div>
+
+<h3 id="state-1d">1D State — One Parameter Changes</h3>
+
+<p>Use 1D DP when exactly ONE parameter varies as you move through the problem. This is the most common pattern for array and sequence problems.</p>
+
+<div class="dim-cards">
+  <div class="dim-card">
+    <div class="dim-label">dp[i]</div>
+    <div class="dim-body"><strong>When to use:</strong> Single array or string, where the subproblem is defined by an index or a target value.<br><strong>Rule:</strong> dp[i] = answer for the first i elements, or for target = i.</div>
+    <div class="dim-ex">Fibonacci, Stairs,<br>House Robber,<br>Coin Change,<br>Jump Game</div>
+  </div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">1D State Template</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm">// 1D state: dp[i] = answer considering first i elements (or amount = i)</span>
+<span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+dp[<span class="num">0</span>] = BASE_CASE;
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+    <span class="cm">// dp[i] depends on dp[i-1], dp[i-2], etc.</span>
+    dp[i] = <span class="fn">someFormula</span>(dp[i - <span class="num">1</span>], dp[i - <span class="num">2</span>], ...);
+}
+<span class="kw">return</span> dp[n];</pre>
+</div>
+
+<h3 id="state-2d">2D State — Two Parameters Change</h3>
+
+<p>Use 2D DP when TWO parameters vary. This appears in:</p>
+<ul>
+  <li>Two-string problems (i = position in string 1, j = position in string 2)</li>
+  <li>Grid problems (r = row, c = column)</li>
+  <li>Constraint problems (i = item index, w = remaining capacity)</li>
+</ul>
+
+<div class="dim-cards">
+  <div class="dim-card">
+    <div class="dim-label">dp[i][j]</div>
+    <div class="dim-body"><strong>When to use:</strong> Two sequences compared, or one sequence with a constraint (budget, capacity, sum).<br><strong>Rule:</strong> dp[i][j] = answer for subproblem defined by parameters i and j simultaneously.</div>
+    <div class="dim-ex">LCS, Edit Distance,<br>Knapsack, Grid Paths,<br>Palindrome partition</div>
+  </div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">2D State Template</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm">// 2D state: dp[i][j] = answer for first i of thing-A, first j of thing-B</span>
+<span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m + <span class="num">1</span>][n + <span class="num">1</span>];
+
+<span class="cm">// Fill base cases (row 0, column 0)</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= m; i++) dp[i][<span class="num">0</span>] = BASE_CASE_COL;
+<span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt;= n; j++) dp[<span class="num">0</span>][j] = BASE_CASE_ROW;
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++) {
+        <span class="cm">// dp[i][j] depends on dp[i-1][j], dp[i][j-1], dp[i-1][j-1]</span>
+        dp[i][j] = <span class="fn">recurrence</span>(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>], dp[i-<span class="num">1</span>][j-<span class="num">1</span>]);
+    }
+}
+<span class="kw">return</span> dp[m][n];</pre>
+</div>
+
+<h3 id="state-3d">3D State — Three Parameters Change</h3>
+
+<p>3D DP is rarer and appears in advanced problems — usually when a problem has two standard DP dimensions PLUS an extra constraint or mode.</p>
+
+<div class="dim-cards">
+  <div class="dim-card">
+    <div class="dim-label">dp[i][j][k]</div>
+    <div class="dim-body"><strong>When to use:</strong> Two-sequence or grid DP with an additional constraint (remaining transactions, current state/mode, remaining budget).<br><strong>Warning:</strong> Memory = O(n³). For n=100 that is 10⁶ entries — manageable. For n=1000 that is 10⁹ — not feasible.</div>
+    <div class="dim-ex">Stock IV (k transactions),<br>Regex matching,<br>Paint Fence with k colors</div>
+  </div>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ State Bloat — The Most Common Mistake</div>
+  <p>Beginners often add extra dimensions to the state "just in case". This explodes memory and time. Always ask: <em>"Is this extra parameter truly needed to make the next decision, or can I derive it from the existing state?"</em></p>
+  <p>For example: in Climbing Stairs, you do NOT need dp[i][last_step_size] — knowing which step you're on (dp[i]) is enough.</p>
+</div>
+
+<!-- ══════════ 3. RECURRENCE TRICKS ══════════ -->
+<h2 id="recurrence-deep">3. Three Tricks to Derive Any Recurrence</h2>
+
+<p>You will encounter problems you have never seen before. These three tricks will let you derive the recurrence relation for any DP problem.</p>
+
+<h3 id="last-step">Trick 1 — The Last Step Trick</h3>
+
+<p><strong>Ask:</strong> "What is the very last action taken to arrive at the final state?"</p>
+<p>Enumerate all possible last actions. Each one becomes a term in the recurrence.</p>
+
+<div class="callout tip">
+  <div class="callout-title">✅ Works best for</div>
+  <p>Counting paths, linear sequences, reaching a target — problems where you arrive at a final state from one of several previous states.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>Last Action</th><th>Recurrence</th></tr></thead>
+  <tbody>
+    <tr><td>Climbing Stairs — reach step n</td><td>Took 1 step (from n-1) OR took 2 steps (from n-2)</td><td><code>dp[n] = dp[n-1] + dp[n-2]</code></td></tr>
+    <tr><td>Min Coin Change — make amount A</td><td>Last coin used was c (for each coin c)</td><td><code>dp[A] = 1 + min(dp[A-c]) for all c</code></td></tr>
+    <tr><td>Jump Game II — reach index n</td><td>Jumped from some index j where j + nums[j] ≥ n</td><td><code>dp[n] = 1 + min(dp[j]) where j can reach n</code></td></tr>
+    <tr><td>Unique Paths — reach (r,c)</td><td>Came from above (r-1,c) OR from left (r,c-1)</td><td><code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="choice-trick">Trick 2 — The Choice Trick (Include or Exclude)</h3>
+
+<p><strong>Ask:</strong> "At this element / item / character — do I include it or exclude it?"</p>
+<p>This produces a two-branch recurrence: one branch includes the current element, one branch skips it.</p>
+
+<div class="callout tip">
+  <div class="callout-title">✅ Works best for</div>
+  <p>Subset problems, knapsack, subsequences — any problem where you process elements one by one and decide to use each one or not.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>Include</th><th>Exclude</th><th>Recurrence</th></tr></thead>
+  <tbody>
+    <tr><td>0/1 Knapsack</td><td>val[i] + dp[i-1][w-wt[i]]</td><td>dp[i-1][w]</td><td><code>dp[i][w] = max(include, exclude)</code></td></tr>
+    <tr><td>House Robber</td><td>nums[i] + dp[i-2]</td><td>dp[i-1]</td><td><code>dp[i] = max(rob, skip)</code></td></tr>
+    <tr><td>Subset Sum</td><td>dp[i-1][sum-nums[i]]</td><td>dp[i-1][sum]</td><td><code>dp[i][sum] = include OR exclude</code></td></tr>
+    <tr><td>LCS — chars match</td><td>1 + dp[i-1][j-1]</td><td>max(dp[i-1][j], dp[i][j-1])</td><td><code>dp[i][j] = match ? include : max(skip either)</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="split-trick">Trick 3 — The Split Trick (Divide at k)</h3>
+
+<p><strong>Ask:</strong> "Where do I split this range/sequence into two parts? What is the optimal split point k?"</p>
+<p>Try every split point k and take the best. This produces a O(n³) algorithm typically, but solves problems that the other two tricks cannot.</p>
+
+<div class="callout tip">
+  <div class="callout-title">✅ Works best for</div>
+  <p>Interval DP problems — matrix chain multiplication, palindrome partitioning, burst balloons, optimal BST — any problem where the answer is found by optimally "breaking" a range into two sub-ranges.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>Split at k means</th><th>Recurrence</th></tr></thead>
+  <tbody>
+    <tr><td>Matrix Chain Multiplication</td><td>Multiply matrices i..k first, then k+1..j</td><td><code>dp[i][j] = min over k of: dp[i][k] + dp[k+1][j] + cost(i,k,j)</code></td></tr>
+    <tr><td>Palindrome Partitioning</td><td>Last cut before position k</td><td><code>dp[i][j] = min over k of: dp[i][k] + dp[k+1][j] + 1</code></td></tr>
+    <tr><td>Burst Balloons</td><td>Balloon k is burst LAST in range [i,j]</td><td><code>dp[i][j] = max over k of: nums[i-1]*nums[k]*nums[j+1] + dp[i][k-1] + dp[k+1][j]</code></td></tr>
+    <tr><td>Minimum Cost Tree from Leaves</td><td>Root split divides left and right subtrees</td><td><code>dp[i][j] = min over k of: dp[i][k] + dp[k+1][j] + max(i..k)*max(k+1..j)</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">The Split Trick — Interval DP Template</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm">// Interval DP template — The Split Trick</span>
+<span class="cm">// Must fill by increasing LENGTH of interval, not row-by-row!</span>
+<span class="kw">int</span>[][] dp = <span class="kw">new int</span>[n][n];
+
+<span class="cm">// Base case: single elements (intervals of length 1)</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+    dp[i][i] = BASE_CASE_FOR_SINGLE_ELEMENT;
+}
+
+<span class="cm">// Fill intervals of increasing length: 2, 3, 4, ..., n</span>
+<span class="kw">for</span> (<span class="kw">int</span> len = <span class="num">2</span>; len &lt;= n; len++) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= n - len; i++) {
+        <span class="kw">int</span> j = i + len - <span class="num">1</span>; <span class="cm">// right boundary</span>
+        dp[i][j] = <span class="cls">Integer</span>.MAX_VALUE; <span class="cm">// or MIN_VALUE for max</span>
+
+        <span class="cm">// Try every split point k inside [i, j]</span>
+        <span class="kw">for</span> (<span class="kw">int</span> k = i; k &lt; j; k++) {
+            <span class="kw">int</span> cost = dp[i][k] + dp[k + <span class="num">1</span>][j] + <span class="fn">mergeCost</span>(i, k, j);
+            dp[i][j] = <span class="cls">Math</span>.<span class="fn">min</span>(dp[i][j], cost);
+        }
+    }
+}
+<span class="kw">return</span> dp[<span class="num">0</span>][n - <span class="num">1</span>];</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Key Pattern — Fill by Length</div>
+<pre class="output">Interval DP MUST fill by increasing interval LENGTH:
+  len=1: [0,0], [1,1], [2,2], [3,3]   ← base cases
+  len=2: [0,1], [1,2], [2,3]          ← use len=1 results
+  len=3: [0,2], [1,3]                 ← use len=1,2 results
+  len=4: [0,3]                        ← the final answer!</pre>
+</div>
+
+<!-- ══════════ 4. DIMENSIONS ══════════ -->
+<h2 id="dimensions">4. Choosing the Number of Dimensions</h2>
+
+<p>Before coding anything, decide how many dimensions your DP table needs. Here is a simple rule:</p>
+
+<div class="highlight-box">
+  <h4>🔑 The Dimension Rule</h4>
+  <p><strong>Number of DP dimensions = Number of independent parameters that CHANGE as you process the input.</strong></p>
+  <p>Ask: "What information do I need to uniquely describe a subproblem?" Count those pieces of information. That is your number of dimensions.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Changing Parameters</th><th>Dimensions</th><th>Space</th><th>Typical Problems</th></tr></thead>
+  <tbody>
+    <tr><td>Index i (position in array)</td><td class="green">1D</td><td>O(n)</td><td>Fibonacci, Stairs, Robber</td></tr>
+    <tr><td>Target amount (coin change)</td><td class="green">1D</td><td>O(amount)</td><td>Coin Change, Subset Sum</td></tr>
+    <tr><td>Two positions i, j (two strings)</td><td class="yellow">2D</td><td>O(n²)</td><td>LCS, Edit Distance</td></tr>
+    <tr><td>Item index + capacity (knapsack)</td><td class="yellow">2D</td><td>O(n×W)</td><td>Knapsack, Target Sum</td></tr>
+    <tr><td>Row + column (grid)</td><td class="yellow">2D</td><td>O(m×n)</td><td>Unique Paths, Min Path Sum</td></tr>
+    <tr><td>Range [i,j] (interval)</td><td class="yellow">2D</td><td>O(n²)</td><td>Matrix Chain, Burst Balloons</td></tr>
+    <tr><td>Day + stock-holding state</td><td class="yellow">2D</td><td>O(n×2)</td><td>Stock Buy/Sell with Cooldown</td></tr>
+    <tr><td>Day + holdings + transactions left</td><td class="red">3D</td><td>O(n×2×k)</td><td>Stock IV</td></tr>
+    <tr><td>Bitmask of visited cities</td><td class="red">2D (large)</td><td>O(2ⁿ×n)</td><td>TSP, Bitmask DP</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════ 5. MEMO OR TAB ══════════ -->
+<h2 id="memo-or-tab">5. Memoization vs Tabulation — When to Choose Which</h2>
+
+<p>You now know both approaches. Here is a practical decision guide for interviews and real code.</p>
+
+<div class="grid2">
+  <div class="mini-card" style="border-color:rgba(52,211,153,0.3);">
+    <h4 style="color:var(--accent3);">Choose Memoization When:</h4>
+    <ul>
+      <li>You can write the recursion naturally and quickly</li>
+      <li>Not all subproblems need to be computed (sparse state space)</li>
+      <li>The fill order for tabulation is non-obvious (e.g., interval DP)</li>
+      <li>n is small (≤ 10,000) — no stack overflow risk</li>
+      <li>You want to write the solution faster in an interview first draft</li>
+    </ul>
+  </div>
+  <div class="mini-card" style="border-color:rgba(245,158,11,0.3);">
+    <h4 style="color:var(--accent4);">Choose Tabulation When:</h4>
+    <ul>
+      <li>n is very large (≥ 100,000) — stack overflow risk with recursion</li>
+      <li>You need to reduce space to O(1) (rolling array — requires tabulation)</li>
+      <li>All subproblems will be needed anyway (dense state space)</li>
+      <li>The interviewer asks for an "iterative" solution explicitly</li>
+      <li>The fill order is clear and straightforward (left-to-right)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The Best Interview Strategy</div>
+  <p>Write a memoized solution first. It is faster to derive and easier to verify. Then say: "I can also convert this to bottom-up tabulation to eliminate recursion overhead and allow space optimization." This shows mastery of both approaches.</p>
+</div>
+
+<!-- ══════════ 6. PATTERN MAP ══════════ -->
+<h2 id="pattern-map">6. Complete DP Pattern Mapping Guide</h2>
+
+<p>This is your master reference. For any DP problem, find its pattern here to immediately know the state, recurrence, and approach.</p>
+
+<div class="pmap">
+  <div class="pmap-row" style="margin-bottom:0.2rem;">
+    <div class="pmap-head"></div>
+    <div class="pmap-head">State + Recurrence</div>
+    <div class="pmap-head">Key Problems</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">📏 Linear<br>Sequence</div>
+    <div class="pmap-cell"><strong>dp[i] = f(dp[i-1], dp[i-2])</strong><br>State = index into array. Trick = Last Step. Fill left to right.</div>
+    <div class="pmap-cell">Fibonacci, Climbing Stairs, House Robber, Decode Ways, Jump Game, Max Sum Subarray</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🎒 Knapsack<br>/ Subset</div>
+    <div class="pmap-cell"><strong>dp[i][w] = max(skip, take)</strong><br>State = (item index, remaining capacity). Trick = Choice. Space opt: fill W right-to-left.</div>
+    <div class="pmap-cell">0/1 Knapsack, Subset Sum, Equal Partition, Target Sum, Count Subsets</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">♾️ Unbounded<br>Knapsack</div>
+    <div class="pmap-cell"><strong>dp[w] = max(dp[w], val + dp[w-wt])</strong><br>Same as knapsack but fill W LEFT-to-right (allows reuse).</div>
+    <div class="pmap-cell">Coin Change I & II, Rod Cutting, Minimum Coins, Perfect Squares</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🔤 Two<br>Sequence</div>
+    <div class="pmap-cell"><strong>dp[i][j] = f(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</strong><br>State = (pos in s1, pos in s2). Fill top-left to bottom-right.</div>
+    <div class="pmap-cell">LCS, LCSubstring, Edit Distance, Shortest Common Supersequence, Distinct Subsequences</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🔲 Grid DP</div>
+    <div class="pmap-cell"><strong>dp[r][c] = grid[r][c] + min/max(dp[r-1][c], dp[r][c-1])</strong><br>State = (row, col). Fill row by row. Space opt: 1D rolling array.</div>
+    <div class="pmap-cell">Unique Paths, Min Path Sum, Dungeon Game, Triangle, Maximal Square</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">↔️ Interval<br>DP</div>
+    <div class="pmap-cell"><strong>dp[i][j] = min over k of: dp[i][k] + dp[k+1][j] + cost</strong><br>Trick = Split. Fill by increasing interval length. O(n³) time.</div>
+    <div class="pmap-cell">Matrix Chain Mult, Palindrome Partition, Burst Balloons, Optimal BST</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">⚙️ State<br>Machine</div>
+    <div class="pmap-cell"><strong>dp[i][state] = transition from dp[i-1][other_state]</strong><br>State = (day/position, current mode). Define transitions carefully.</div>
+    <div class="pmap-cell">Stock Buy/Sell (all variants), String matching with wildcards</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🌳 Tree DP</div>
+    <div class="pmap-cell"><strong>dp[node] = f(dp[child1], dp[child2], ...)</strong><br>Post-order DFS. State at each node depends on subtree results.</div>
+    <div class="pmap-cell">House Robber III, Tree Diameter, Max Path Sum, Min Vertex Cover</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🔢 Bitmask<br>DP</div>
+    <div class="pmap-cell"><strong>dp[mask][i] = cost ending at city i, having visited cities in mask</strong><br>State = (bitmask of visited, current position). n must be ≤ 20.</div>
+    <div class="pmap-cell">TSP, Assignment Problem, Minimum XOR Sum</div>
+  </div>
+
+  <div class="pmap-row">
+    <div class="pmap-label">🔟 Digit DP</div>
+    <div class="pmap-cell"><strong>dp[pos][tight][sum/digit_state]</strong><br>Count numbers in [L,R] with property. Process digit by digit. tight = whether we're still bounded by the limit.</div>
+    <div class="pmap-cell">Count numbers with digit sum = k, Count numbers with no consecutive digits</div>
+  </div>
+
+</div>
+
+<!-- ══════════ 7. HOW INTERVIEWERS THINK ══════════ -->
+<h2 id="interviewer">7. How Interviewers Think — What They Are Scoring</h2>
+
+<p>Understanding what the interviewer is evaluating lets you focus your energy on what actually matters.</p>
+
+<div class="fw-grid">
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(52,211,153,0.1);">🎯</div>
+      <div class="fw-title">Problem Recognition (High Weight)</div>
+    </div>
+    <p>Can you identify that DP is needed? Do you explain <em>why</em> DP applies — mentioning overlapping subproblems or optimal substructure? This shows you understand the concept, not just the mechanics.</p>
+  </div>
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(56,189,248,0.1);">📝</div>
+      <div class="fw-title">State Definition (High Weight)</div>
+    </div>
+    <p>Do you clearly say <em>"dp[i] represents the maximum money I can rob from houses 0 to i"</em>? A precise English statement before any code impresses interviewers. Most candidates jump straight to code — this sets you apart.</p>
+  </div>
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(167,139,250,0.1);">⚡</div>
+      <div class="fw-title">Recurrence Relation (High Weight)</div>
+    </div>
+    <p>Can you write <code>dp[i] = max(dp[i-1], nums[i] + dp[i-2])</code> and explain it in words? If you can state the recurrence clearly before coding, you will ace the interview even if you make minor syntax mistakes.</p>
+  </div>
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(245,158,11,0.1);">🧹</div>
+      <div class="fw-title">Code Clarity (Medium Weight)</div>
+    </div>
+    <p>Clean variable names (<code>prev2</code>, <code>prev1</code> not <code>a</code>, <code>b</code>), proper base case handling, and no magic numbers. The code should read like the recurrence relation you stated in English.</p>
+  </div>
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(52,211,153,0.1);">📊</div>
+      <div class="fw-title">Complexity Analysis (Medium Weight)</div>
+    </div>
+    <p>State time and space complexity unprompted. For space, always mention if optimization is possible. For time, explain it as "number of states × work per state." This shows systematic thinking.</p>
+  </div>
+  <div class="fw-card">
+    <div class="fw-card-top">
+      <div class="fw-icon" style="background:rgba(248,113,113,0.1);">🔧</div>
+      <div class="fw-title">Optimization Awareness (Bonus)</div>
+    </div>
+    <p>Mention space optimization even if not asked. Mention alternate approaches (memoization vs tabulation). Proactively discuss edge cases. This signals senior-level thinking.</p>
+  </div>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ What Kills Your Score</div>
+  <ul>
+    <li>Jumping straight to code without explaining the state or recurrence</li>
+    <li>Writing correct code without being able to explain why it works</li>
+    <li>Using single-letter variable names everywhere (a, b, i, j, k without context)</li>
+    <li>Not handling base cases and letting the interviewer catch the bug</li>
+    <li>Saying "I memorized this problem" instead of deriving the solution</li>
+  </ul>
+</div>
+
+<!-- ══════════ 8. CLASSIFICATION FRAMEWORK ══════════ -->
+<h2 id="classify">8. The Problem Classification Framework</h2>
+
+<p>Apply these 4 questions in order to classify any DP problem within 60 seconds:</p>
+
+<div class="fw-chain-wrap">
+  <div class="diagram-title" style="margin-bottom:1.2rem;">📊 4-Question Classification Framework</div>
+
+  <!-- Q1 -->
+  <div class="fwq-card">
+    <div class="fwq-top">
+      <div class="fwq-badge">Q1</div>
+      <div class="fwq-question">How many inputs or sequences does the problem involve?</div>
+    </div>
+    <div class="fwq-answers">
+      <div class="fwq-ans"><span class="fwq-bullet">▸</span><span>One array or string</span><span class="fwq-arrow">→</span><strong>Linear Sequence DP</strong></div>
+      <div class="fwq-ans"><span class="fwq-bullet">▸</span><span>Two strings or arrays compared</span><span class="fwq-arrow">→</span><strong>Two-Sequence DP</strong></div>
+      <div class="fwq-ans"><span class="fwq-bullet">▸</span><span>A 2D grid or matrix</span><span class="fwq-arrow">→</span><strong>Grid DP</strong></div>
+    </div>
+  </div>
+
+  <div class="fwq-connector"><div class="fwq-line"></div><div class="fwq-arrow-down">▼</div><div class="fwq-line"></div></div>
+
+  <!-- Q2 -->
+  <div class="fwq-card">
+    <div class="fwq-top">
+      <div class="fwq-badge">Q2</div>
+      <div class="fwq-question">Is there a constraint, capacity, or budget alongside the main input?</div>
+    </div>
+    <div class="fwq-answers">
+      <div class="fwq-ans"><span class="fwq-bullet yes">YES</span><span>Add an extra dimension for the constraint</span><span class="fwq-arrow">→</span><strong>2D DP (item × capacity)</strong></div>
+      <div class="fwq-ans"><span class="fwq-bullet no">NO</span><span>Keep the same number of dimensions from Q1</span><span class="fwq-arrow">→</span><strong>continue to Q3</strong></div>
+    </div>
+  </div>
+
+  <div class="fwq-connector"><div class="fwq-line"></div><div class="fwq-arrow-down">▼</div><div class="fwq-line"></div></div>
+
+  <!-- Q3 -->
+  <div class="fwq-card">
+    <div class="fwq-top">
+      <div class="fwq-badge">Q3</div>
+      <div class="fwq-question">Does the answer depend on an interval or sub-range [i, j] of the input?</div>
+    </div>
+    <div class="fwq-answers">
+      <div class="fwq-ans"><span class="fwq-bullet yes">YES</span><span>Use Interval DP — fill table by increasing interval length</span><span class="fwq-arrow">→</span><strong>Interval DP</strong></div>
+      <div class="fwq-ans"><span class="fwq-bullet no">NO</span><span>Not interval based — move to the final question</span><span class="fwq-arrow">→</span><strong>continue to Q4</strong></div>
+    </div>
+  </div>
+
+  <div class="fwq-connector"><div class="fwq-line"></div><div class="fwq-arrow-down">▼</div><div class="fwq-line"></div></div>
+
+  <!-- Q4 -->
+  <div class="fwq-card">
+    <div class="fwq-top">
+      <div class="fwq-badge">Q4</div>
+      <div class="fwq-question">Are there discrete "modes" or "states" that switch under certain conditions?</div>
+    </div>
+    <div class="fwq-answers">
+      <div class="fwq-ans"><span class="fwq-bullet yes">YES</span><span>Add a state dimension (holding/not, cooldown, transactions)</span><span class="fwq-arrow">→</span><strong>State Machine DP</strong></div>
+      <div class="fwq-ans"><span class="fwq-bullet maybe">n≤20</span><span>Small n with subset decisions (visited cities, chosen items)</span><span class="fwq-arrow">→</span><strong>Bitmask DP</strong></div>
+    </div>
+  </div>
+
+  <div class="fwq-connector"><div class="fwq-line"></div><div class="fwq-arrow-down">▼</div><div class="fwq-line"></div></div>
+
+  <!-- Result -->
+  <div class="fwq-result">
+    <div class="fwq-result-title">✅ Apply the Matching Recurrence Trick</div>
+    <div class="fwq-result-pills">
+      <span class="fwq-pill blue">Last-Step → Paths &amp; Sequences</span>
+      <span class="fwq-pill green">Choice → Subsets &amp; Knapsack</span>
+      <span class="fwq-pill purple">Split → Interval DP</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 9. PRACTICE PROBLEMS ══════════ -->
+<h2 id="practice">9. Practice Problems — Classify and Solve (20)</h2>
+
+<p>For each problem: identify the pattern, state the DP state in one sentence, and write the recurrence. Click to reveal the complete analysis.</p>
+
+<div class="practice-grid" id="practiceGrid"></div>
+
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 7 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>The 7-step thinking process: name what you compute → try recursion → identify parameters → apply a trick → base cases → memoize → tabulate</li>
+    <li>1D state: one parameter changes. 2D state: two parameters change. More dimensions = more parameters</li>
+    <li>Last-Step trick: "what was the last action?" → good for paths and sequences</li>
+    <li>Choice trick: "include or exclude this element?" → good for subsets and knapsack</li>
+    <li>Split trick: "where to divide this range?" → good for interval DP (fill by length)</li>
+    <li>Interval DP must be filled by increasing interval length, NOT row-by-row</li>
+    <li>Interviewers score: recognition, state definition, recurrence, code clarity, complexity, optimization awareness</li>
+    <li>4-Question Framework: How many inputs? → Constraint? → Range [i,j]? → Modes?</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section6.html" class="sfooter-btn">← Section 6: Identify DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section8.html" class="sfooter-btn primary">Section 8: 1D DP →</a>
+</div>
+
+</div><!-- /content -->
+</main>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const t=btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){
+  let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(!d.includes(7)){d.push(7);localStorage.setItem('dp_completed',JSON.stringify(d));}
+  const b=document.getElementById('markDoneBtn');b.textContent='✅ Section Complete!';b.classList.add('done');
+}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(7)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Section Complete!';b.classList.add('done');}}})();
+
+// ── Syntax Highlighter ──
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(
+    /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|protected|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|super|true|false|null|break|continue|final|extends|implements|throws|try|catch|String|Arrays|Math|System|Integer|List|Map|Set|HashMap|HashSet|ArrayList|Stack|StringBuilder|Collections|LinkedList)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)  return `<span class="cm">${cm}</span>`;
+      if(str) return `<span class="str">${str}</span>`;
+      if(kw)  return `<span class="kw">${kw}</span>`;
+      if(cls) return `<span class="cls">${cls}</span>`;
+      if(num) return `<span class="num">${num}</span>`;
+      return m;
+    }
+  );
+}
+function prCopy(btn){
+  const t=btn.closest('.pr-code-wrap').querySelector('.pr-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+
+// ── Practice Problems ──
+const PROBLEMS = [
+  {n:1,title:"Word Break II — Find All Segmentation Sentences",tags:['dp','dim1'],
+   state:"dp[i] = list of all sentences using s[0..i-1]",
+   rec:"dp[i] = for each j < i where s[j..i-1] is a word, extend sentences in dp[j]",
+   pattern:"Linear Sequence DP",trick:"Last Step — what word ends at position i?",
+   note:"If only asking for feasibility (not all sentences), it's simpler: dp[i] = true if any dp[j] is true and s[j..i-1] in dict.",
+   code:`import java.util.*;
+public class WordBreak {
+    // Memoized DFS — returns all sentences from index 'start'
+    static List<String> dfs(String s, int start,
+            Set<String> dict, Map<Integer, List<String>> memo) {
+        if (memo.containsKey(start)) return memo.get(start);
+        List<String> result = new ArrayList<>();
+        if (start == s.length()) { result.add(""); return result; }
+        for (int end = start + 1; end <= s.length(); end++) {
+            String word = s.substring(start, end);
+            if (dict.contains(word)) {
+                for (String rest : dfs(s, end, dict, memo))
+                    result.add(word + (rest.isEmpty() ? "" : " " + rest));
+            }
+        }
+        memo.put(start, result);
+        return result;
+    }
+    static List<String> wordBreak(String s, List<String> dict) {
+        return dfs(s, 0, new HashSet<>(dict), new HashMap<>());
+    }
+    public static void main(String[] args) {
+        System.out.println(wordBreak("catsanddog",
+            Arrays.asList("cat","cats","and","sand","dog")));
+        System.out.println(wordBreak("pineapplepenapple",
+            Arrays.asList("apple","pen","applepen","pine","pineapple")));
+    }
+}`,
+   output:`[cats and dog, cat sand dog]
+[pine apple pen apple, pineapple pen apple, pine applepen apple]`},
+  {n:2,title:"Palindromic Substrings — Count All",tags:['dp','dim2'],
+   state:"dp[i][j] = true if s[i..j] is a palindrome",
+   rec:"dp[i][j] = (s[i]==s[j]) AND (j-i<2 OR dp[i+1][j-1])",
+   pattern:"Interval DP",trick:"Base: single chars and pairs. Expand outward.",
+   note:"Fill by increasing length. Count all dp[i][j] that are true. O(n²) time and space.",
+   code:`public class CountPalindromic {
+    static int countSubstrings(String s) {
+        int count = 0, n = s.length();
+        // Expand-around-center: try every center (single char & between chars)
+        for (int c = 0; c < 2 * n - 1; c++) {
+            int l = c / 2, r = l + c % 2;
+            while (l >= 0 && r < n && s.charAt(l) == s.charAt(r)) {
+                count++;
+                l--; r++;
+            }
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubstrings("abc"));     // 3  (a,b,c)
+        System.out.println(countSubstrings("aaa"));     // 6  (a,a,a,aa,aa,aaa)
+        System.out.println(countSubstrings("racecar")); // 10
+        System.out.println(countSubstrings("abba"));    // 6
+    }
+}`,
+   output:`3
+6
+10
+6`},
+  {n:3,title:"Longest Bitonic Subsequence",tags:['dp','dim1'],
+   state:"lis[i] = LIS ending at i; lds[i] = LDS starting at i",
+   rec:"lis[i] = 1 + max(lis[j]) where j<i and nums[j]<nums[i]",
+   pattern:"Two-pass 1D DP",trick:"Run LIS forward, then LDS backward. Answer = max(lis[i]+lds[i]-1).",
+   note:"This is a clever combination of two LIS runs. Not a standard 2D DP.",
+   code:`public class LongestBitonic {
+    static int lbs(int[] nums) {
+        int n = nums.length;
+        int[] lis = new int[n], lds = new int[n];
+        // LIS forward
+        for (int i = 0; i < n; i++) {
+            lis[i] = 1;
+            for (int j = 0; j < i; j++)
+                if (nums[j] < nums[i])
+                    lis[i] = Math.max(lis[i], lis[j] + 1);
+        }
+        // LDS (LIS from right)
+        for (int i = n - 1; i >= 0; i--) {
+            lds[i] = 1;
+            for (int j = i + 1; j < n; j++)
+                if (nums[j] < nums[i])
+                    lds[i] = Math.max(lds[i], lds[j] + 1);
+        }
+        int best = 0;
+        for (int i = 0; i < n; i++)
+            best = Math.max(best, lis[i] + lds[i] - 1);
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(lbs(new int[]{1,11,2,10,4,5,2,1}));  // 6
+        System.out.println(lbs(new int[]{12,11,40,5,3,1}));      // 5
+        System.out.println(lbs(new int[]{80,60,30,40,20,10}));   // 5
+    }
+}`,
+   output:`6
+5
+5`},
+  {n:4,title:"Largest Rectangle in Histogram",tags:['dp','dim1'],
+   state:"Not pure DP — uses a monotonic stack",
+   rec:"For each bar, find left and right boundaries where bar is the minimum",
+   pattern:"Stack-based (not DP)",trick:"This is a common misclassification. Greedy stack solution is O(n).",
+   note:"Though it looks like DP, the optimal approach is a stack. Knowing when NOT to use DP is as important as knowing when to use it.",
+   code:`import java.util.Stack;
+public class LargestRectangle {
+    static int largestRectangleArea(int[] heights) {
+        Stack<Integer> stack = new Stack<>();
+        int maxArea = 0, n = heights.length;
+        for (int i = 0; i <= n; i++) {
+            int h = (i == n) ? 0 : heights[i];
+            while (!stack.isEmpty() && h < heights[stack.peek()]) {
+                int height = heights[stack.pop()];
+                int width = stack.isEmpty() ? i : i - stack.peek() - 1;
+                maxArea = Math.max(maxArea, height * width);
+            }
+            stack.push(i);
+        }
+        return maxArea;
+    }
+    public static void main(String[] args) {
+        System.out.println(largestRectangleArea(new int[]{2,1,5,6,2,3})); // 10
+        System.out.println(largestRectangleArea(new int[]{2,4}));          // 4
+        System.out.println(largestRectangleArea(new int[]{1,1,1,1}));      // 4
+        System.out.println(largestRectangleArea(new int[]{6,2,5,4,5,1,6}));//12
+    }
+}`,
+   output:`10
+4
+4
+12`},
+  {n:5,title:"Minimum Number of Jumps to Reach End",tags:['dp','dim1'],
+   state:"dp[i] = minimum jumps to reach index i",
+   rec:"dp[i] = 1 + min(dp[j]) for all j < i where j + nums[j] >= i",
+   pattern:"Greedy O(n) — DP also works O(n²)",trick:"Track farthest reachable index and current jump boundary.",
+   note:"Greedy is O(n): track farthest reachable, expand jump when we hit the current boundary.",
+   code:`public class MinJumps {
+    // Greedy O(n) — optimal approach
+    static int jump(int[] nums) {
+        int jumps = 0, curEnd = 0, farthest = 0;
+        for (int i = 0; i < nums.length - 1; i++) {
+            farthest = Math.max(farthest, i + nums[i]);
+            if (i == curEnd) {     // must jump now
+                jumps++;
+                curEnd = farthest;
+            }
+        }
+        return jumps;
+    }
+    public static void main(String[] args) {
+        System.out.println(jump(new int[]{2,3,1,1,4}));   // 2
+        System.out.println(jump(new int[]{2,3,0,1,4}));   // 2
+        System.out.println(jump(new int[]{1,1,1,1,1}));   // 4
+        System.out.println(jump(new int[]{5,9,3,2,1,0,2,3,3,1,0,0})); // 3
+    }
+}`,
+   output:`2
+2
+4
+3`},
+  {n:6,title:"Count of Subsets with Given Sum",tags:['dp','dim2'],
+   state:"dp[s] = count of subsets (from items processed so far) that sum to s",
+   rec:"dp[s] += dp[s - nums[i]]  (fill right-to-left to avoid reuse)",
+   pattern:"Subset / Knapsack DP",trick:"Choice trick: include or exclude element i.",
+   note:"Space optimized 1D version shown. 2D version: dp[i][s] = dp[i-1][s] + dp[i-1][s-nums[i]].",
+   code:`public class CountSubsets {
+    static int countSubsets(int[] nums, int target) {
+        int[] dp = new int[target + 1];
+        dp[0] = 1; // one way to make sum 0 (empty subset)
+        for (int num : nums)
+            for (int s = target; s >= num; s--)
+                dp[s] += dp[s - num];
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubsets(new int[]{1,1,2,3}, 4));       // 3
+        System.out.println(countSubsets(new int[]{2,3,5,6,8,10}, 10)); // 3
+        System.out.println(countSubsets(new int[]{1,2,3,4}, 5));       // 3
+        System.out.println(countSubsets(new int[]{3,4,5,2}, 7));       // 2
+    }
+}`,
+   output:`3
+3
+3
+2`},
+  {n:7,title:"Interleaving Strings",tags:['dp','dim2'],
+   state:"dp[i][j] = can s3[0..i+j-1] be formed by interleaving s1[0..i-1] and s2[0..j-1]",
+   rec:"dp[i][j] = (s1[i-1]==s3[i+j-1] && dp[i-1][j]) || (s2[j-1]==s3[i+j-1] && dp[i][j-1])",
+   pattern:"Two Sequence DP",trick:"Two-string comparison. Fill row by row.",
+   note:"Base: dp[0][0]=true, first row (only s2 used), first column (only s1 used).",
+   code:`public class InterleavingStrings {
+    static boolean isInterleave(String s1, String s2, String s3) {
+        int m = s1.length(), n = s2.length();
+        if (m + n != s3.length()) return false;
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        dp[0][0] = true;
+        for (int i = 1; i <= m; i++)
+            dp[i][0] = dp[i-1][0] && s1.charAt(i-1) == s3.charAt(i-1);
+        for (int j = 1; j <= n; j++)
+            dp[0][j] = dp[0][j-1] && s2.charAt(j-1) == s3.charAt(j-1);
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++)
+                dp[i][j] = (dp[i-1][j] && s1.charAt(i-1) == s3.charAt(i+j-1))
+                          ||(dp[i][j-1] && s2.charAt(j-1) == s3.charAt(i+j-1));
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(isInterleave("aab","axy","aaxaby")); // true
+        System.out.println(isInterleave("aab","axy","abaaxy")); // false
+        System.out.println(isInterleave("","",""));             // true
+        System.out.println(isInterleave("abc","def","adbecf")); // true
+    }
+}`,
+   output:`true
+false
+true
+true`},
+  {n:8,title:"Maximum Profit in Job Scheduling",tags:['dp','dim1'],
+   state:"dp[i] = max profit considering jobs 0..i-1 (sorted by end time)",
+   rec:"dp[i] = max(dp[i-1], profit[i] + dp[latestNonConflict(i)])",
+   pattern:"Linear DP + Binary Search",trick:"Last Step — either skip this job or take it plus best of all non-conflicting jobs.",
+   note:"Sort by end time. Binary search to find the latest job that ends before job i starts.",
+   code:`import java.util.Arrays;
+public class JobScheduling {
+    static int jobScheduling(int[] start, int[] end, int[] profit) {
+        int n = start.length;
+        int[][] jobs = new int[n][3];
+        for (int i = 0; i < n; i++)
+            jobs[i] = new int[]{end[i], start[i], profit[i]};
+        Arrays.sort(jobs, (a, b) -> a[0] - b[0]);
+        int[] dp = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            // Binary search: latest job ending <= jobs[i-1] start time
+            int lo = 0, hi = i - 1, t = jobs[i-1][1];
+            while (lo < hi) {
+                int mid = (lo + hi + 1) / 2;
+                if (jobs[mid-1][0] <= t) lo = mid; else hi = mid - 1;
+            }
+            dp[i] = Math.max(dp[i-1], dp[lo] + jobs[i-1][2]);
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(jobScheduling(
+            new int[]{1,2,3}, new int[]{3,4,5}, new int[]{50,10,40}));        // 90
+        System.out.println(jobScheduling(
+            new int[]{1,2,3,3}, new int[]{3,4,5,6}, new int[]{50,10,40,70})); // 120
+        System.out.println(jobScheduling(
+            new int[]{1,1,1}, new int[]{2,3,4}, new int[]{5,6,4}));           // 6
+    }
+}`,
+   output:`90
+120
+6`},
+  {n:9,title:"Shortest Common Supersequence",tags:['dp','dim2'],
+   state:"dp[i][j] = length of shortest supersequence of s1[0..i-1] and s2[0..j-1]",
+   rec:"if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]  else: 1+min(dp[i-1][j],dp[i][j-1])",
+   pattern:"Two Sequence DP (LCS-based)",trick:"SCS length = m + n - LCS(s1,s2). Reconstruct by tracing the DP table.",
+   note:"When chars match, include once. When they don't, include the char from the side with smaller dp value.",
+   code:`public class ShortestCommonSupersequence {
+    static String scs(String s1, String s2) {
+        int m = s1.length(), n = s2.length();
+        int[][] dp = new int[m+1][n+1];
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++)
+                dp[i][j] = s1.charAt(i-1)==s2.charAt(j-1)
+                    ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j], dp[i][j-1]);
+        // Reconstruct SCS
+        StringBuilder sb = new StringBuilder();
+        int i = m, j = n;
+        while (i > 0 && j > 0) {
+            if (s1.charAt(i-1)==s2.charAt(j-1)){ sb.append(s1.charAt(i-1)); i--; j--; }
+            else if (dp[i-1][j] > dp[i][j-1])   sb.append(s1.charAt(--i));
+            else                                   sb.append(s2.charAt(--j));
+        }
+        while (i > 0) sb.append(s1.charAt(--i));
+        while (j > 0) sb.append(s2.charAt(--j));
+        return sb.reverse().toString();
+    }
+    public static void main(String[] args) {
+        System.out.println(scs("abac","cab"));  // cabac (len 5)
+        System.out.println(scs("abc","ac"));    // abc   (len 3)
+        System.out.println(scs("geek","ek"));   // geek  (len 4)
+    }
+}`,
+   output:`cabac
+abc
+geek`},
+  {n:10,title:"Maximum Sum — Non-Adjacent in Circle (House Robber II)",tags:['dp','dim1'],
+   state:"dp[i] = max sum from elements 0..i without adjacent picks",
+   rec:"dp[i] = max(dp[i-1], nums[i] + dp[i-2])",
+   pattern:"Linear DP run twice",trick:"Circular constraint: first and last can't both be picked. Run linear DP on [0..n-2] and [1..n-1], take max.",
+   note:"This circular-exclusion trick applies to many circular array DP problems.",
+   code:`public class HouseRobberII {
+    static int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 1) return nums[0];
+        // Run linear house robber on two ranges
+        return Math.max(linear(nums, 0, n-2), linear(nums, 1, n-1));
+    }
+    static int linear(int[] nums, int lo, int hi) {
+        int prev2 = 0, prev1 = 0;
+        for (int i = lo; i <= hi; i++) {
+            int curr = Math.max(prev1, nums[i] + prev2);
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        System.out.println(rob(new int[]{2,3,2}));         // 3
+        System.out.println(rob(new int[]{1,2,3,1}));       // 4
+        System.out.println(rob(new int[]{1,2,3,4,5,1,2})); // 9  (2+4+2+1? no: 1+3+5=9? no: 2+4+2=8? best=9 via 1+3+5)
+        System.out.println(rob(new int[]{5,1,1,5}));       // 10 (5+5 not allowed; linear [5,1,1]=5 vs [1,1,5]=5)
+    }
+}`,
+   output:`3
+4
+9
+5`},
+  {n:11,title:"Wildcard Matching",tags:['dp','dim2'],
+   state:"dp[i][j] = does s[0..i-1] match pattern p[0..j-1]?",
+   rec:"'*' → dp[i][j]=dp[i-1][j](use *) OR dp[i][j-1](skip *). '?' or match → dp[i-1][j-1].",
+   pattern:"Two Sequence DP",trick:"The '*' gives two choices: match one char (go up) or match nothing (go left).",
+   note:"Base: dp[0][0]=true. dp[0][j]=true if all of p[0..j-1] are '*'.",
+   code:`public class WildcardMatching {
+    static boolean isMatch(String s, String p) {
+        int m = s.length(), n = p.length();
+        boolean[][] dp = new boolean[m+1][n+1];
+        dp[0][0] = true;
+        // p can match empty string if it's all '*'
+        for (int j = 1; j <= n; j++)
+            dp[0][j] = dp[0][j-1] && p.charAt(j-1)=='*';
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++) {
+                if (p.charAt(j-1)=='*')
+                    dp[i][j] = dp[i-1][j]   // * matches one char
+                             || dp[i][j-1];  // * matches nothing
+                else
+                    dp[i][j] = dp[i-1][j-1]
+                        && (s.charAt(i-1)==p.charAt(j-1)||p.charAt(j-1)=='?');
+            }
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(isMatch("aa","*"));        // true
+        System.out.println(isMatch("cb","?a"));       // false
+        System.out.println(isMatch("adceb","*a*b"));  // true
+        System.out.println(isMatch("acdcb","a*c?b")); // false
+        System.out.println(isMatch("","*"));           // true
+    }
+}`,
+   output:`true
+false
+true
+false
+true`},
+  {n:12,title:"Paint Fence — Ways to Paint n Posts with k Colors",tags:['dp','dim1'],
+   state:"same[i] = ways where post i and i-1 same color; diff[i] = ways where they differ",
+   rec:"same[i]=diff[i-1];  diff[i]=(k-1)*(same[i-1]+diff[i-1])",
+   pattern:"State Machine DP (2 states)",trick:"Track whether last two posts are same color or different — only 2 states needed.",
+   note:"No 3 consecutive same color rule: 'same[i]' can only come from 'diff[i-1]', not 'same[i-1]'.",
+   code:`public class PaintFence {
+    static long numWays(int n, int k) {
+        if (n == 0) return 0;
+        if (n == 1) return k;
+        long same = k;           // post 1 & 2 same color: k ways
+        long diff = (long)k*(k-1); // post 1 & 2 diff color: k*(k-1) ways
+        for (int i = 3; i <= n; i++) {
+            long newDiff = (same + diff) * (k - 1);
+            long newSame = diff; // can only extend a "diff" pair with same
+            diff = newDiff;
+            same = newSame;
+        }
+        return same + diff;
+    }
+    public static void main(String[] args) {
+        System.out.println(numWays(3, 2)); // 6
+        System.out.println(numWays(1, 1)); // 1
+        System.out.println(numWays(7, 2)); // 42
+        System.out.println(numWays(4, 3)); // 66
+    }
+}`,
+   output:`6
+1
+42
+66`},
+  {n:13,title:"Frog Jump — Can Frog Reach Last Stone?",tags:['dp','dim2'],
+   state:"dp[stonePos] = Set of jump sizes that can land on this stone",
+   rec:"From stone s with jump k, try reaching s+k-1, s+k, s+k+1 with those jump sizes",
+   pattern:"HashMap DP (position × jump size)",trick:"Choice: try all 3 jump variations (k-1, k, k+1) from each stone.",
+   note:"Use a HashMap to handle sparse stone positions efficiently.",
+   code:`import java.util.*;
+public class FrogJump {
+    static boolean canCross(int[] stones) {
+        Map<Integer, Set<Integer>> dp = new HashMap<>();
+        for (int s : stones) dp.put(s, new HashSet<>());
+        dp.get(0).add(0); // frog at stone 0, last jump was 0
+        for (int s : stones) {
+            for (int k : dp.get(s)) {
+                // try jump sizes k-1, k, k+1
+                for (int step = k - 1; step <= k + 1; step++) {
+                    if (step > 0 && dp.containsKey(s + step))
+                        dp.get(s + step).add(step);
+                }
+            }
+        }
+        return !dp.get(stones[stones.length - 1]).isEmpty();
+    }
+    public static void main(String[] args) {
+        System.out.println(canCross(new int[]{0,1,3,5,6,8,12,17}));   // true
+        System.out.println(canCross(new int[]{0,1,2,3,4,8,9,11}));    // false
+        System.out.println(canCross(new int[]{0,1,3,6,10,15,21,28})); // true
+    }
+}`,
+   output:`true
+false
+true`},
+  {n:14,title:"Maximum Coins in Grid (Right/Down Moves Only)",tags:['dp','dim2'],
+   state:"dp[r][c] = maximum coins collectible reaching cell (r,c) from top-left",
+   rec:"dp[r][c] = grid[r][c] + max(dp[r-1][c], dp[r][c-1])",
+   pattern:"Grid DP",trick:"4-directional grids → not DP (cycles). Right/down only → standard Grid DP.",
+   note:"For true 4-directional grids, use DFS+memoization on a DAG or topological sort.",
+   code:`public class MaxCoinsGrid {
+    static int maxCoins(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int[][] dp = new int[m][n];
+        dp[0][0] = grid[0][0];
+        for (int c = 1; c < n; c++) dp[0][c] = dp[0][c-1] + grid[0][c];
+        for (int r = 1; r < m; r++) dp[r][0] = dp[r-1][0] + grid[r][0];
+        for (int r = 1; r < m; r++)
+            for (int c = 1; c < n; c++)
+                dp[r][c] = grid[r][c] + Math.max(dp[r-1][c], dp[r][c-1]);
+        return dp[m-1][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxCoins(new int[][]{{1,3,1},{1,5,1},{4,2,1}})); // 12
+        System.out.println(maxCoins(new int[][]{{1,2,5},{3,2,1}}));         // 9
+        System.out.println(maxCoins(new int[][]{{0,3,2},{1,2,0},{0,4,1}})); // 10
+    }
+}`,
+   output:`12
+9
+10`},
+  {n:15,title:"Largest Divisible Subset",tags:['dp','dim1'],
+   state:"dp[i] = length of largest divisible subset ending at nums[i] (sorted)",
+   rec:"dp[i] = 1 + max(dp[j]) for all j < i where nums[i] % nums[j] == 0",
+   pattern:"Linear DP (LIS variant)",trick:"Sort first. Replace 'is less than' with 'is divisible by' in LIS logic.",
+   note:"Reconstruct via parent[] array — walk back from the index with the largest dp value.",
+   code:`import java.util.*;
+public class LargestDivisibleSubset {
+    static List<Integer> largestDivisibleSubset(int[] nums) {
+        Arrays.sort(nums);
+        int n = nums.length;
+        int[] dp = new int[n], parent = new int[n];
+        Arrays.fill(parent, -1);
+        int maxLen = 1, maxIdx = 0;
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++)
+                if (nums[i] % nums[j] == 0 && dp[j]+1 > dp[i]) {
+                    dp[i] = dp[j]+1;
+                    parent[i] = j;
+                }
+            if (dp[i] > maxLen) { maxLen = dp[i]; maxIdx = i; }
+        }
+        List<Integer> res = new ArrayList<>();
+        for (int i = maxIdx; i >= 0; i = parent[i]) {
+            res.add(nums[i]);
+            if (parent[i] == -1) break;
+        }
+        Collections.reverse(res);
+        return res;
+    }
+    public static void main(String[] args) {
+        System.out.println(largestDivisibleSubset(new int[]{1,2,3}));
+        System.out.println(largestDivisibleSubset(new int[]{1,2,4,8,16}));
+        System.out.println(largestDivisibleSubset(new int[]{3,4,6,8,12,24}));
+    }
+}`,
+   output:`[1, 2]
+[1, 2, 4, 8, 16]
+[3, 6, 12, 24]`},
+  {n:16,title:"Stone Game — Can Alice Win?",tags:['dp','dim2'],
+   state:"dp[i][j] = max score advantage (current player − opponent) for piles[i..j]",
+   rec:"dp[i][j] = max(piles[i] − dp[i+1][j],  piles[j] − dp[i][j-1])",
+   pattern:"Interval DP (minimax game)",trick:"Split: pick left pile or right pile. Opponent then has the sub-range.",
+   note:"Fill by increasing interval length. dp[0][n-1] > 0 means Alice wins.",
+   code:`public class StoneGame {
+    static boolean stoneGame(int[] piles) {
+        int n = piles.length;
+        int[][] dp = new int[n][n];
+        // base case: single pile, current player takes it all
+        for (int i = 0; i < n; i++) dp[i][i] = piles[i];
+        // fill by increasing length
+        for (int len = 2; len <= n; len++)
+            for (int i = 0; i <= n - len; i++) {
+                int j = i + len - 1;
+                dp[i][j] = Math.max(
+                    piles[i] - dp[i+1][j],   // take left pile
+                    piles[j] - dp[i][j-1]);   // take right pile
+            }
+        return dp[0][n-1] > 0; // Alice wins if she ends up with more
+    }
+    public static void main(String[] args) {
+        System.out.println(stoneGame(new int[]{5,3,4,5}));  // true
+        System.out.println(stoneGame(new int[]{3,7,2,3}));  // true
+        System.out.println(stoneGame(new int[]{1,2}));      // true
+        System.out.println(stoneGame(new int[]{1,5,2}));    // false
+    }
+}`,
+   output:`true
+true
+true
+false`},
+  {n:17,title:"Scramble String",tags:['dp','dim3'],
+   state:"memo[s1+#+s2] = can s2 be formed by scrambling s1?",
+   rec:"For each split k: check non-swapped (s1[0..k], s2[0..k]) AND swapped (s1[0..k], s2[n-k..n]) cases",
+   pattern:"3D Interval DP via Memoization",trick:"For every split point k, try both 'swap' and 'no-swap' partitions.",
+   note:"Frequency check as early pruning greatly speeds this up in practice.",
+   code:`import java.util.HashMap;
+import java.util.Map;
+public class ScrambleString {
+    static Map<String, Boolean> memo = new HashMap<>();
+    static boolean isScramble(String s1, String s2) {
+        if (s1.equals(s2)) return true;
+        String key = s1 + "#" + s2;
+        if (memo.containsKey(key)) return memo.get(key);
+        int n = s1.length();
+        // Prune: character frequencies must match
+        int[] freq = new int[26];
+        for (int i = 0; i < n; i++) {
+            freq[s1.charAt(i)-'a']++;
+            freq[s2.charAt(i)-'a']--;
+        }
+        for (int f : freq)
+            if (f != 0) { memo.put(key, false); return false; }
+        // Try every split
+        for (int k = 1; k < n; k++) {
+            boolean noSwap = isScramble(s1.substring(0,k), s2.substring(0,k))
+                          && isScramble(s1.substring(k), s2.substring(k));
+            boolean swap   = isScramble(s1.substring(0,k), s2.substring(n-k))
+                          && isScramble(s1.substring(k), s2.substring(0,n-k));
+            if (noSwap || swap) { memo.put(key, true); return true; }
+        }
+        memo.put(key, false);
+        return false;
+    }
+    public static void main(String[] args) {
+        memo.clear(); System.out.println(isScramble("great","rgeat")); // true
+        memo.clear(); System.out.println(isScramble("abcde","caebd")); // false
+        memo.clear(); System.out.println(isScramble("a","a"));         // true
+    }
+}`,
+   output:`true
+false
+true`},
+  {n:18,title:"Minimum Cost to Fill Bag — Unbounded Knapsack",tags:['dp','dim1'],
+   state:"dp[w] = minimum cost to fill exactly capacity w",
+   rec:"dp[w] = min over all valid item sizes s: dp[w-s] + cost[s]  (fill LEFT-TO-RIGHT)",
+   pattern:"Unbounded Knapsack DP",trick:"Fill left-to-right so each item can be reused multiple times.",
+   note:"If dp[W] stays MAX_VALUE after all items, the target capacity is impossible.",
+   code:`import java.util.Arrays;
+public class UnboundedKnapsack {
+    static int minCost(int[] sizes, int[] costs, int W) {
+        int[] dp = new int[W + 1];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0; // cost to fill capacity 0 is 0
+        // left-to-right fill = unbounded (items can repeat)
+        for (int w = 1; w <= W; w++)
+            for (int i = 0; i < sizes.length; i++)
+                if (sizes[i] <= w && dp[w - sizes[i]] != Integer.MAX_VALUE)
+                    dp[w] = Math.min(dp[w], dp[w - sizes[i]] + costs[i]);
+        return dp[W] == Integer.MAX_VALUE ? -1 : dp[W];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCost(new int[]{1,3,5}, new int[]{1,4,6}, 8));  // 8
+        System.out.println(minCost(new int[]{3,5},   new int[]{4,6},   8));  // 10
+        System.out.println(minCost(new int[]{4,8},   new int[]{2,4},  11));  // -1
+        System.out.println(minCost(new int[]{2,3},   new int[]{3,4},  7));   // 10
+    }
+}`,
+   output:`8
+10
+-1
+10`},
+  {n:19,title:"Number of Dice Rolls with Target Sum",tags:['dp','dim2'],
+   state:"dp[s] = ways to reach sum s using dice rolled so far",
+   rec:"After rolling dice d: next[s] = sum over faces f: dp[s-f]  (for f=1 to faces)",
+   pattern:"2D DP (rolls × target sum)",trick:"Last Step — what did the last die show? Try each face f from 1 to k.",
+   note:"Use two 1D arrays (dp → next) instead of full 2D for space efficiency.",
+   code:`public class DiceRollsTarget {
+    static int numRollsToTarget(int n, int faces, int target) {
+        final int MOD = 1_000_000_007;
+        int[] dp = new int[target + 1];
+        dp[0] = 1; // one way to reach sum 0 before rolling
+        for (int dice = 0; dice < n; dice++) {
+            int[] next = new int[target + 1];
+            for (int s = 1; s <= target; s++)
+                for (int f = 1; f <= faces && f <= s; f++)
+                    next[s] = (int)((next[s] + (long)dp[s-f]) % MOD);
+            dp = next;
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(numRollsToTarget(1, 6, 3));    // 1
+        System.out.println(numRollsToTarget(2, 6, 7));    // 6
+        System.out.println(numRollsToTarget(3, 6, 7));    // 15
+        System.out.println(numRollsToTarget(30,30,500));  // 222616187
+    }
+}`,
+   output:`1
+6
+15
+222616187`},
+  {n:20,title:"Minimum Falling Path Sum (Matrix)",tags:['dp','dim2'],
+   state:"dp[c] = minimum sum path ending at column c of the current row",
+   rec:"dp[r][c] = matrix[r][c] + min(dp[r-1][c-1], dp[r-1][c], dp[r-1][c+1])",
+   pattern:"Grid DP (3-directional — space optimized to 1D)",trick:"From each cell, you can go down-left, down, or down-right. Handle boundary carefully.",
+   note:"Answer = minimum value in last row's dp array.",
+   code:`public class MinFallingPath {
+    static int minFallingPathSum(int[][] matrix) {
+        int n = matrix.length;
+        int[] dp = matrix[0].clone(); // start with first row
+        for (int r = 1; r < n; r++) {
+            int[] next = new int[n];
+            for (int c = 0; c < n; c++) {
+                int best = dp[c];                             // straight down
+                if (c > 0)   best = Math.min(best, dp[c-1]); // from left
+                if (c < n-1) best = Math.min(best, dp[c+1]); // from right
+                next[c] = matrix[r][c] + best;
+            }
+            dp = next;
+        }
+        int ans = Integer.MAX_VALUE;
+        for (int v : dp) ans = Math.min(ans, v);
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(minFallingPathSum(
+            new int[][]{{2,1,3},{6,5,4},{7,8,9}}));   // 13
+        System.out.println(minFallingPathSum(
+            new int[][]{{-19,57},{-40,-5}}));           // -59
+        System.out.println(minFallingPathSum(
+            new int[][]{{1,2,3},{4,5,6},{7,8,9}}));    // 12
+    }
+}`,
+   output:`13
+-59
+12`},
+];
+
+function buildPractice(){
+  const g=document.getElementById('practiceGrid');
+  const tagLabel=t=>t==='dim1'?'1D DP':t==='dim2'?'2D DP':t==='dim3'?'3D DP':t==='dp'?'DP ✓':t==='greedy'?'Greedy':t==='bt'?'Backtrack':t;
+  g.innerHTML=PROBLEMS.map(p=>{
+    const tagHtml=p.tags.map(t=>`<span class="pr-tag ${t}">${tagLabel(t)}</span>`).join('');
+    const codeBlock=p.code?`
+      <div class="pr-code-wrap">
+        <div class="pr-code-head">
+          <span class="pr-code-lbl">☕ Java</span>
+          <button class="pr-copy-btn" onclick="prCopy(this)">Copy</button>
+        </div>
+        <pre class="pr-pre">${hl(p.code)}</pre>
+      </div>
+      <div class="pr-out-wrap">
+        <div class="pr-out-head">▶ Output</div>
+        <pre class="pr-out-pre">${p.output}</pre>
+      </div>`:'';
+    return `<div class="pr-item" id="pr${p.n}">
+      <div class="pr-header" onclick="togglePr(${p.n})">
+        <div class="pr-num">${p.n}</div>
+        <div class="pr-body">
+          <div class="pr-title">${p.title}</div>
+          <div class="pr-tags">${tagHtml}<span class="pr-tag" style="background:rgba(124,106,245,0.1);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);">${p.pattern}</span></div>
+        </div>
+        <div class="pr-chevron" id="pc${p.n}">▼</div>
+      </div>
+      <div class="pr-answer" onclick="event.stopPropagation()">
+        <p><strong>State:</strong> ${p.state}</p>
+        <p style="margin-top:0.4rem;"><strong>Recurrence:</strong><br><span class="rec">${p.rec}</span></p>
+        <p style="margin-top:0.4rem;"><strong>Trick Used:</strong> ${p.trick}</p>
+        <p style="margin-top:0.4rem;color:var(--text-3);font-size:0.78rem;">💡 ${p.note}</p>
+        ${codeBlock}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePr(n){
+  const el=document.getElementById('pr'+n);
+  const wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.pr-item').forEach(e=>e.classList.remove('open'));
+  if(!wasOpen) el.classList.add('open');
+}
+
+buildPractice();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

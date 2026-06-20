@@ -1,0 +1,1286 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 4 — Tabulation (Bottom-Up DP) | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;--cm:#64748b;--cls:#f9a8d4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+.section-hero{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+
+.content h2{font-size:1.45rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.1rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.97rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.9rem;font-size:0.93rem;line-height:1.8;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.8;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.35rem;}
+.content li strong{color:var(--text-1);}
+.content code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.4rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85em;}
+
+.callout{border-radius:12px;padding:1.1rem 1.25rem;margin:1.2rem 0;border-left:4px solid;font-size:0.9rem;line-height:1.7;}
+.callout-title{font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;}
+.callout p,.callout ul{margin-bottom:0.3rem;color:var(--text-2);}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:12px;margin:1rem 0;overflow:hidden;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.75;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#6ee7b7;}.num{color:#fcd34d;}.cm{color:#64748b;font-style:italic;}.cls{color:#f9a8d4;}
+
+.output-block{background:#050510;border:1px solid var(--border);border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;}
+.output-header{padding:0.5rem 1rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);display:flex;align-items:center;gap:0.5rem;}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.75;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}.red{color:var(--accent5)!important;}.yellow{color:var(--accent4)!important;}
+
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-card);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+.diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1.2rem 0;overflow-x:auto;text-align:center;}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+.complexity{display:inline-flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;}
+.cx-item{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.75rem;font-size:0.78rem;}
+.cx-label{color:var(--text-3);margin-right:0.3rem;}
+.cx-val{color:var(--accent4);font-weight:700;font-family:monospace;}
+
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.86rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-1);}
+.mini-card p,.mini-card ul{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.mini-card ul{padding-left:1.1rem;}
+
+.highlight-box{background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(124,106,245,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:1rem 0;}
+.highlight-box h4{color:var(--accent4);font-size:0.9rem;margin-bottom:0.5rem;}
+
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+
+.dryrun{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:12px;padding:1.2rem;margin:1rem 0;}
+.dryrun-title{font-size:0.78rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;}
+.dryrun-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;font-size:0.82rem;color:var(--text-2);padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.dryrun-row:last-child{border-bottom:none;}
+.dryrun-row .label{color:var(--accent6);font-weight:700;min-width:110px;font-family:monospace;flex-shrink:0;}
+.dryrun-row .val{color:var(--text-1);flex:1;}
+.dryrun-row .note{color:var(--accent3);font-style:italic;font-size:0.78rem;font-weight:600;}
+
+/* DP table visual */
+.dp-row{display:flex;gap:0;margin:0.5rem 0;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.dp-cell{flex:1;padding:0.55rem 0.3rem;text-align:center;border-right:1px solid var(--border);background:var(--bg-2);min-width:44px;}
+.dp-cell:last-child{border-right:none;}
+.dp-cell .idx{font-size:0.65rem;color:var(--text-3);font-family:monospace;}
+.dp-cell .val{font-size:0.9rem;font-weight:700;font-family:monospace;margin-top:0.15rem;}
+.dp-cell.base{background:rgba(56,189,248,0.1);}.dp-cell.base .val{color:var(--accent6);}
+.dp-cell.filled{background:rgba(52,211,153,0.1);}.dp-cell.filled .val{color:var(--accent3);}
+.dp-cell.curr{background:rgba(245,158,11,0.12);}.dp-cell.curr .val{color:var(--accent4);}
+.dp-cell.empty .val{color:var(--text-3);}
+.dp-label{font-size:0.72rem;color:var(--text-3);margin:0.4rem 0 0.2rem;font-family:monospace;}
+
+/* 2D table */
+.grid-table{border-collapse:collapse;margin:0.8rem auto;}
+.grid-table td,.grid-table th{width:46px;height:46px;text-align:center;vertical-align:middle;border:1px solid var(--border);font-size:0.82rem;font-family:monospace;font-weight:700;}
+.grid-table th{background:rgba(124,106,245,0.1);color:var(--text-3);font-size:0.72rem;font-weight:600;}
+.grid-table td.base{background:rgba(56,189,248,0.1);color:var(--accent6);}
+.grid-table td.filled{background:rgba(52,211,153,0.1);color:var(--accent3);}
+.grid-table td.curr{background:rgba(245,158,11,0.15);color:var(--accent4);}
+
+/* conversion steps */
+.convert-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin:0.5rem 0;}
+.convert-box h4{font-size:0.85rem;font-weight:700;color:var(--accent4);margin-bottom:0.4rem;}
+.convert-box p{font-size:0.82rem;color:var(--text-2);margin:0;}
+
+.section-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.grid2{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.main{padding:1rem 0.8rem 3rem;}pre{font-size:0.74rem;}.dp-row{flex-wrap:wrap;}.dp-cell{min-width:55px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span><span>Section 4</span><span>›</span><span>Tabulation</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section3.html" class="nav-pill">← Section 3</a>
+    <a href="section5.html" class="nav-pill primary">Section 5 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section3.html">← Section 3: Memoization</a>
+  <a href="section5.html">Section 5: Space Optimization →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+  <a class="toc-item" href="#what-is-tab">1. What is Tabulation?</a>
+  <a class="toc-item" href="#core-idea">2. The Core Idea</a>
+  <a class="toc-item" href="#template">3. The Tabulation Template</a>
+  <a class="toc-item" href="#fib-tab">4. Fibonacci — Full Walkthrough</a>
+  <a class="toc-item toc-sub" href="#fib-table-fill">Table Filling Steps</a>
+  <a class="toc-item toc-sub" href="#fib-code">Complete Java Code</a>
+  <a class="toc-item" href="#convert">5. Converting Memo → Tabulation</a>
+  <a class="toc-item" href="#examples">6. Core Examples</a>
+  <a class="toc-item toc-sub" href="#climbing">Climbing Stairs</a>
+  <a class="toc-item toc-sub" href="#mincost">Min Cost Stairs</a>
+  <a class="toc-item toc-sub" href="#house-robber">House Robber</a>
+  <a class="toc-item toc-sub" href="#coin-change">Coin Change</a>
+  <a class="toc-item toc-sub" href="#decode-ways">Decode Ways</a>
+  <a class="toc-item" href="#2d-tab">7. 2D Tabulation</a>
+  <a class="toc-item toc-sub" href="#unique-paths">Unique Paths</a>
+  <a class="toc-item toc-sub" href="#min-path">Min Path Sum</a>
+  <a class="toc-item toc-sub" href="#lcs-tab">LCS (2D Table)</a>
+  <a class="toc-item" href="#fill-order">8. Fill Order Matters</a>
+  <a class="toc-item" href="#advantages">9. Advantages & Disadvantages</a>
+  <a class="toc-item" href="#vs-memo">10. Tabulation vs Memoization</a>
+  <a class="toc-item" href="#interview-tips">11. Interview Tips</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 All Sections</div>
+  <a class="toc-item" href="index.html">🏠 Home</a>
+  <a class="toc-item" href="section1.html">1 · Introduction</a>
+  <a class="toc-item" href="section2.html">2 · Recursion</a>
+  <a class="toc-item" href="section3.html">3 · Memoization</a>
+  <a class="toc-item active" href="section4.html">4 · Tabulation</a>
+  <a class="toc-item" href="section5.html">5 · Space Optimization</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 4 of 24 · Bottom-Up DP · Core Technique</div>
+  <h1>Tabulation — Bottom-Up Dynamic Programming</h1>
+  <p>Tabulation is the most commonly used form of DP in production code and interviews. Instead of starting at the answer and going backwards (like memoization), we start at the smallest known answers and build our way up — filling a table, step by step, until we reach our target.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~90 min read</div>
+    <div class="hero-chip">💻 8 complete Java programs</div>
+    <div class="hero-chip">📊 7 visual DP tables</div>
+    <div class="hero-chip">🎯 Most used DP technique</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════ 1. WHAT IS TAB ══════════════ -->
+<h2 id="what-is-tab">1. What is Tabulation?</h2>
+
+<p><strong>Tabulation</strong> means filling a table (an array) with answers to all subproblems, starting from the tiniest subproblem and working our way up to the answer we want.</p>
+
+<p>The word "tabulate" means "to arrange data in a table". In DP, we arrange every subproblem's answer in an array, in order, so each new answer can be built from previous answers that are already in the table.</p>
+
+<div class="callout info">
+  <div class="callout-title">📖 Real-World Analogy — Building a House Floor by Floor</div>
+  <p>You cannot build the 5th floor of a building before the 4th floor exists. You cannot build the 4th floor before the 3rd. You must always start from the foundation and go up.</p>
+  <p>Tabulation is exactly this: <strong>start from the foundation (base cases)</strong> and build each floor (subproblem answer) on top of the ones below it. By the time you reach floor n, every floor beneath it is already solid.</p>
+</div>
+
+<h3>Memoization vs Tabulation — The Direction Difference</h3>
+<div class="grid2">
+  <div class="mini-card">
+    <h4>⬆️ Memoization (Top-Down)</h4>
+    <p>Starts at the big problem (e.g., fib(10)), recurses down to base cases, caches answers on the way back up.</p>
+    <p style="margin-top:0.5rem;">Direction: <strong>n → n-1 → ... → 0</strong></p>
+  </div>
+  <div class="mini-card">
+    <h4>⬇️ Tabulation (Bottom-Up)</h4>
+    <p>Starts at the base cases (e.g., dp[0]=0, dp[1]=1), fills the table iteratively up to dp[n].</p>
+    <p style="margin-top:0.5rem;">Direction: <strong>0 → 1 → ... → n</strong></p>
+  </div>
+</div>
+
+<!-- ══════════════ 2. CORE IDEA ══════════════ -->
+<h2 id="core-idea">2. The Core Idea — Build Small to Large</h2>
+
+<p>Every tabulation solution follows the same mental model:</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-text"><strong>Create a dp[] array</strong> big enough to hold answers for all subproblems from 0 to n.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Fill in the base cases.</strong> These are the values you know directly, without computation. E.g., dp[0] = 0, dp[1] = 1.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Write a loop</strong> that fills the table from index 2 (or wherever the base cases end) all the way up to n.</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Use the recurrence relation</strong> inside the loop: dp[i] = some formula using dp[i-1], dp[i-2], etc. These previous values are already computed and sitting in the table!</div>
+  </div>
+  <div class="step">
+    <div class="step-text"><strong>Return dp[n]</strong> — it now holds the answer to the original problem.</div>
+  </div>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The Key Guarantee</div>
+  <p>When you fill dp[i], all values dp[0], dp[1], ..., dp[i-1] are <strong>already filled and correct</strong>. This is why tabulation always works — you never need a value that isn't computed yet.</p>
+</div>
+
+<!-- ══════════════ 3. TEMPLATE ══════════════ -->
+<h2 id="template">3. The Universal Tabulation Template</h2>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Universal Tabulation Template — Study This Pattern</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">static int</span> <span class="fn">solve</span>(<span class="kw">int</span> n) {
+
+    <span class="cm">// STEP 1: Create the DP table</span>
+    <span class="cm">// Size = n+1 so we can use dp[0] through dp[n]</span>
+    <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+
+    <span class="cm">// STEP 2: Fill base cases (smallest subproblems you know directly)</span>
+    dp[<span class="num">0</span>] = BASE_VALUE_0;
+    dp[<span class="num">1</span>] = BASE_VALUE_1;  <span class="cm">// (if needed)</span>
+
+    <span class="cm">// STEP 3: Fill the rest of the table, left to right (small to large)</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+        <span class="cm">// STEP 4: Apply the recurrence relation</span>
+        <span class="cm">// dp[i] = some combination of dp[i-1], dp[i-2], etc.</span>
+        dp[i] = RECURRENCE_USING(dp[i - <span class="num">1</span>], dp[i - <span class="num">2</span>]);
+    }
+
+    <span class="cm">// STEP 5: Answer is at dp[n]</span>
+    <span class="kw">return</span> dp[n];
+}</pre>
+</div>
+
+<p>That's the whole pattern. Every 1D tabulation problem follows these exact five steps. Let's now apply it to multiple real problems.</p>
+
+<!-- ══════════════ 4. FIBONACCI ══════════════ -->
+<h2 id="fib-tab">4. Fibonacci — The Complete Tabulation Walkthrough</h2>
+
+<p>Let's compute fib(8) = 21 using tabulation. We'll watch the table fill up step by step.</p>
+
+<p><strong>Recurrence:</strong> <code>dp[i] = dp[i-1] + dp[i-2]</code></p>
+<p><strong>Base cases:</strong> <code>dp[0] = 0</code>, <code>dp[1] = 1</code></p>
+
+<h3 id="fib-table-fill">Step-by-Step Table Filling</h3>
+
+<div class="diagram">
+  <div class="diagram-title">📊 Filling dp[] for Fibonacci — Each Row Shows the State After That Step</div>
+
+  <div class="dp-label">Start: Base cases filled. Everything else = 0 (unset)</div>
+  <div class="dp-row">
+    <div class="dp-cell base"><div class="idx">dp[0]</div><div class="val">0</div></div>
+    <div class="dp-cell base"><div class="idx">dp[1]</div><div class="val">1</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[2]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[3]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[4]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[5]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[6]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[7]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[8]</div><div class="val">?</div></div>
+  </div>
+
+  <div class="dp-label" style="margin-top:0.8rem;">i=2: dp[2] = dp[1] + dp[0] = 1 + 0 = 1</div>
+  <div class="dp-row">
+    <div class="dp-cell base"><div class="idx">dp[0]</div><div class="val">0</div></div>
+    <div class="dp-cell base"><div class="idx">dp[1]</div><div class="val">1</div></div>
+    <div class="dp-cell curr"><div class="idx">dp[2]</div><div class="val">1</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[3]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[4]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[5]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[6]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[7]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[8]</div><div class="val">?</div></div>
+  </div>
+
+  <div class="dp-label" style="margin-top:0.8rem;">i=3: dp[3] = dp[2] + dp[1] = 1 + 1 = 2</div>
+  <div class="dp-row">
+    <div class="dp-cell base"><div class="idx">dp[0]</div><div class="val">0</div></div>
+    <div class="dp-cell base"><div class="idx">dp[1]</div><div class="val">1</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[2]</div><div class="val">1</div></div>
+    <div class="dp-cell curr"><div class="idx">dp[3]</div><div class="val">2</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[4]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[5]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[6]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[7]</div><div class="val">?</div></div>
+    <div class="dp-cell empty"><div class="idx">dp[8]</div><div class="val">?</div></div>
+  </div>
+
+  <div class="dp-label" style="margin-top:0.8rem;">... continuing ...</div>
+  <div class="dp-row">
+    <div class="dp-cell base"><div class="idx">dp[0]</div><div class="val">0</div></div>
+    <div class="dp-cell base"><div class="idx">dp[1]</div><div class="val">1</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[2]</div><div class="val">1</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[3]</div><div class="val">2</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[4]</div><div class="val">3</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[5]</div><div class="val">5</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[6]</div><div class="val">8</div></div>
+    <div class="dp-cell filled"><div class="idx">dp[7]</div><div class="val">13</div></div>
+    <div class="dp-cell curr"><div class="idx">dp[8]</div><div class="val">21</div></div>
+  </div>
+
+  <p style="font-size:0.78rem;color:var(--text-3);margin-top:0.75rem;">
+    🔵 Blue = base cases &nbsp;|&nbsp; 🟡 Yellow = currently being filled &nbsp;|&nbsp; 🟢 Green = already filled &nbsp;|&nbsp; Gray = not yet filled
+  </p>
+</div>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Complete Dry Run — fib(8)</div>
+  <div class="dryrun-row"><span class="label">dp[0] = 0</span><span class="val">Base case — by definition</span><span class="note">filled directly</span></div>
+  <div class="dryrun-row"><span class="label">dp[1] = 1</span><span class="val">Base case — by definition</span><span class="note">filled directly</span></div>
+  <div class="dryrun-row"><span class="label">dp[2] = 1</span><span class="val">dp[1] + dp[0] = 1 + 0</span></div>
+  <div class="dryrun-row"><span class="label">dp[3] = 2</span><span class="val">dp[2] + dp[1] = 1 + 1</span></div>
+  <div class="dryrun-row"><span class="label">dp[4] = 3</span><span class="val">dp[3] + dp[2] = 2 + 1</span></div>
+  <div class="dryrun-row"><span class="label">dp[5] = 5</span><span class="val">dp[4] + dp[3] = 3 + 2</span></div>
+  <div class="dryrun-row"><span class="label">dp[6] = 8</span><span class="val">dp[5] + dp[4] = 5 + 3</span></div>
+  <div class="dryrun-row"><span class="label">dp[7] = 13</span><span class="val">dp[6] + dp[5] = 8 + 5</span></div>
+  <div class="dryrun-row"><span class="label">dp[8] = 21</span><span class="val">dp[7] + dp[6] = 13 + 8</span><span class="note">← Answer!</span></div>
+</div>
+
+<h3 id="fib-code">Complete Java Code — Fibonacci Tabulation</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Fibonacci — Tabulation (Bottom-Up DP)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">FibTabulation</span> {
+
+    <span class="kw">static long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0L</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1L</span>;
+
+        <span class="cm">// Step 1: Create DP table of size n+1</span>
+        <span class="kw">long</span>[] dp = <span class="kw">new long</span>[n + <span class="num">1</span>];
+
+        <span class="cm">// Step 2: Base cases</span>
+        dp[<span class="num">0</span>] = <span class="num">0</span>;
+        dp[<span class="num">1</span>] = <span class="num">1</span>;
+
+        <span class="cm">// Step 3: Fill table left to right</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+            dp[i] = dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>]; <span class="cm">// recurrence</span>
+        }
+
+        <span class="cm">// Step 4: Answer is at dp[n]</span>
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Fibonacci via Tabulation ---"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">15</span>; i++) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"fib(%2d) = %d\n"</span>, i, <span class="fn">fib</span>(i));
+        }
+        <span class="cm">// Large values — no stack overflow since no recursion!</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"fib(70) = "</span> + <span class="fn">fib</span>(<span class="num">70</span>));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"fib(80) = "</span> + <span class="fn">fib</span>(<span class="num">80</span>));
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">--- Fibonacci via Tabulation ---
+fib( 0) = 0
+fib( 1) = 1
+fib( 2) = 1
+fib( 3) = 2
+fib( 4) = 3
+fib( 5) = 5
+fib( 6) = 8
+fib( 7) = 13
+fib( 8) = 21
+fib( 9) = 34
+fib(10) = 55
+fib(11) = 89
+fib(12) = 144
+fib(13) = 233
+fib(14) = 377
+fib(15) = 610
+fib(70) = 190392490709135
+fib(80) = 23416728348161920</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n) — dp array</span></div>
+  <div class="cx-item"><span class="cx-label">Stack Overflow Risk:</span><span class="cx-val">None ✅</span></div>
+</div>
+
+<!-- ══════════════ 5. CONVERT MEMO TO TAB ══════════════ -->
+<h2 id="convert">5. How to Convert Memoization to Tabulation</h2>
+
+<p>Any memoized solution can be converted to a tabulation. Here is the mechanical process you can follow every time:</p>
+
+<div class="convert-box">
+  <h4>Step A — Identify the State</h4>
+  <p>What does memo[i] or memo[i][j] represent? That's your dp[i] or dp[i][j]. The meaning stays exactly the same.</p>
+</div>
+<div class="convert-box">
+  <h4>Step B — Identify the Base Cases</h4>
+  <p>The base cases in your recursive function become the first assignments in your tabulation. Write dp[0]=..., dp[1]=... before the loop.</p>
+</div>
+<div class="convert-box">
+  <h4>Step C — Flip the Direction</h4>
+  <p>Recursion goes from n down to 0. Tabulation goes from 0 up to n. Write a for loop: <code>for (int i = 2; i &lt;= n; i++)</code>.</p>
+</div>
+<div class="convert-box">
+  <h4>Step D — Copy the Recurrence</h4>
+  <p>The body of the loop is the same formula you had in the recursive case: <code>dp[i] = dp[i-1] + dp[i-2]</code>. Copy it directly.</p>
+</div>
+<div class="convert-box">
+  <h4>Step E — Return dp[n]</h4>
+  <p>Instead of returning from a recursive call, return dp[n] at the end of the function.</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The Conversion is Almost Mechanical</div>
+  <p>Once you have a memoized solution that works, converting to tabulation is just 5 find-and-replace style changes. The logic is identical — only the execution order flips.</p>
+</div>
+
+<!-- ══════════════ 6. EXAMPLES ══════════════ -->
+<h2 id="examples">6. Core Examples — One by One</h2>
+
+<!-- CLIMBING STAIRS -->
+<h3 id="climbing">Example 1: Climbing Stairs</h3>
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #70)</div>
+  <p>Climb a staircase with n steps. You can take 1 or 2 steps at a time. How many distinct ways to reach the top?</p>
+  <p><strong>Input:</strong> n=6 &nbsp;&nbsp; <strong>Output:</strong> 13</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[i]</code> = number of ways to reach step i</p>
+<p><strong>Recurrence:</strong> <code>dp[i] = dp[i-1] + dp[i-2]</code></p>
+<p><strong>Base cases:</strong> <code>dp[1] = 1</code> (only [1]), <code>dp[2] = 2</code> ([1,1] or [2])</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Climbing Stairs — Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">ClimbStairsTab</span> {
+
+    <span class="kw">static int</span> <span class="fn">climbStairs</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+        <span class="kw">if</span> (n == <span class="num">2</span>) <span class="kw">return</span> <span class="num">2</span>;
+
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+        dp[<span class="num">1</span>] = <span class="num">1</span>; <span class="cm">// 1 way to reach step 1</span>
+        dp[<span class="num">2</span>] = <span class="num">2</span>; <span class="cm">// 2 ways to reach step 2</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">3</span>; i &lt;= n; i++) {
+            dp[i] = dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>]; <span class="cm">// come from step i-1 or step i-2</span>
+        }
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">10</span>; n++) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"n=%-3d ways=%d\n"</span>, n, <span class="fn">climbStairs</span>(n));
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">n=1   ways=1
+n=2   ways=2
+n=3   ways=3
+n=4   ways=5
+n=5   ways=8
+n=6   ways=13
+n=7   ways=21
+n=8   ways=34
+n=9   ways=55
+n=10  ways=89</pre></div>
+
+<!-- MIN COST STAIRS -->
+<h3 id="mincost">Example 2: Min Cost Climbing Stairs</h3>
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #746)</div>
+  <p>Each step has a cost. You start from step 0 or 1. From any step you can climb 1 or 2. Find minimum cost to reach top (beyond last step).</p>
+  <p><strong>Input:</strong> cost=[1,100,1,1,1,100,1,1,100,1] &nbsp; <strong>Output:</strong> 6</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[i]</code> = minimum cost to reach step i (and pay cost[i])</p>
+<p><strong>Recurrence:</strong> <code>dp[i] = cost[i] + min(dp[i-1], dp[i-2])</code></p>
+<p><strong>Answer:</strong> <code>min(dp[n-1], dp[n-2])</code></p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Min Cost Climbing Stairs — Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">MinCostTab</span> {
+
+    <span class="kw">static int</span> <span class="fn">minCostClimbingStairs</span>(<span class="kw">int</span>[] cost) {
+        <span class="kw">int</span> n = cost.length;
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n];
+
+        <span class="cm">// Base cases: cost to stand on step 0 or step 1</span>
+        dp[<span class="num">0</span>] = cost[<span class="num">0</span>];
+        dp[<span class="num">1</span>] = cost[<span class="num">1</span>];
+
+        <span class="cm">// Fill the table</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+            dp[i] = cost[i] + <span class="cls">Math</span>.<span class="fn">min</span>(dp[i - <span class="num">1</span>], dp[i - <span class="num">2</span>]);
+        }
+
+        <span class="cm">// From the last or second-last step, take one final jump to top</span>
+        <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">min</span>(dp[n - <span class="num">1</span>], dp[n - <span class="num">2</span>]);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minCostClimbingStairs</span>(<span class="kw">new int</span>[]{<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>}));               <span class="cm">// 15</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minCostClimbingStairs</span>(<span class="kw">new int</span>[]{<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>})); <span class="cm">// 6</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minCostClimbingStairs</span>(<span class="kw">new int</span>[]{<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>}));               <span class="cm">// 0</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">15
+6
+0</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- HOUSE ROBBER -->
+<h3 id="house-robber">Example 3: House Robber</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #198)</div>
+  <p>You are a robber on a street of houses. Each house has money. You cannot rob two adjacent houses (neighbours have a shared alarm). What is the maximum money you can rob?</p>
+  <p><strong>Input:</strong> nums=[2,7,9,3,1] &nbsp; <strong>Output:</strong> 12 &nbsp; (rob houses 0,2,4 → 2+9+1=12)</p>
+</div>
+
+<p><strong>Think through it:</strong> For each house i, you make a choice:</p>
+<ul>
+  <li><strong>Rob house i:</strong> you cannot rob i-1, so best is: money[i] + dp[i-2]</li>
+  <li><strong>Skip house i:</strong> best is: dp[i-1] (whatever was best without this house)</li>
+</ul>
+<p><strong>State:</strong> <code>dp[i]</code> = maximum money robbable from houses 0..i</p>
+<p><strong>Recurrence:</strong> <code>dp[i] = max(dp[i-1], nums[i] + dp[i-2])</code></p>
+<p><strong>Base cases:</strong> <code>dp[0] = nums[0]</code>, <code>dp[1] = max(nums[0], nums[1])</code></p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — nums=[2,7,9,3,1]</div>
+  <div class="dryrun-row"><span class="label">dp[0] = 2</span><span class="val">Only house 0 — rob it → 2</span><span class="note">base case</span></div>
+  <div class="dryrun-row"><span class="label">dp[1] = 7</span><span class="val">max(nums[0], nums[1]) = max(2,7) = 7</span><span class="note">base case</span></div>
+  <div class="dryrun-row"><span class="label">dp[2] = 11</span><span class="val">max(dp[1], nums[2]+dp[0]) = max(7, 9+2) = max(7,11)</span></div>
+  <div class="dryrun-row"><span class="label">dp[3] = 11</span><span class="val">max(dp[2], nums[3]+dp[1]) = max(11, 3+7) = max(11,10)</span></div>
+  <div class="dryrun-row"><span class="label">dp[4] = 12</span><span class="val">max(dp[3], nums[4]+dp[2]) = max(11, 1+11) = max(11,12)</span><span class="note">Answer!</span></div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">House Robber — Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">HouseRobber</span> {
+
+    <span class="kw">static int</span> <span class="fn">rob</span>(<span class="kw">int</span>[] nums) {
+        <span class="kw">int</span> n = nums.length;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> nums[<span class="num">0</span>]; <span class="cm">// edge case: only one house</span>
+
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n];
+        dp[<span class="num">0</span>] = nums[<span class="num">0</span>];                           <span class="cm">// base: rob house 0</span>
+        dp[<span class="num">1</span>] = <span class="cls">Math</span>.<span class="fn">max</span>(nums[<span class="num">0</span>], nums[<span class="num">1</span>]);         <span class="cm">// base: best of house 0 or 1</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+            <span class="cm">// Either skip house i (keep dp[i-1])</span>
+            <span class="cm">// or rob house i (nums[i] + best from i-2 and before)</span>
+            dp[i] = <span class="cls">Math</span>.<span class="fn">max</span>(dp[i - <span class="num">1</span>], nums[i] + dp[i - <span class="num">2</span>]);
+        }
+        <span class="kw">return</span> dp[n - <span class="num">1</span>]; <span class="cm">// answer is best from all n houses</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">2</span>, <span class="num">7</span>, <span class="num">9</span>, <span class="num">3</span>, <span class="num">1</span>}));   <span class="cm">// 12</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">1</span>}));       <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">5</span>}));                <span class="cm">// 5 (one house)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">2</span>, <span class="num">1</span>}));             <span class="cm">// 2</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">100</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">100</span>}));      <span class="cm">// 200</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">12
+4
+5
+2
+200</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n) → reducible to O(1)</span></div>
+</div>
+
+<!-- COIN CHANGE -->
+<h3 id="coin-change">Example 4: Coin Change (Minimum Coins)</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #322)</div>
+  <p>Given coins and a target amount, find the minimum number of coins to make that amount. Return -1 if impossible.</p>
+  <p><strong>Input:</strong> coins=[1,5,6,9], amount=11 &nbsp; <strong>Output:</strong> 2 &nbsp; (5+6)</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[a]</code> = minimum coins to make amount a exactly</p>
+<p><strong>Recurrence:</strong> <code>dp[a] = 1 + min over all coins c where c≤a of dp[a-c]</code></p>
+<p><strong>Base case:</strong> <code>dp[0] = 0</code></p>
+<p><strong>Initial value:</strong> dp[a] = Integer.MAX_VALUE ("impossible") for all a &gt; 0</p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — coins=[1,5,6,9], amount=11</div>
+  <div class="dryrun-row"><span class="label">dp[0] = 0</span><span class="val">Zero coins to make amount 0</span><span class="note">base case</span></div>
+  <div class="dryrun-row"><span class="label">dp[1] = 1</span><span class="val">1+dp[0] using coin 1 = 1+0 = 1</span></div>
+  <div class="dryrun-row"><span class="label">dp[5] = 1</span><span class="val">1+dp[0] using coin 5 = 1+0 = 1</span></div>
+  <div class="dryrun-row"><span class="label">dp[6] = 1</span><span class="val">1+dp[0] using coin 6 = 1+0 = 1</span></div>
+  <div class="dryrun-row"><span class="label">dp[10] = 2</span><span class="val">1+dp[5] using coin 5 = 1+1 = 2</span></div>
+  <div class="dryrun-row"><span class="label">dp[11] = 2</span><span class="val">min: 1+dp[10]=3, 1+dp[6]=2, 1+dp[5]=2, 1+dp[2]=4 → best = 2</span><span class="note">Answer!</span></div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Coin Change — Tabulation (Classic Bottom-Up)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">CoinChangeTab</span> {
+
+    <span class="kw">static int</span> <span class="fn">coinChange</span>(<span class="kw">int</span>[] coins, <span class="kw">int</span> amount) {
+        <span class="cm">// dp[a] = min coins to make exactly amount a</span>
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[amount + <span class="num">1</span>];
+
+        <span class="cm">// Fill everything with a large value (means "not possible yet")</span>
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(dp, amount + <span class="num">1</span>); <span class="cm">// amount+1 is safely "infinity" here</span>
+
+        <span class="cm">// Base case: 0 coins needed to make amount 0</span>
+        dp[<span class="num">0</span>] = <span class="num">0</span>;
+
+        <span class="cm">// For each amount from 1 to target</span>
+        <span class="kw">for</span> (<span class="kw">int</span> a = <span class="num">1</span>; a &lt;= amount; a++) {
+            <span class="cm">// Try each coin</span>
+            <span class="kw">for</span> (<span class="kw">int</span> coin : coins) {
+                <span class="kw">if</span> (coin &lt;= a) { <span class="cm">// coin fits in current amount</span>
+                    dp[a] = <span class="cls">Math</span>.<span class="fn">min</span>(dp[a], <span class="num">1</span> + dp[a - coin]);
+                }
+            }
+        }
+
+        <span class="cm">// If dp[amount] is still our sentinel value, no solution exists</span>
+        <span class="kw">return</span> dp[amount] &gt; amount ? -<span class="num">1</span> : dp[amount];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[] coins = {<span class="num">1</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">9</span>};
+        <span class="kw">int</span>[] amounts = {<span class="num">0</span>, <span class="num">3</span>, <span class="num">6</span>, <span class="num">11</span>, <span class="num">12</span>, <span class="num">15</span>, <span class="num">18</span>};
+
+        <span class="kw">for</span> (<span class="kw">int</span> a : amounts) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"amount=%-3d  minCoins=%2d\n"</span>, a, <span class="fn">coinChange</span>(coins, a));
+        }
+
+        <span class="cm">// Impossible case</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\ncoins=[2], amount=3 → "</span> + <span class="fn">coinChange</span>(<span class="kw">new int</span>[]{<span class="num">2</span>}, <span class="num">3</span>));
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">amount=0    minCoins= 0
+amount=3    minCoins= 3
+amount=6    minCoins= 1
+amount=11   minCoins= 2
+amount=12   minCoins= 2
+amount=15   minCoins= 2
+amount=18   minCoins= 2
+
+coins=[2], amount=3 → -1</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(amount × coins)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(amount)</span></div>
+</div>
+
+<!-- DECODE WAYS -->
+<h3 id="decode-ways">Example 5: Decode Ways</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #91)</div>
+  <p>A string of digits encodes letters: 'A'=1, 'B'=2, ..., 'Z'=26. Count the number of ways to decode a digit string.</p>
+  <p><strong>Input:</strong> "226" &nbsp; <strong>Output:</strong> 3 &nbsp; → "BZ"(2,26), "VF"(22,6), "BBF"(2,2,6)</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[i]</code> = number of ways to decode the first i characters</p>
+<p><strong>Recurrence:</strong> At each position, you can decode 1 character or 2 characters:</p>
+<ul>
+  <li>1 char: if s[i] != '0' → <code>dp[i] += dp[i-1]</code></li>
+  <li>2 chars: if s[i-1..i] is between 10..26 → <code>dp[i] += dp[i-2]</code></li>
+</ul>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Decode Ways — Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">DecodeWays</span> {
+
+    <span class="kw">static int</span> <span class="fn">numDecodings</span>(<span class="cls">String</span> s) {
+        <span class="kw">int</span> n = s.<span class="fn">length</span>();
+        <span class="kw">if</span> (n == <span class="num">0</span> || s.<span class="fn">charAt</span>(<span class="num">0</span>) == <span class="str">'0'</span>) <span class="kw">return</span> <span class="num">0</span>; <span class="cm">// starts with 0 = invalid</span>
+
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+        dp[<span class="num">0</span>] = <span class="num">1</span>; <span class="cm">// empty string has 1 way to decode (base)</span>
+        dp[<span class="num">1</span>] = <span class="num">1</span>; <span class="cm">// single non-zero digit always has 1 way</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+            <span class="kw">char</span> curr = s.<span class="fn">charAt</span>(i - <span class="num">1</span>); <span class="cm">// current digit</span>
+            <span class="kw">char</span> prev = s.<span class="fn">charAt</span>(i - <span class="num">2</span>); <span class="cm">// previous digit</span>
+
+            <span class="cm">// Option 1: decode this digit alone (valid if not '0')</span>
+            <span class="kw">if</span> (curr != <span class="str">'0'</span>) {
+                dp[i] += dp[i - <span class="num">1</span>];
+            }
+
+            <span class="cm">// Option 2: decode last two digits together (valid if 10..26)</span>
+            <span class="kw">int</span> twoDigit = (prev - <span class="str">'0'</span>) * <span class="num">10</span> + (curr - <span class="str">'0'</span>);
+            <span class="kw">if</span> (twoDigit &gt;= <span class="num">10</span> &amp;&amp; twoDigit &lt;= <span class="num">26</span>) {
+                dp[i] += dp[i - <span class="num">2</span>];
+            }
+        }
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">numDecodings</span>(<span class="str">"12"</span>));   <span class="cm">// 2  → "AB" or "L"</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">numDecodings</span>(<span class="str">"226"</span>));  <span class="cm">// 3  → "BZ","VF","BBF"</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">numDecodings</span>(<span class="str">"06"</span>));   <span class="cm">// 0  → starts with 0</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">numDecodings</span>(<span class="str">"10"</span>));   <span class="cm">// 1  → only "J"</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">numDecodings</span>(<span class="str">"2101"</span>)); <span class="cm">// 1  → "U","A"</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">2
+3
+0
+1
+1</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- ══════════════ 7. 2D TABULATION ══════════════ -->
+<h2 id="2d-tab">7. 2D Tabulation — When the Table has Rows and Columns</h2>
+
+<p>Some problems need a 2-dimensional DP table. This happens when the state has two changing parameters — like two positions, two indices, or a position and a remaining capacity.</p>
+
+<p>The idea is exactly the same as 1D tabulation, but instead of filling a row left-to-right, we fill a 2D grid row-by-row (or column-by-column).</p>
+
+<!-- UNIQUE PATHS -->
+<h3 id="unique-paths">2D Example 1: Unique Paths</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #62)</div>
+  <p>Robot at top-left of m×n grid. Can only move right or down. Count unique paths to bottom-right.</p>
+  <p><strong>Input:</strong> m=3, n=3 &nbsp; <strong>Output:</strong> 6</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[r][c]</code> = number of paths to reach cell (r,c)</p>
+<p><strong>Recurrence:</strong> <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code></p>
+<p><strong>Base cases:</strong> First row = all 1s, First column = all 1s (only one way to reach any of them)</p>
+
+<div class="diagram">
+  <div class="diagram-title">📊 2D DP Table for Unique Paths (3×4 grid)</div>
+  <table class="grid-table">
+    <thead>
+      <tr><th></th><th>c=0</th><th>c=1</th><th>c=2</th><th>c=3</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>r=0</th>
+        <td class="base">1</td><td class="base">1</td><td class="base">1</td><td class="base">1</td>
+      </tr>
+      <tr>
+        <th>r=1</th>
+        <td class="base">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">4</td>
+      </tr>
+      <tr>
+        <th>r=2</th>
+        <td class="base">1</td><td class="filled">3</td><td class="filled">6</td><td class="curr">10</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.78rem;color:var(--text-3);margin-top:0.6rem;">
+    🔵 Blue = base cases (first row and column all = 1) &nbsp;|&nbsp; 🟢 Green = filled &nbsp;|&nbsp; 🟡 Yellow = answer
+  </p>
+  <p style="font-size:0.78rem;color:var(--text-2);margin-top:0.3rem;">
+    Each cell = cell above + cell to left. Bottom-right = 10 paths for a 3×4 grid.
+  </p>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Unique Paths — 2D Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">UniquePathsTab</span> {
+
+    <span class="kw">static int</span> <span class="fn">uniquePaths</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+        <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m][n];
+
+        <span class="cm">// Base case: first row — only one way to reach any cell (go right only)</span>
+        <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; n; c++) dp[<span class="num">0</span>][c] = <span class="num">1</span>;
+
+        <span class="cm">// Base case: first column — only one way to reach any cell (go down only)</span>
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; m; r++) dp[r][<span class="num">0</span>] = <span class="num">1</span>;
+
+        <span class="cm">// Fill the rest — row by row, column by column</span>
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">1</span>; r &lt; m; r++) {
+            <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">1</span>; c &lt; n; c++) {
+                dp[r][c] = dp[r - <span class="num">1</span>][c] + dp[r][c - <span class="num">1</span>]; <span class="cm">// from above + from left</span>
+            }
+        }
+        <span class="kw">return</span> dp[m - <span class="num">1</span>][n - <span class="num">1</span>]; <span class="cm">// bottom-right corner</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">3</span>));   <span class="cm">// 6</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">4</span>));   <span class="cm">// 10</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">7</span>));   <span class="cm">// 28</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">1</span>, <span class="num">1</span>));   <span class="cm">// 1</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">10</span>, <span class="num">10</span>)); <span class="cm">// 48620</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">6
+10
+28
+1
+48620</pre></div>
+
+<!-- MIN PATH SUM -->
+<h3 id="min-path">2D Example 2: Minimum Path Sum</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #64)</div>
+  <p>Given an m×n grid filled with non-negative numbers, find the path from top-left to bottom-right (only right or down moves) that minimizes the sum of all numbers along the path.</p>
+  <p><strong>Input:</strong> grid=[[1,3,1],[1,5,1],[4,2,1]] &nbsp; <strong>Output:</strong> 7 (path: 1→3→1→1→1)</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[r][c]</code> = minimum cost to reach cell (r,c)</p>
+<p><strong>Recurrence:</strong> <code>dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1])</code></p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Minimum Path Sum — 2D Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">MinPathSum</span> {
+
+    <span class="kw">static int</span> <span class="fn">minPathSum</span>(<span class="kw">int</span>[][] grid) {
+        <span class="kw">int</span> m = grid.length, n = grid[<span class="num">0</span>].length;
+        <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m][n];
+
+        <span class="cm">// Start cell</span>
+        dp[<span class="num">0</span>][<span class="num">0</span>] = grid[<span class="num">0</span>][<span class="num">0</span>];
+
+        <span class="cm">// First row: can only come from left</span>
+        <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">1</span>; c &lt; n; c++) dp[<span class="num">0</span>][c] = dp[<span class="num">0</span>][c - <span class="num">1</span>] + grid[<span class="num">0</span>][c];
+
+        <span class="cm">// First column: can only come from above</span>
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">1</span>; r &lt; m; r++) dp[r][<span class="num">0</span>] = dp[r - <span class="num">1</span>][<span class="num">0</span>] + grid[r][<span class="num">0</span>];
+
+        <span class="cm">// Fill the rest</span>
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">1</span>; r &lt; m; r++) {
+            <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">1</span>; c &lt; n; c++) {
+                dp[r][c] = grid[r][c] + <span class="cls">Math</span>.<span class="fn">min</span>(dp[r - <span class="num">1</span>][c], dp[r][c - <span class="num">1</span>]);
+            }
+        }
+        <span class="kw">return</span> dp[m - <span class="num">1</span>][n - <span class="num">1</span>];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[][] grid1 = {{<span class="num">1</span>,<span class="num">3</span>,<span class="num">1</span>}, {<span class="num">1</span>,<span class="num">5</span>,<span class="num">1</span>}, {<span class="num">4</span>,<span class="num">2</span>,<span class="num">1</span>}};
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minPathSum</span>(grid1)); <span class="cm">// 7</span>
+
+        <span class="kw">int</span>[][] grid2 = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>}, {<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>}};
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minPathSum</span>(grid2)); <span class="cm">// 12</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">7
+12</pre></div>
+
+<!-- LCS -->
+<h3 id="lcs-tab">2D Example 3: Longest Common Subsequence</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #1143)</div>
+  <p>Given two strings, find the length of their longest common subsequence (characters don't need to be contiguous, just in order).</p>
+  <p><strong>Input:</strong> s1="ABCBDAB", s2="BDCAB" &nbsp; <strong>Output:</strong> 4 (BCAB or BDAB)</p>
+</div>
+
+<p><strong>State:</strong> <code>dp[i][j]</code> = LCS length of s1[0..i-1] and s2[0..j-1]</p>
+<p><strong>Recurrence:</strong></p>
+<ul>
+  <li>If <code>s1[i-1] == s2[j-1]</code>: <code>dp[i][j] = 1 + dp[i-1][j-1]</code> (last chars match — use them)</li>
+  <li>Else: <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code> (skip one char from either string)</li>
+</ul>
+
+<div class="diagram">
+  <div class="diagram-title">📊 LCS Table — s1="ABCB", s2="BCB"</div>
+  <table class="grid-table">
+    <thead>
+      <tr><th>i\j</th><th>""</th><th>B</th><th>C</th><th>B</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>""</th><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td></tr>
+      <tr><th>A</th><td class="base">0</td><td class="filled">0</td><td class="filled">0</td><td class="filled">0</td></tr>
+      <tr><th>B</th><td class="base">0</td><td class="filled">1</td><td class="filled">1</td><td class="filled">1</td></tr>
+      <tr><th>C</th><td class="base">0</td><td class="filled">1</td><td class="filled">2</td><td class="filled">2</td></tr>
+      <tr><th>B</th><td class="base">0</td><td class="filled">1</td><td class="filled">2</td><td class="curr">3</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.78rem;color:var(--text-3);margin-top:0.6rem;">LCS of "ABCB" and "BCB" = 3 (BCB). Each cell = matching chars contribute +1 diagonally.</p>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Longest Common Subsequence — 2D Tabulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">LCSTab</span> {
+
+    <span class="kw">static int</span> <span class="fn">lcs</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m = s1.<span class="fn">length</span>(), n = s2.<span class="fn">length</span>();
+
+        <span class="cm">// dp[i][j] = LCS of first i chars of s1 and first j chars of s2</span>
+        <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m + <span class="num">1</span>][n + <span class="num">1</span>];
+
+        <span class="cm">// Base cases: dp[0][j] = 0 and dp[i][0] = 0 (already 0 in Java)</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++) {
+                <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i - <span class="num">1</span>) == s2.<span class="fn">charAt</span>(j - <span class="num">1</span>)) {
+                    <span class="cm">// Characters match: extend the LCS by 1</span>
+                    dp[i][j] = <span class="num">1</span> + dp[i - <span class="num">1</span>][j - <span class="num">1</span>];
+                } <span class="kw">else</span> {
+                    <span class="cm">// No match: best of skipping one char from either string</span>
+                    dp[i][j] = <span class="cls">Math</span>.<span class="fn">max</span>(dp[i - <span class="num">1</span>][j], dp[i][j - <span class="num">1</span>]);
+                }
+            }
+        }
+        <span class="kw">return</span> dp[m][n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABCBDAB"</span>, <span class="str">"BDCAB"</span>));  <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"AGGTAB"</span>, <span class="str">"GXTXAYB"</span>));  <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABC"</span>, <span class="str">"AC"</span>));          <span class="cm">// 2</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABC"</span>, <span class="str">"DEF"</span>));         <span class="cm">// 0 (nothing in common)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABCB"</span>, <span class="str">"BCB"</span>));        <span class="cm">// 3</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">4
+4
+2
+0
+3</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(m × n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(m × n)</span></div>
+</div>
+
+<!-- ══════════════ 8. FILL ORDER ══════════════ -->
+<h2 id="fill-order">8. Fill Order Matters — A Critical Rule</h2>
+
+<p>In tabulation, when you compute <code>dp[i]</code>, all the values it depends on must already be in the table. This means you must fill the table in the <strong>right order</strong>.</p>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ The Golden Rule of Tabulation</div>
+  <p>When filling <code>dp[i]</code>, every value on the right side of the recurrence (dp[i-1], dp[i-2], etc.) must already be computed.</p>
+  <p>For 1D: fill left to right (i=0,1,2,...,n) — works for almost all 1D problems.</p>
+  <p>For 2D: fill row by row, left to right within each row — works when you only look at the cell above and the cell to the left.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem Type</th><th>Recurrence Looks At</th><th>Fill Direction</th></tr></thead>
+  <tbody>
+    <tr><td>1D DP (Fibonacci, Stairs)</td><td>dp[i-1], dp[i-2]</td><td class="green">Left → Right</td></tr>
+    <tr><td>2D Grid DP (Unique Paths)</td><td>dp[r-1][c], dp[r][c-1]</td><td class="green">Top-Left → Bottom-Right</td></tr>
+    <tr><td>2D String DP (LCS)</td><td>dp[i-1][j], dp[i][j-1], dp[i-1][j-1]</td><td class="green">Top-Left → Bottom-Right</td></tr>
+    <tr><td>Interval DP (Matrix Chain)</td><td>dp[i][k], dp[k+1][j]</td><td class="yellow">By increasing interval length</td></tr>
+    <tr><td>Knapsack</td><td>dp[i-1][w], dp[i-1][w-wt]</td><td class="green">Row by row (items), left to right (weight)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════ 9. ADVANTAGES ══════════════ -->
+<h2 id="advantages">9. Advantages and Disadvantages of Tabulation</h2>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4 class="green">✅ Advantages</h4>
+    <ul>
+      <li><strong>No recursion</strong> — no call stack depth limit, no StackOverflowError</li>
+      <li><strong>Space optimizable</strong> — often reducible from O(n) to O(1) by keeping only the last few rows</li>
+      <li><strong>Faster in practice</strong> — avoids function call overhead</li>
+      <li><strong>Predictable</strong> — you know exactly what order the table is filled</li>
+      <li><strong>Works for very large n</strong> — n = 10⁶ or more is fine iteratively</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4 class="red">❌ Disadvantages</h4>
+    <ul>
+      <li><strong>Computes all states</strong> — even if only a few are needed (memoization is lazier)</li>
+      <li><strong>Harder to derive</strong> — you must know the recurrence and fill order before coding</li>
+      <li><strong>Less natural</strong> — you can't just "add memoization" to recursion; must restructure</li>
+      <li><strong>Fill order can be tricky</strong> — for complex problems (interval DP, bitmask DP)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════ 10. VS MEMO ══════════════ -->
+<h2 id="vs-memo">10. Tabulation vs Memoization — Full Comparison</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>Feature</th><th>Memoization (Top-Down)</th><th>Tabulation (Bottom-Up)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Direction</td><td>n → 0 (recursive)</td><td class="green">0 → n (iterative)</td></tr>
+    <tr><td>Recursion?</td><td>Yes</td><td class="green">No</td></tr>
+    <tr><td>Stack overflow risk?</td><td class="red">Yes (deep inputs)</td><td class="green">No</td></tr>
+    <tr><td>Computes only needed states?</td><td class="green">Yes (lazy)</td><td>No (all states)</td></tr>
+    <tr><td>Easier to derive first?</td><td class="green">Yes (from recursion)</td><td>Needs recurrence first</td></tr>
+    <tr><td>Space optimizable?</td><td>Harder</td><td class="green">Much easier</td></tr>
+    <tr><td>Preferred for large n?</td><td class="red">No</td><td class="green">Yes</td></tr>
+    <tr><td>Better constant factor?</td><td class="red">Slightly slower</td><td class="green">Slightly faster</td></tr>
+    <tr><td>When to use in interview?</td><td>First draft</td><td class="green">Final/optimized version</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="highlight-box">
+  <h4>📌 The Practical Strategy</h4>
+  <p>In an interview: <strong>start with memoization</strong> (quick to derive from a recursive idea), then <strong>convert to tabulation</strong> if the interviewer asks for an iterative version or if n is very large. Both are correct — tabulation just has better constant factors and no stack overflow risk.</p>
+</div>
+
+<!-- ══════════════ 11. INTERVIEW TIPS ══════════════ -->
+<h2 id="interview-tips">11. Interview Tips for Tabulation</h2>
+
+<div class="collapsible" id="c1">
+  <div class="collapsible-header" onclick="toggleCollapse('c1')">
+    <h4>🎯 How to Present Tabulation in an Interview</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <div class="steps">
+      <div class="step"><div class="step-text"><strong>Define the state:</strong> "Let dp[i] represent the [answer] for [subproblem with parameter i]."</div></div>
+      <div class="step"><div class="step-text"><strong>State the recurrence:</strong> "dp[i] = [formula using dp[i-1], etc.]" — write this on the whiteboard first.</div></div>
+      <div class="step"><div class="step-text"><strong>State the base cases:</strong> "dp[0] = ..., dp[1] = ..." — always mention these explicitly.</div></div>
+      <div class="step"><div class="step-text"><strong>Write the loop:</strong> "I'll fill the table from i=2 to n, applying the recurrence at each step."</div></div>
+      <div class="step"><div class="step-text"><strong>Trace through a small example:</strong> Show dp[] for n=4 or n=5 on the whiteboard to verify.</div></div>
+      <div class="step"><div class="step-text"><strong>State the complexity:</strong> "Time O(n), Space O(n). We can further optimize space to O(1) by only keeping the last two values."</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="collapsible" id="c2">
+  <div class="collapsible-header" onclick="toggleCollapse('c2')">
+    <h4>🚨 Common Tabulation Mistakes</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li class="no">Array too small — accessing dp[n] when array size is n (should be n+1)</li>
+      <li class="no">Wrong base case — off-by-one in the starting condition</li>
+      <li class="no">Wrong fill order — filling dp[i] before its dependencies are ready</li>
+      <li class="no">Using 0 as "impossible" sentinel when 0 is a valid answer — use a different sentinel like Integer.MAX_VALUE/2</li>
+      <li class="no">For 2D tables, forgetting to fill the first row and column as base cases</li>
+      <li class="no">Integer overflow when adding two large dp values — use long instead of int</li>
+      <li class="no">Returning the wrong cell — e.g., returning dp[n-1] when answer is at dp[n]</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c3">
+  <div class="collapsible-header" onclick="toggleCollapse('c3')">
+    <h4>❓ Follow-Up Questions for Tabulation</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>"Can you reduce the space from O(n) to O(1)?" → Yes — keep only last 2 values (Section 5)</li>
+      <li>"Can you print the actual sequence/path, not just the length?" → Path reconstruction (backtrack through the table)</li>
+      <li>"What if n can be up to 10⁹?" → Can't allocate array of size 10⁹. Need matrix exponentiation or a different approach.</li>
+      <li>"Is there a way to solve this greedily?" → Check if greedy gives optimal — if yes, simpler than DP</li>
+      <li>"What if the recurrence looks at dp[i-k] for large k?" → Still works, loop body just uses dp[i-k]</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c4">
+  <div class="collapsible-header" onclick="toggleCollapse('c4')">
+    <h4>🧪 Edge Cases for Tabulation Problems</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>n = 0 → return 0 or handle before creating the array</li>
+      <li>n = 1 → only base case applies; loop may not run at all</li>
+      <li>All elements the same (e.g., all 1s in an array)</li>
+      <li>Empty string for string DP (length 0)</li>
+      <li>Grid of size 1×1, 1×n, or m×1</li>
+      <li>Impossible cases — make sure you initialized with the right "impossible" sentinel</li>
+      <li>Large values that can overflow int — use long</li>
+    </ul>
+  </div>
+</div>
+
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 4 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>Tabulation = fill a dp[] table iteratively, starting from base cases, building up to the answer</li>
+    <li>5-step template: Create array → Fill base cases → Loop → Apply recurrence → Return dp[n]</li>
+    <li>Fill order: when you compute dp[i], all values it depends on must already exist in the table</li>
+    <li>No recursion → no stack overflow → works for very large n</li>
+    <li>Space is optimizable — often from O(n) to O(1) (Section 5)</li>
+    <li>2D tabulation: two nested loops, fill row-by-row, column-by-column</li>
+    <li>Covered: Fibonacci, Climbing Stairs, Min Cost Stairs, House Robber, Coin Change, Decode Ways, Unique Paths, Min Path Sum, LCS</li>
+    <li>In interviews: memoization first (easy to derive), tabulation second (cleaner, no stack risk)</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section3.html" class="sfooter-btn">← Section 3: Memoization</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section5.html" class="sfooter-btn primary">Section 5: Space Optimization →</a>
+</div>
+
+</div>
+</main>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const t=btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='Copied!';btn.style.color='#34d399';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);
+  });
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tocItems.forEach(t=>t.classList.remove('active'));
+      const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);
+      if(l)l.classList.add('active');
+    }
+  });
+},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400);
+});
+function markDone(){
+  let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(!d.includes(4)){d.push(4);localStorage.setItem('dp_completed',JSON.stringify(d));}
+  const b=document.getElementById('markDoneBtn');
+  b.textContent='✅ Section Complete!';b.classList.add('done');
+}
+(function(){
+  const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(d.includes(4)){
+    const b=document.getElementById('markDoneBtn');
+    if(b){b.textContent='✅ Section Complete!';b.classList.add('done');}
+  }
+})();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

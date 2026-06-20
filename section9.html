@@ -1,0 +1,1151 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 9 — 2D Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(52,211,153,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-rec{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.badge-base{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(52,211,153,0.12);border-color:var(--accent3);color:var(--accent3);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(52,211,153,0.1);color:var(--accent3);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(52,211,153,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(52,211,153,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox p,.ibox ul{color:var(--text-2);margin:0;}
+.ibox ul{padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox strong{color:var(--text-1);}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';font-size:0.8rem;}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';font-size:0.8rem;}
+/* 2D table visual */
+.grid-vis-wrap{overflow-x:auto;margin:0.75rem 0;}
+.grid-vis{border-collapse:collapse;margin:0 auto;font-size:0.78rem;}
+.grid-vis td,.grid-vis th{width:44px;height:36px;text-align:center;vertical-align:middle;border:1px solid var(--border);font-family:monospace;font-weight:700;}
+.grid-vis th{background:rgba(52,211,153,0.08);color:var(--text-3);font-size:0.68rem;font-weight:600;}
+.gv-base{background:rgba(56,189,248,0.12);color:var(--accent6);}
+.gv-fill{background:rgba(52,211,153,0.1);color:var(--accent3);}
+.gv-ans{background:rgba(245,158,11,0.15);color:var(--accent4);}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent4);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.04));border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent3);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 9</span><span>›</span><span>2D DP</span></div></div>
+  <div class="nav-right">
+    <a href="section8.html" class="nav-pill">← Section 8</a>
+    <a href="section10.html" class="nav-pill primary">Section 10 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section8.html">← Section 8: 1D DP</a>
+  <a href="section10.html">Section 10: Knapsack →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Problems</div>
+  <a class="toc-item" href="#p1">1. Unique Paths</a>
+  <a class="toc-item" href="#p2">2. Unique Paths II</a>
+  <a class="toc-item" href="#p3">3. Minimum Path Sum</a>
+  <a class="toc-item" href="#p4">4. Triangle</a>
+  <a class="toc-item" href="#p5">5. Dungeon Game</a>
+  <a class="toc-item" href="#p6">6. Longest Common Subsequence</a>
+  <a class="toc-item" href="#p7">7. Longest Common Substring</a>
+  <a class="toc-item" href="#p8">8. Edit Distance</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section8.html">8 · 1D DP</a>
+  <a class="toc-item active" href="section9.html">9 · 2D DP</a>
+  <a class="toc-item" href="section10.html">10 · Knapsack</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 9 of 24 · 2D DP · 8 Problems · All 5 Approaches</div>
+  <h1>2D Dynamic Programming</h1>
+  <p>2D DP problems have two changing parameters — two positions in a grid, two indices in strings, or a position and a constraint. The state is a cell dp[i][j] in a table. Every problem here is solved with all five approaches and includes visual grid diagrams showing exactly how the table fills.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 8 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">📊 Visual grid tables</div>
+    <div class="hero-chip">🎯 String + Grid DP</div>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 9 — Key Takeaways</h4>
+  <ul>
+    <li>2D DP state: dp[i][j] — two independently changing parameters (positions, dimensions, indices)</li>
+    <li>Grid DP fill order: top-left → bottom-right, row by row (each cell uses cell above and cell to left)</li>
+    <li>Unique Paths: dp[r][c] = dp[r-1][c] + dp[r][c-1]. Base: first row and column all = 1</li>
+    <li>Obstacles: just set dp[r][c]=0 when grid[r][c] is blocked</li>
+    <li>Triangle bottom-up: start from last row and work upward — cleaner than top-down</li>
+    <li>Dungeon Game: fill right-to-bottom-left (reverse direction) because we need future minimums</li>
+    <li>LCS: chars match → dp[i][j]=1+dp[i-1][j-1]. No match → max(dp[i-1][j], dp[i][j-1])</li>
+    <li>LCSubstring: chars match → dp[i][j]=1+dp[i-1][j-1]. No match → dp[i][j]=0 (reset!)</li>
+    <li>Edit Distance: match → dp[i-1][j-1]. No match → 1 + min(replace, delete, insert)</li>
+    <li>Space optimization: 2D → 1D rolling array. LCS/Edit Distance need a "prev" diagonal variable</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section8.html" class="sfooter-btn">← Section 8: 1D DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section10.html" class="sfooter-btn primary">Section 10: Knapsack →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(9)){d.push(9);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(9)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+// ─── grid visual helper ──────────────────────────────────────────
+function gridHTML(data, headers, rowHeaders, highlights){
+  const hLen=headers?headers.length:0;
+  let html=`<div class="grid-vis-wrap"><table class="grid-vis">`;
+  if(headers){
+    html+=`<tr><th></th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  }
+  data.forEach((row,r)=>{
+    html+=`<tr>`;
+    if(rowHeaders) html+=`<th>${rowHeaders[r]||''}</th>`;
+    row.forEach((cell,c)=>{
+      let cls='';
+      if(highlights){
+        if(highlights.base&&highlights.base.some(([br,bc])=>br===r&&bc===c)) cls='gv-base';
+        else if(highlights.ans&&highlights.ans.some(([br,bc])=>br===r&&bc===c)) cls='gv-ans';
+        else if(cell!==''&&cell!=='-') cls='gv-fill';
+      }
+      html+=`<td class="${cls}">${cell}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  return html+`</table></div>`;
+}
+
+const PROBLEMS=[
+
+// ═══════════════════════════════════
+// 1. UNIQUE PATHS
+// ═══════════════════════════════════
+{id:'p1',title:'Unique Paths',lc:'LeetCode #62',
+ desc:'A robot starts at the top-left corner of an m×n grid. It can only move right or down. Count the number of unique paths to reach the bottom-right corner.',
+ state:'dp[r][c] = number of unique paths to reach cell (r, c)',
+ rec:'dp[r][c] = dp[r-1][c] + dp[r][c-1]  (came from above OR from left)',
+ base:'dp[0][c]=1 for all c,  dp[r][0]=1 for all r  (only one way along edges)',
+ grid:`<div class="p-sub">📊 DP Table for 3×4 grid</div>${gridHTML(
+   [[1,1,1,1],[1,2,3,4],[1,3,6,10]],
+   ['c=0','c=1','c=2','c=3'],['r=0','r=1','r=2'],
+   {base:[[0,0],[0,1],[0,2],[0,3],[1,0],[2,0]],ans:[[2,3]]}
+ )}<p style="font-size:0.75rem;color:var(--text-3);margin-top:0.4rem;">🔵 Blue = base cases (all 1s) &nbsp;|&nbsp; 🟡 Yellow = answer</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class UniquePathsBrute {
+    static int uniquePaths(int m, int n) {
+        if (m==1 || n==1) return 1;
+        return uniquePaths(m-1, n) + uniquePaths(m, n-1);
+    }
+    public static void main(String[] args) {
+        System.out.println(uniquePaths(3,3)); // 6
+        System.out.println(uniquePaths(3,7)); // 28
+    }
+}`,out:`6
+28`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class UniquePathsMemo {
+    static int[][] memo;
+    static int dp(int m, int n) {
+        if (m==1 || n==1) return 1;
+        if (memo[m][n]!=0) return memo[m][n];
+        return memo[m][n] = dp(m-1,n) + dp(m,n-1);
+    }
+    public static void main(String[] args) {
+        memo = new int[8][8];
+        System.out.println(dp(3,7)); // 28
+        System.out.println(dp(7,3)); // 28
+    }
+}`,out:`28
+28`},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class UniquePathsTab {
+    static int uniquePaths(int m, int n) {
+        int[][] dp = new int[m][n];
+        for (int r=0; r<m; r++) dp[r][0]=1; // first column
+        for (int c=0; c<n; c++) dp[0][c]=1; // first row
+        for (int r=1; r<m; r++)
+            for (int c=1; c<n; c++)
+                dp[r][c] = dp[r-1][c] + dp[r][c-1];
+        return dp[m-1][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(uniquePaths(3,3));   // 6
+        System.out.println(uniquePaths(3,7));   // 28
+        System.out.println(uniquePaths(3,4));   // 10
+        System.out.println(uniquePaths(10,10)); // 48620
+    }
+}`,out:`6
+28
+10
+48620`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n) — rolling row ✅',
+   code:`import java.util.Arrays;
+public class UniquePathsSpaceOpt {
+    static int uniquePaths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1); // first row: all 1s
+        for (int r=1; r<m; r++)
+            for (int c=1; c<n; c++)
+                dp[c] += dp[c-1]; // dp[c]=above(old dp[c]) + left(new dp[c-1])
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(uniquePaths(3,3));   // 6
+        System.out.println(uniquePaths(3,7));   // 28
+        System.out.println(uniquePaths(10,10)); // 48620
+    }
+}`,out:`6
+28
+48620`},
+ ],
+ mistakes:['Not initializing first row AND first column to 1 — missing either causes wrong answers','For m=1 or n=1 the answer is always 1 — handle before creating the dp array'],
+ tips:['Math shortcut: C(m+n-2, m-1) combinatorics — but DP is expected in interviews','Follow-up: "What if you can also move diagonally?" — add dp[r-1][c-1] to recurrence']
+},
+
+// ═══════════════════════════════════
+// 2. UNIQUE PATHS II
+// ═══════════════════════════════════
+{id:'p2',title:'Unique Paths II',lc:'LeetCode #63',
+ desc:'Same as Unique Paths, but the grid now has obstacles marked with 1. A path cannot pass through an obstacle. Count unique paths from top-left to bottom-right.',
+ state:'dp[r][c] = number of paths to (r,c) avoiding obstacles',
+ rec:'dp[r][c] = (grid[r][c]==1) ? 0 : dp[r-1][c] + dp[r][c-1]',
+ base:'dp[0][0]=1 if not obstacle, first row/col: 0 after any obstacle',
+ grid:`<div class="p-sub">📊 Grid and DP Table (1=obstacle, X=blocked)</div>${gridHTML(
+   [['0','0','0'],['0','1','0'],['0','0','0']],
+   ['c=0','c=1','c=2'],['r=0','r=1','r=2'],null
+ )}<p style="font-size:0.73rem;color:var(--accent4);margin:0.4rem 0;">→ DP gives: [[1,1,1],[1,0,1],[1,1,2]] → answer = 2</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class UniquePaths2Brute {
+    static int[][] g;
+    static int dp(int r, int c) {
+        if (r<0||c<0||g[r][c]==1) return 0;
+        if (r==0&&c==0) return 1;
+        return dp(r-1,c) + dp(r,c-1);
+    }
+    public static void main(String[] args) {
+        g=new int[][]{{0,0,0},{0,1,0},{0,0,0}};
+        System.out.println(dp(2,2)); // 2
+        g=new int[][]{{0,1},{0,0}};
+        System.out.println(dp(1,1)); // 1
+    }
+}`,out:`2
+1`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class UniquePaths2Memo {
+    static int[][] grid, memo;
+    static int dp(int r, int c) {
+        if (r<0||c<0||grid[r][c]==1) return 0;
+        if (r==0&&c==0) return 1;
+        if (memo[r][c]!=-1) return memo[r][c];
+        return memo[r][c]=dp(r-1,c)+dp(r,c-1);
+    }
+    public static void main(String[] args) {
+        grid=new int[][]{{0,0,0},{0,1,0},{0,0,0}};
+        memo=new int[3][3]; Arrays.fill(memo[0],-1);
+        Arrays.fill(memo[1],-1); Arrays.fill(memo[2],-1);
+        System.out.println(dp(2,2)); // 2
+    }
+}`,out:'2'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class UniquePaths2Tab {
+    static int uniquePathsWithObstacles(int[][] obstacleGrid) {
+        int m=obstacleGrid.length, n=obstacleGrid[0].length;
+        if (obstacleGrid[0][0]==1||obstacleGrid[m-1][n-1]==1) return 0;
+        int[][] dp=new int[m][n];
+        // First column — stop at first obstacle
+        for (int r=0; r<m; r++) {
+            if (obstacleGrid[r][0]==1) break;
+            dp[r][0]=1;
+        }
+        // First row — stop at first obstacle
+        for (int c=0; c<n; c++) {
+            if (obstacleGrid[0][c]==1) break;
+            dp[0][c]=1;
+        }
+        for (int r=1; r<m; r++)
+            for (int c=1; c<n; c++)
+                if (obstacleGrid[r][c]!=1)
+                    dp[r][c]=dp[r-1][c]+dp[r][c-1];
+        return dp[m-1][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(uniquePathsWithObstacles(
+            new int[][]{{0,0,0},{0,1,0},{0,0,0}})); // 2
+        System.out.println(uniquePathsWithObstacles(
+            new int[][]{{0,1},{0,0}}));              // 1
+        System.out.println(uniquePathsWithObstacles(
+            new int[][]{{1,0}}));                    // 0 (start blocked)
+    }
+}`,out:`2
+1
+0`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n) ✅',
+   code:`public class UniquePaths2Opt {
+    static int uniquePathsWithObstacles(int[][] grid) {
+        int m=grid.length, n=grid[0].length;
+        if (grid[0][0]==1||grid[m-1][n-1]==1) return 0;
+        int[] dp=new int[n];
+        dp[0]=1;
+        // First row
+        for (int c=1; c<n; c++) dp[c]=(grid[0][c]==1)?0:dp[c-1];
+        for (int r=1; r<m; r++) {
+            if (grid[r][0]==1) dp[0]=0; // obstacle in first col
+            for (int c=1; c<n; c++)
+                dp[c]=(grid[r][c]==1)?0:dp[c]+dp[c-1];
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(uniquePathsWithObstacles(
+            new int[][]{{0,0,0},{0,1,0},{0,0,0}})); // 2
+        System.out.println(uniquePathsWithObstacles(
+            new int[][]{{0,0},{1,0},{0,0}}));        // 1
+    }
+}`,out:`2
+1`},
+ ],
+ mistakes:['First row/column initialization must STOP at the first obstacle — not skip it','Always check if start (0,0) or end (m-1,n-1) is an obstacle — return 0 immediately'],
+ tips:['The obstacle simply makes dp[r][c]=0 at that cell — elegant and clean','In-place modification of the input grid is possible but avoid it in real code (modifies input)']
+},
+
+// ═══════════════════════════════════
+// 3. MINIMUM PATH SUM
+// ═══════════════════════════════════
+{id:'p3',title:'Minimum Path Sum',lc:'LeetCode #64',
+ desc:'Given an m×n grid filled with non-negative numbers, find a path from top-left to bottom-right (only right or down moves) that minimizes the sum of all numbers along the path.',
+ state:'dp[r][c] = minimum cost to reach cell (r, c) from (0, 0)',
+ rec:'dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1])',
+ base:'dp[0][0]=grid[0][0], first row/col are prefix sums',
+ grid:`<div class="p-sub">📊 DP Table for grid [[1,3,1],[1,5,1],[4,2,1]]</div>${gridHTML(
+   [[1,4,5],[2,7,6],[6,8,7]],
+   ['c=0','c=1','c=2'],['r=0','r=1','r=2'],
+   {base:[[0,0]],ans:[[2,2]]}
+ )}<p style="font-size:0.73rem;color:var(--accent3);margin:0.4rem 0;">Min path: 1→3→1→1→1 = 7</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class MinPathBrute {
+    static int[][] grid;
+    static int dp(int r, int c) {
+        if (r==0&&c==0) return grid[0][0];
+        if (r==0) return grid[0][c]+dp(0,c-1);
+        if (c==0) return grid[r][0]+dp(r-1,0);
+        return grid[r][c]+Math.min(dp(r-1,c),dp(r,c-1));
+    }
+    public static void main(String[] args) {
+        grid=new int[][]{{1,3,1},{1,5,1},{4,2,1}};
+        System.out.println(dp(2,2)); // 7
+    }
+}`,out:'7'},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class MinPathMemo {
+    static int[][] grid, memo;
+    static int dp(int r, int c) {
+        if (r==0&&c==0) return grid[0][0];
+        if (r==0) return grid[0][c]+dp(0,c-1);
+        if (c==0) return grid[r][0]+dp(r-1,0);
+        if (memo[r][c]!=-1) return memo[r][c];
+        return memo[r][c]=grid[r][c]+Math.min(dp(r-1,c),dp(r,c-1));
+    }
+    public static void main(String[] args) {
+        grid=new int[][]{{1,3,1},{1,5,1},{4,2,1}};
+        memo=new int[3][3];
+        for(int[]row:memo)Arrays.fill(row,-1);
+        System.out.println(dp(2,2)); // 7
+    }
+}`,out:'7'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class MinPathTab {
+    static int minPathSum(int[][] grid) {
+        int m=grid.length, n=grid[0].length;
+        int[][] dp=new int[m][n];
+        dp[0][0]=grid[0][0];
+        for (int c=1; c<n; c++) dp[0][c]=dp[0][c-1]+grid[0][c]; // first row
+        for (int r=1; r<m; r++) dp[r][0]=dp[r-1][0]+grid[r][0]; // first col
+        for (int r=1; r<m; r++)
+            for (int c=1; c<n; c++)
+                dp[r][c]=grid[r][c]+Math.min(dp[r-1][c],dp[r][c-1]);
+        return dp[m-1][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(minPathSum(new int[][]{{1,3,1},{1,5,1},{4,2,1}})); // 7
+        System.out.println(minPathSum(new int[][]{{1,2,3},{4,5,6}}));         // 12
+        System.out.println(minPathSum(new int[][]{{5}}));                      // 5
+    }
+}`,out:`7
+12
+5`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n) ✅',
+   code:`public class MinPathOpt {
+    static int minPathSum(int[][] grid) {
+        int m=grid.length, n=grid[0].length;
+        int[] dp=new int[n];
+        dp[0]=grid[0][0];
+        for (int c=1; c<n; c++) dp[c]=dp[c-1]+grid[0][c]; // first row
+        for (int r=1; r<m; r++) {
+            dp[0]+=grid[r][0]; // first col: only from above
+            for (int c=1; c<n; c++)
+                dp[c]=grid[r][c]+Math.min(dp[c],dp[c-1]);
+                // dp[c]=old dp[c]=from above, dp[c-1]=from left
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(minPathSum(new int[][]{{1,3,1},{1,5,1},{4,2,1}})); // 7
+        System.out.println(minPathSum(new int[][]{{1,2},{5,6},{1,1}}));        // 8
+    }
+}`,out:`7
+8`},
+ ],
+ mistakes:['First row is prefix sums — not all the same! dp[0][c] = dp[0][c-1] + grid[0][c]','When space-optimizing, dp[c] (before update) = "from above", dp[c-1] (after update) = "from left"'],
+ tips:['Can also solve right-to-left / bottom-to-top — same answer, different traversal order','This problem appears in "dungeon game" variants with negative costs']
+},
+
+// ═══════════════════════════════════
+// 4. TRIANGLE
+// ═══════════════════════════════════
+{id:'p4',title:'Triangle',lc:'LeetCode #120',
+ desc:'Given a triangular array of numbers, find the minimum path sum from top to bottom. At each step, you can move to adjacent numbers in the row below (index i or i+1).',
+ state:'dp[r][c] = minimum sum path reaching triangle[r][c]',
+ rec:'Bottom-up: dp[r][c] = triangle[r][c] + min(dp[r+1][c], dp[r+1][c+1])',
+ base:'Last row of dp = last row of triangle (base cases)',
+ grid:`<div class="p-sub">📊 Bottom-up fill for triangle [[2],[3,4],[6,5,7],[4,1,8,3]]</div>
+<div style="font-family:monospace;font-size:0.8rem;color:var(--accent3);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;margin:0.5rem 0;">
+Row 3 (base): [4, 1, 8, 3]<br>
+Row 2: [6+min(4,1), 5+min(1,8), 7+min(8,3)] = [7, 6, 10]<br>
+Row 1: [3+min(7,6), 4+min(6,10)]             = [9, 10]<br>
+Row 0: [2+min(9,10)]                          = [11] ← answer
+</div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^n)',space:'O(n)',
+   code:`import java.util.List;
+import java.util.Arrays;
+public class TriangleBrute {
+    static List<List<Integer>> tri;
+    static int dp(int r, int c) {
+        if (r==tri.size()-1) return tri.get(r).get(c);
+        return tri.get(r).get(c) +
+               Math.min(dp(r+1,c), dp(r+1,c+1));
+    }
+    public static void main(String[] args) {
+        tri=Arrays.asList(
+            Arrays.asList(2),
+            Arrays.asList(3,4),
+            Arrays.asList(6,5,7),
+            Arrays.asList(4,1,8,3));
+        System.out.println(dp(0,0)); // 11
+    }
+}`,out:'11'},
+  {label:'Memoization',time:'O(n²)',space:'O(n²)',
+   code:`import java.util.*;
+public class TriangleMemo {
+    static List<List<Integer>> tri;
+    static Integer[][] memo;
+    static int dp(int r, int c) {
+        if (r==tri.size()-1) return tri.get(r).get(c);
+        if (memo[r][c]!=null) return memo[r][c];
+        return memo[r][c]=tri.get(r).get(c)+Math.min(dp(r+1,c),dp(r+1,c+1));
+    }
+    public static void main(String[] args) {
+        tri=Arrays.asList(Arrays.asList(2),Arrays.asList(3,4),
+            Arrays.asList(6,5,7),Arrays.asList(4,1,8,3));
+        memo=new Integer[4][4];
+        System.out.println(dp(0,0)); // 11
+        tri=Arrays.asList(Arrays.asList(-10));
+        memo=new Integer[1][1];
+        System.out.println(dp(0,0)); // -10
+    }
+}`,out:`11
+-10`},
+  {label:'Tabulation (Bottom-Up)',time:'O(n²)',space:'O(n²)',
+   code:`import java.util.*;
+public class TriangleTab {
+    static int minimumTotal(List<List<Integer>> triangle) {
+        int n=triangle.size();
+        int[][] dp=new int[n][n];
+        // Start from bottom row
+        for (int c=0; c<n; c++) dp[n-1][c]=triangle.get(n-1).get(c);
+        // Fill upward
+        for (int r=n-2; r>=0; r--)
+            for (int c=0; c<=r; c++)
+                dp[r][c]=triangle.get(r).get(c)+Math.min(dp[r+1][c],dp[r+1][c+1]);
+        return dp[0][0];
+    }
+    public static void main(String[] args) {
+        System.out.println(minimumTotal(Arrays.asList(
+            Arrays.asList(2), Arrays.asList(3,4),
+            Arrays.asList(6,5,7), Arrays.asList(4,1,8,3)))); // 11
+        System.out.println(minimumTotal(Arrays.asList(
+            Arrays.asList(-10)))); // -10
+    }
+}`,out:`11
+-10`},
+  {label:'Space O(n) ✅',time:'O(n²)',space:'O(n)',
+   code:`import java.util.*;
+public class TriangleOpt {
+    static int minimumTotal(List<List<Integer>> triangle) {
+        int n=triangle.size();
+        int[] dp=new int[n];
+        // Copy last row
+        for (int c=0; c<n; c++) dp[c]=triangle.get(n-1).get(c);
+        // Collapse upward row by row
+        for (int r=n-2; r>=0; r--)
+            for (int c=0; c<=r; c++)
+                dp[c]=triangle.get(r).get(c)+Math.min(dp[c],dp[c+1]);
+        return dp[0];
+    }
+    public static void main(String[] args) {
+        System.out.println(minimumTotal(Arrays.asList(
+            Arrays.asList(2),Arrays.asList(3,4),
+            Arrays.asList(6,5,7),Arrays.asList(4,1,8,3)))); // 11
+        System.out.println(minimumTotal(Arrays.asList(
+            Arrays.asList(1),Arrays.asList(2,3),
+            Arrays.asList(4,5,6),Arrays.asList(7,8,9,10)))); // 14
+    }
+}`,out:`11
+14`},
+ ],
+ mistakes:['Bottom-up is easier than top-down here — avoids index boundary checks','dp[c] = min(dp[c], dp[c+1]) uses array in-place — only works going upward (not downward)'],
+ tips:['Bottom-up Triangle DP is a classic interview favorite — the "falling path" insight is key','The O(n) space solution modifies a copy of the last row and collapses upward — very elegant']
+},
+
+// ═══════════════════════════════════
+// 5. DUNGEON GAME
+// ═══════════════════════════════════
+{id:'p5',title:'Dungeon Game',lc:'LeetCode #174',
+ desc:'A knight rescues a princess in an m×n dungeon. Each cell has a value (negative=damage, positive=health). Knight starts with some health and can only move right or down. Find the minimum initial health needed so the knight always has at least 1 HP.',
+ state:'dp[r][c] = minimum health needed when ENTERING cell (r,c) to survive to the end',
+ rec:'dp[r][c] = max(1, min(dp[r+1][c], dp[r][c+1]) - dungeon[r][c])',
+ base:'dp[m-1][n-1] = max(1, 1 - dungeon[m-1][n-1])  (need at least 1 HP at end)',
+ grid:`<div class="p-sub">📊 Fill RIGHT-TO-LEFT, BOTTOM-TO-TOP (reverse direction)</div>
+<div style="font-family:monospace;font-size:0.8rem;color:var(--accent4);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;margin:0.5rem 0;">
+Dungeon: [[-2,-3,3],[-5,-10,1],[10,30,-5]]
+DP (min health needed at each cell):
+  [7, 5, 2]
+  [6,11, 5]
+  [1, 1, 6]
+Answer: dp[0][0] = 7
+</div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class DungeonBrute {
+    static int[][] d;
+    static int dp(int r, int c, int m, int n) {
+        if (r==m||c==n) return Integer.MAX_VALUE;
+        if (r==m-1&&c==n-1) return Math.max(1, 1-d[r][c]);
+        int right=dp(r,c+1,m,n), down=dp(r+1,c,m,n);
+        int need=Math.min(right,down)-d[r][c];
+        return Math.max(1,need);
+    }
+    public static void main(String[] args) {
+        d=new int[][]{{-2,-3,3},{-5,-10,1},{10,30,-5}};
+        System.out.println(dp(0,0,3,3)); // 7
+    }
+}`,out:'7'},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class DungeonMemo {
+    static int[][] d, memo;
+    static int m, n;
+    static int dp(int r, int c) {
+        if (r==m||c==n) return Integer.MAX_VALUE;
+        if (r==m-1&&c==n-1) return Math.max(1,1-d[r][c]);
+        if (memo[r][c]!=0) return memo[r][c];
+        int need=Math.min(dp(r+1,c),dp(r,c+1))-d[r][c];
+        return memo[r][c]=Math.max(1,need);
+    }
+    public static void main(String[] args) {
+        d=new int[][]{{-2,-3,3},{-5,-10,1},{10,30,-5}};
+        m=3; n=3; memo=new int[3][3];
+        System.out.println(dp(0,0)); // 7
+        d=new int[][]{{0,0}}; m=1;n=2; memo=new int[1][2];
+        System.out.println(dp(0,0)); // 1
+    }
+}`,out:`7
+1`},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class DungeonTab {
+    static int calculateMinimumHP(int[][] dungeon) {
+        int m=dungeon.length, n=dungeon[0].length;
+        int[][] dp=new int[m+1][n+1];
+        // Initialize borders with MAX — knight can't go out of bounds
+        for (int r=0; r<=m; r++) dp[r][n]=Integer.MAX_VALUE;
+        for (int c=0; c<=n; c++) dp[m][c]=Integer.MAX_VALUE;
+        dp[m][n-1]=1; dp[m-1][n]=1; // exit sentinel
+        // Fill bottom-right to top-left
+        for (int r=m-1; r>=0; r--)
+            for (int c=n-1; c>=0; c--) {
+                int need=Math.min(dp[r+1][c],dp[r][c+1])-dungeon[r][c];
+                dp[r][c]=Math.max(1,need);
+            }
+        return dp[0][0];
+    }
+    public static void main(String[] args) {
+        System.out.println(calculateMinimumHP(
+            new int[][]{{-2,-3,3},{-5,-10,1},{10,30,-5}})); // 7
+        System.out.println(calculateMinimumHP(new int[][]{{0,0}})); // 1
+        System.out.println(calculateMinimumHP(new int[][]{{-3,5}}));// 4
+    }
+}`,out:`7
+1
+4`},
+  {label:'Space O(n) ✅',time:'O(m×n)',space:'O(n)',
+   code:`public class DungeonOpt {
+    static int calculateMinimumHP(int[][] dungeon) {
+        int m=dungeon.length, n=dungeon[0].length;
+        int[] dp=new int[n+1];
+        java.util.Arrays.fill(dp,Integer.MAX_VALUE);
+        dp[n-1]=1; // only the exit column cell matters
+        for (int r=m-1; r>=0; r--) {
+            int[] next=new int[n+1];
+            next[n]=Integer.MAX_VALUE;
+            for (int c=n-1; c>=0; c--) {
+                int need=Math.min(dp[c],next[c+1])-dungeon[r][c];
+                next[c]=Math.max(1,need);
+            }
+            dp=next;
+        }
+        return dp[0];
+    }
+    public static void main(String[] args) {
+        System.out.println(calculateMinimumHP(
+            new int[][]{{-2,-3,3},{-5,-10,1},{10,30,-5}})); // 7
+    }
+}`,out:'7'},
+ ],
+ mistakes:['Must fill BOTTOM-RIGHT to TOP-LEFT — forward DP cannot determine needed health ahead of time','Always take max(1, need) — knight must have at least 1 HP in every cell','Borders initialized to Integer.MAX_VALUE (not 1) — represents "impossible" out-of-bounds'],
+ tips:['Reverse direction DP is the key insight — interviewers love asking WHY forward DP fails here','Follow-up: "Why can\'t you do this greedily?" — because a healthy start might force damage later']
+},
+
+// ═══════════════════════════════════
+// 6. LCS
+// ═══════════════════════════════════
+{id:'p6',title:'Longest Common Subsequence',lc:'LeetCode #1143',
+ desc:'Given two strings s1 and s2, return the length of their longest common subsequence. A subsequence is a sequence that appears in the same relative order, but not necessarily contiguous.',
+ state:'dp[i][j] = LCS length of s1[0..i-1] and s2[0..j-1]',
+ rec:'if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]  else: max(dp[i-1][j], dp[i][j-1])',
+ base:'dp[0][j]=0 for all j,  dp[i][0]=0 for all i  (empty string LCS=0)',
+ grid:`<div class="p-sub">📊 LCS table for "ABCB" and "BCB"</div>${gridHTML(
+   [[0,0,0,0],[0,0,0,0],[0,1,1,1],[0,1,2,2],[0,1,2,3]],
+   ['""','B','C','B'],['""','A','B','C','B'],
+   {base:[[0,0],[0,1],[0,2],[0,3],[1,0],[2,0],[3,0],[4,0]],ans:[[4,3]]}
+ )}<p style="font-size:0.73rem;color:var(--accent3);margin:0.4rem 0;">LCS = "BCB", length = 3</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class LCSBrute {
+    static int lcs(String s1, String s2, int i, int j) {
+        if (i==0||j==0) return 0;
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return 1+lcs(s1,s2,i-1,j-1);
+        return Math.max(lcs(s1,s2,i-1,j), lcs(s1,s2,i,j-1));
+    }
+    public static void main(String[] args) {
+        String a="ABCB", b="BCB";
+        System.out.println(lcs(a,b,a.length(),b.length())); // 3
+        a="AGGTAB"; b="GXTXAYB";
+        System.out.println(lcs(a,b,a.length(),b.length())); // 4
+    }
+}`,out:`3
+4`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class LCSMemo {
+    static Integer[][] memo;
+    static int lcs(String s1, String s2, int i, int j) {
+        if (i==0||j==0) return 0;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return memo[i][j]=1+lcs(s1,s2,i-1,j-1);
+        return memo[i][j]=Math.max(lcs(s1,s2,i-1,j),lcs(s1,s2,i,j-1));
+    }
+    public static void main(String[] args) {
+        String a="ABCBDAB",b="BDCAB";
+        memo=new Integer[a.length()+1][b.length()+1];
+        System.out.println(lcs(a,b,a.length(),b.length())); // 4
+    }
+}`,out:'4'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class LCSTab {
+    static int longestCommonSubsequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1]; // zeros by default
+        for (int i=1; i<=m; i++)
+            for (int j=1; j<=n; j++)
+                if (s1.charAt(i-1)==s2.charAt(j-1))
+                    dp[i][j]=1+dp[i-1][j-1]; // chars match!
+                else
+                    dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]); // skip one
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubsequence("ABCB","BCB"));     // 3
+        System.out.println(longestCommonSubsequence("ABCBDAB","BDCAB"));// 4
+        System.out.println(longestCommonSubsequence("abc","abc"));       // 3
+        System.out.println(longestCommonSubsequence("abc","def"));       // 0
+    }
+}`,out:`3
+4
+3
+0`},
+  {label:'Space O(n) ✅',time:'O(m×n)',space:'O(n)',
+   code:`public class LCSOpt {
+    static int longestCommonSubsequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[] dp=new int[n+1];
+        for (int i=1; i<=m; i++) {
+            int prev=0; // saves dp[i-1][j-1] before overwrite
+            for (int j=1; j<=n; j++) {
+                int temp=dp[j]; // save before overwrite
+                if (s1.charAt(i-1)==s2.charAt(j-1))
+                    dp[j]=1+prev; // use diagonal (prev = dp[i-1][j-1])
+                else
+                    dp[j]=Math.max(dp[j],dp[j-1]);
+                prev=temp; // prev becomes dp[i-1][j] for next j
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubsequence("ABCBDAB","BDCAB")); // 4
+        System.out.println(longestCommonSubsequence("AGGTAB","GXTXAYB"));// 4
+        System.out.println(longestCommonSubsequence("abc","ac"));         // 2
+    }
+}`,out:`4
+4
+2`},
+ ],
+ mistakes:['LCS vs LCSubstring — LCS does NOT require contiguous characters (uses max for mismatch)','The diagonal "prev" variable in space-optimized version is critical — missing it breaks correctness'],
+ tips:['LCS is the building block for many other DP problems: SCS, Edit Distance, Diff tools','To reconstruct the actual LCS: backtrack through the dp table following match→diagonal, else→max direction']
+},
+
+// ═══════════════════════════════════
+// 7. LONGEST COMMON SUBSTRING
+// ═══════════════════════════════════
+{id:'p7',title:'Longest Common Substring',lc:'Classic Problem',
+ desc:'Given two strings, find the length of their longest common SUBSTRING. Unlike LCS, the substring must be contiguous — characters must appear consecutively in both strings.',
+ state:'dp[i][j] = length of longest common substring ending at s1[i-1] and s2[j-1]',
+ rec:'if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]  else: dp[i][j]=0  (RESET — not contiguous!)',
+ base:'dp[i][0]=0,  dp[0][j]=0',
+ grid:`<div class="p-sub">📊 LCSubstring table for "ABAB" and "BABA"</div>${gridHTML(
+   [[0,0,0,0,0],[0,0,1,0,1],[0,1,0,2,0],[0,0,2,0,3],[0,1,0,3,0]],
+   ['""','B','A','B','A'],['""','A','B','A','B'],
+   {ans:[[4,3]]}
+ )}<p style="font-size:0.73rem;color:var(--accent3);margin:0.4rem 0;">Max value = 3 → longest common substring = "ABA" or "BAB", length 3</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(m²×n)',space:'O(1)',
+   code:`public class LCSubstrBrute {
+    static int longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        for (int i=0; i<m; i++) {
+            for (int j=0; j<n; j++) {
+                int len=0;
+                // Extend as long as chars match
+                while (i+len<m && j+len<n && s1.charAt(i+len)==s2.charAt(j+len))
+                    len++;
+                best=Math.max(best,len);
+            }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA")); // 3
+        System.out.println(longestCommonSubstring("abcde","abfce")); // 2
+    }
+}`,out:`3
+2`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class LCSubstrMemo {
+    static String s1, s2;
+    static int[][] memo;
+    // dp(i,j) = longest common substring ending at s1[i-1] and s2[j-1]
+    static int dp(int i, int j) {
+        if (i==0||j==0) return 0;
+        if (memo[i][j]!=-1) return memo[i][j];
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return memo[i][j]=1+dp(i-1,j-1);
+        return memo[i][j]=0; // reset! not contiguous
+    }
+    public static void main(String[] args) {
+        s1="ABAB"; s2="BABA";
+        int m=s1.length(), n=s2.length();
+        memo=new int[m+1][n+1];
+        for(int[]r:memo)Arrays.fill(r,-1);
+        int best=0;
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                best=Math.max(best,dp(i,j));
+        System.out.println(best); // 3
+    }
+}`,out:'3'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class LCSubstrTab {
+    static int longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1; i<=m; i++)
+            for (int j=1; j<=n; j++) {
+                if (s1.charAt(i-1)==s2.charAt(j-1)) {
+                    dp[i][j]=1+dp[i-1][j-1]; // extend the match
+                    best=Math.max(best,dp[i][j]);
+                }
+                // else dp[i][j]=0 already (reset — not contiguous)
+            }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA")); // 3
+        System.out.println(longestCommonSubstring("abcde","abfce")); // 2
+        System.out.println(longestCommonSubstring("abc","xyz"));    // 0
+        System.out.println(longestCommonSubstring("abcdef","bcdef"));//5
+    }
+}`,out:`3
+2
+0
+5`},
+  {label:'Space O(n) ✅',time:'O(m×n)',space:'O(n)',
+   code:`public class LCSubstrOpt {
+    static int longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        int[] dp=new int[n+1];
+        for (int i=1; i<=m; i++) {
+            int prev=0; // dp[i-1][j-1] before overwrite
+            for (int j=1; j<=n; j++) {
+                int temp=dp[j];
+                if (s1.charAt(i-1)==s2.charAt(j-1)) {
+                    dp[j]=1+prev;
+                    best=Math.max(best,dp[j]);
+                } else {
+                    dp[j]=0; // reset!
+                }
+                prev=temp;
+            }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA")); // 3
+        System.out.println(longestCommonSubstring("GeeksforGeeks","GeeksQuiz")); // 5
+    }
+}`,out:`3
+5`},
+ ],
+ mistakes:['KEY DIFFERENCE from LCS: on mismatch, set dp[i][j]=0 (not max). Forgetting this is the #1 bug','Track "best" separately — answer is max value in entire table, NOT dp[m][n]'],
+ tips:['LCS vs LCSubstring: LCS uses max-of-neighbors on mismatch. LCSubstring resets to 0','Interview follow-up: "Return the actual substring" — track the index where best was found']
+},
+
+// ═══════════════════════════════════
+// 8. EDIT DISTANCE
+// ═══════════════════════════════════
+{id:'p8',title:'Edit Distance (Levenshtein Distance)',lc:'LeetCode #72',
+ desc:'Given two strings word1 and word2, return the minimum number of operations (insert, delete, or replace) to convert word1 into word2.',
+ state:'dp[i][j] = min operations to convert word1[0..i-1] to word2[0..j-1]',
+ rec:'if chars match: dp[i][j]=dp[i-1][j-1]  else: 1+min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1])',
+ base:'dp[i][0]=i (delete i chars),  dp[0][j]=j (insert j chars)',
+ grid:`<div class="p-sub">📊 Edit Distance: "horse" → "ros"</div>${gridHTML(
+   [[0,1,2,3],[1,1,2,3],[2,2,1,2],[3,2,2,2],[4,3,3,2],[5,4,4,3]],
+   ['""','r','o','s'],['""','h','o','r','s','e'],
+   {base:[[0,0],[0,1],[0,2],[0,3],[1,0],[2,0],[3,0],[4,0],[5,0]],ans:[[5,3]]}
+ )}<p style="font-size:0.73rem;color:var(--accent3);margin:0.4rem 0;">Edit Distance = 3: horse→rorse(replace h→r), rorse→rorse(delete r), rorse→ros(delete e? ←no, 3 ops total)</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(3^(m+n))',space:'O(m+n)',
+   code:`public class EditBrute {
+    static int minDistance(String w1, String w2, int i, int j) {
+        if (i==0) return j; // insert j chars
+        if (j==0) return i; // delete i chars
+        if (w1.charAt(i-1)==w2.charAt(j-1))
+            return minDistance(w1,w2,i-1,j-1); // match — no cost
+        return 1+Math.min(
+            minDistance(w1,w2,i-1,j-1), // replace
+            Math.min(
+            minDistance(w1,w2,i-1,j),   // delete from w1
+            minDistance(w1,w2,i,j-1))); // insert into w1
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros",5,3));       // 3
+        System.out.println(minDistance("intention","execution",9,9)); // 5
+    }
+}`,out:`3
+5`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class EditMemo {
+    static Integer[][] memo;
+    static int dp(String w1, String w2, int i, int j) {
+        if (i==0) return j;
+        if (j==0) return i;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (w1.charAt(i-1)==w2.charAt(j-1))
+            return memo[i][j]=dp(w1,w2,i-1,j-1);
+        return memo[i][j]=1+Math.min(dp(w1,w2,i-1,j-1),
+                           Math.min(dp(w1,w2,i-1,j),dp(w1,w2,i,j-1)));
+    }
+    public static void main(String[] args) {
+        String a="horse",b="ros";
+        memo=new Integer[a.length()+1][b.length()+1];
+        System.out.println(dp(a,b,a.length(),b.length())); // 3
+        a="intention"; b="execution";
+        memo=new Integer[a.length()+1][b.length()+1];
+        System.out.println(dp(a,b,a.length(),b.length())); // 5
+    }
+}`,out:`3
+5`},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class EditTab {
+    static int minDistance(String word1, String word2) {
+        int m=word1.length(), n=word2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=0;i<=m;i++) dp[i][0]=i; // delete all of word1
+        for (int j=0;j<=n;j++) dp[0][j]=j; // insert all of word2
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++) {
+                if (word1.charAt(i-1)==word2.charAt(j-1))
+                    dp[i][j]=dp[i-1][j-1]; // match: free!
+                else
+                    dp[i][j]=1+Math.min(dp[i-1][j-1], // replace
+                              Math.min(dp[i-1][j],     // delete
+                                       dp[i][j-1]));   // insert
+            }
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros"));        // 3
+        System.out.println(minDistance("intention","execution")); // 5
+        System.out.println(minDistance("",""));                // 0
+        System.out.println(minDistance("a",""));               // 1
+        System.out.println(minDistance("","b"));               // 1
+    }
+}`,out:`3
+5
+0
+1
+1`},
+  {label:'Space O(n) ✅',time:'O(m×n)',space:'O(n)',
+   code:`public class EditOpt {
+    static int minDistance(String word1, String word2) {
+        int m=word1.length(), n=word2.length();
+        int[] dp=new int[n+1];
+        for (int j=0;j<=n;j++) dp[j]=j; // base: dp[0][j]=j
+        for (int i=1;i<=m;i++) {
+            int prev=dp[0];   // saves dp[i-1][j-1]
+            dp[0]=i;          // base: dp[i][0]=i
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j]; // save before overwrite
+                if (word1.charAt(i-1)==word2.charAt(j-1))
+                    dp[j]=prev; // match: use diagonal
+                else
+                    dp[j]=1+Math.min(prev,Math.min(dp[j],dp[j-1]));
+                    //            replace    delete  insert
+                prev=temp; // prev = dp[i-1][j] for next iteration
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros"));           // 3
+        System.out.println(minDistance("intention","execution")); // 5
+        System.out.println(minDistance("kitten","sitting"));      // 3
+    }
+}`,out:`3
+5
+3`},
+ ],
+ mistakes:['Three operations: replace (diagonal), delete from w1 (up), insert into w1 (left). Mixing them up is common','When chars match: dp[i][j]=dp[i-1][j-1] — NOT dp[i-1][j-1]+1 (match is free!)','Base cases: dp[i][0]=i (delete i chars), dp[0][j]=j (insert j chars)'],
+ tips:['This is used in spell checkers, DNA sequence analysis, and diff tools (git diff)','Replace = change one char. Delete = remove from w1. Insert = add to w1 (= delete from w2)','Follow-up: "Return the actual sequence of operations" — backtrack through the dp table']
+},
+
+]; // end PROBLEMS
+
+// ─── Build all problem cards ─────────────────────────────────
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2^')||a.time.includes('3^')?'r':a.time.startsWith('O(m')||a.time.startsWith('O(n')?'g':'y'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(n)')||a.space.includes('rolling')||a.space.includes('✅')?'g':a.space.includes('m×n')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.grid?`<div style="padding:0.75rem 1.4rem 0;">${p.grid}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

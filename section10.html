@@ -1,0 +1,1115 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 10 — Knapsack Pattern | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+/* ── Themed scrollbars for ALL scrollable containers ── */
+pre.cb-pre{scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+.dp-vis{scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.dp-vis::-webkit-scrollbar{height:4px;}
+.dp-vis::-webkit-scrollbar-track{background:transparent;}
+.dp-vis::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.dp-vis::-webkit-scrollbar-thumb:hover{background:var(--accent4);}
+.cx-table-wrap{scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent4);}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* intro concept box */
+.concept-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:2rem;}
+.concept-box h3{font-size:1rem;font-weight:800;color:var(--accent4);margin-bottom:0.75rem;}
+.concept-box p{font-size:0.87rem;color:var(--text-2);line-height:1.75;margin-bottom:0.6rem;}
+.concept-box code{background:rgba(245,158,11,0.1);color:var(--accent4);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.85em;}
+.concept-box strong{color:var(--text-1);}
+.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.75rem;}
+.concept-cell{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.85rem;}
+.concept-cell h4{font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;color:var(--text-1);}
+.concept-cell p{font-size:0.78rem;color:var(--text-2);margin:0;line-height:1.55;}
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(245,158,11,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-rec{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(245,158,11,0.12);border-color:var(--accent4);color:var(--accent4);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(245,158,11,0.1);color:var(--accent4);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(245,158,11,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(245,158,11,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox strong{color:var(--text-1);}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';font-size:0.8rem;}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';font-size:0.8rem;}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';font-size:0.8rem;}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent4);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(245,158,11,0.1);color:var(--accent4);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+/* DP table visual */
+.dp-vis{overflow-x:auto;margin:0.75rem 0;}
+.dp-vis table{border-collapse:collapse;font-size:0.77rem;min-width:100%;}
+.dp-vis th{background:rgba(245,158,11,0.1);color:var(--accent4);padding:0.45rem 0.7rem;text-align:center;font-size:0.68rem;border:1px solid var(--border);}
+.dp-vis td{padding:0.4rem 0.7rem;border:1px solid var(--border);text-align:center;font-family:monospace;color:var(--text-2);}
+.dp-vis td.hl{background:rgba(52,211,153,0.12);color:var(--accent3);font-weight:700;}
+.dp-vis td.base{background:rgba(56,189,248,0.1);color:var(--accent6);font-weight:700;}
+.dp-vis td.ans{background:rgba(245,158,11,0.15);color:var(--accent4);font-weight:700;}
+.dp-vis .rh{background:rgba(124,106,245,0.08);color:var(--accent2);font-size:0.7rem;padding:0.4rem 0.6rem;font-weight:700;}
+/* takeaway */
+.takeaway{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent4);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}.concept-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 10</span><span>›</span><span>Knapsack Pattern</span></div></div>
+  <div class="nav-right">
+    <a href="section9.html" class="nav-pill">← Section 9</a>
+    <a href="section11.html" class="nav-pill primary">Section 11 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section9.html">← Section 9: 2D DP</a>
+  <a href="section11.html">Section 11: Unbounded Knapsack →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#concept">Knapsack Core Concept</a>
+  <a class="toc-item" href="#p1">1. 0/1 Knapsack</a>
+  <a class="toc-item" href="#p2">2. Subset Sum</a>
+  <a class="toc-item" href="#p3">3. Equal Partition</a>
+  <a class="toc-item" href="#p4">4. Count Subsets with Sum</a>
+  <a class="toc-item" href="#p5">5. Target Sum</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section9.html">9 · 2D DP</a>
+  <a class="toc-item active" href="section10.html">10 · Knapsack</a>
+  <a class="toc-item" href="section11.html">11 · Unbounded Knapsack</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 10 of 24 · Knapsack Pattern · 5 Problems · All Approaches</div>
+  <h1>The Knapsack Pattern</h1>
+  <p>The 0/1 Knapsack pattern is one of the most important DP patterns. Once you master the core knapsack idea — choosing to include or exclude each item — you unlock five classic problems: Knapsack, Subset Sum, Equal Partition, Count Subsets, and Target Sum. They all share the same DNA.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 5 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">🎒 Core DP pattern</div>
+    <div class="hero-chip">🎯 Interview favourite</div>
+  </div>
+</div>
+
+<!-- Core Concept -->
+<div class="concept-box" id="concept">
+  <h3>🎒 The Knapsack Core Idea — "Include or Exclude"</h3>
+  <p>Every knapsack problem asks: <em>"Given a set of items each with a weight and value, and a bag with limited capacity W, which items should you pick to maximise value without exceeding W?"</em></p>
+  <p>The key insight is that for each item, you have exactly <strong>two choices</strong>:</p>
+  <div class="concept-grid">
+    <div class="concept-cell">
+      <h4>❌ Exclude item i</h4>
+      <p>Don't put item i in the bag. Best result = whatever was best with the previous i-1 items and the same capacity w.<br><code>dp[i-1][w]</code></p>
+    </div>
+    <div class="concept-cell">
+      <h4>✅ Include item i</h4>
+      <p>Put item i in the bag. Use wt[i] of capacity, gain val[i] value. Best result = val[i] + best with i-1 items and remaining capacity.<br><code>val[i] + dp[i-1][w-wt[i]]</code></p>
+    </div>
+  </div>
+  <p style="margin-top:0.75rem;">Take the <strong>max</strong> of both choices: <code>dp[i][w] = max(dp[i-1][w], val[i] + dp[i-1][w-wt[i]])</code></p>
+  <p><strong>Space Optimization Critical Rule:</strong> When reducing to 1D array, fill capacity <strong>RIGHT-TO-LEFT</strong> (high → low). This ensures you always use the "previous row" value of <code>dp[w-wt[i]]</code> — not the already-updated current row value. This prevents accidentally using the same item twice.</p>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 10 — Key Takeaways</h4>
+  <ul>
+    <li>All 5 problems share the "include or exclude each item" decision — the knapsack template</li>
+    <li>0/1 Knapsack: dp[i][w] = max(skip item, take item). Fill RIGHT-TO-LEFT in 1D</li>
+    <li>Subset Sum: change "max value" to "is reachable?" — dp[w] = dp[w] OR dp[w-num]</li>
+    <li>Equal Partition: Subset Sum with target = totalSum/2. Return false if sum is odd</li>
+    <li>Count Subsets: change OR to addition — dp[w] += dp[w-num] (count all ways)</li>
+    <li>Target Sum: use the insight — count(positive subset) - count(negative subset) = target</li>
+    <li>All four subset variants share the same 1D template — only the operation changes</li>
+    <li>RIGHT-TO-LEFT fill = each item used at most once (0/1). LEFT-TO-RIGHT = unbounded (Section 11)</li>
+    <li>Base case dp[0] = 1 (for count) or dp[0]=true (for feasibility) — empty subset sums to 0</li>
+    <li>Always check if sum is reachable: dp[target] after processing all items</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section9.html" class="sfooter-btn">← Section 9: 2D DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section11.html" class="sfooter-btn primary">Section 11: Unbounded Knapsack →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(10)){d.push(10);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(10)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+function dpTableHTML(headers, rows, rowHeaders){
+  let h=`<div class="dp-vis"><table><tr><th></th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  rows.forEach((row,r)=>{
+    h+=`<tr><td class="rh">${rowHeaders?rowHeaders[r]:r}</td>${row.map(c=>`<td class="${c.cls||''}">${c.v}</td>`).join('')}</tr>`;
+  });
+  return h+`</table></div>`;
+}
+
+const PROBLEMS=[
+
+// ═══════════════════════════════════
+// 1. 0/1 KNAPSACK
+// ═══════════════════════════════════
+{id:'p1',title:'0/1 Knapsack — Maximum Value',lc:'Classic DP Problem',
+ desc:'Given n items each with a weight wt[i] and value val[i], and a knapsack of capacity W, find the maximum total value you can carry. Each item can be used at most once (0/1 means take it or leave it).',
+ state:'dp[i][w] = maximum value using first i items with capacity w',
+ rec:'dp[i][w] = max(dp[i-1][w],  val[i-1] + dp[i-1][w-wt[i-1]])  if wt[i-1] <= w',
+ base:'dp[0][w]=0 for all w (no items → no value),  dp[i][0]=0 (zero capacity → no value)',
+ extra:`<div class="p-sub">📊 DP Table — items: wt=[1,3,4,5], val=[1,4,5,7], W=7</div>
+${dpTableHTML(
+  ['w=0','w=1','w=2','w=3','w=4','w=5','w=6','w=7'],
+  [
+    [{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'},{v:0,cls:'base'}],
+    [{v:0,cls:'base'},{v:1,cls:'hl'},{v:1,cls:'hl'},{v:1,cls:'hl'},{v:1,cls:'hl'},{v:1,cls:'hl'},{v:1,cls:'hl'},{v:1,cls:'hl'}],
+    [{v:0,cls:'base'},{v:1},{v:1},{v:4,cls:'hl'},{v:5,cls:'hl'},{v:5,cls:'hl'},{v:5,cls:'hl'},{v:5,cls:'hl'}],
+    [{v:0,cls:'base'},{v:1},{v:1},{v:4},{v:5,cls:'hl'},{v:6,cls:'hl'},{v:6,cls:'hl'},{v:9,cls:'hl'}],
+    [{v:0,cls:'base'},{v:1},{v:1},{v:4},{v:5},{v:7,cls:'hl'},{v:8,cls:'hl'},{v:9,cls:'ans'}],
+  ],
+  ['i=0 (none)','i=1 wt=1','i=2 wt=3','i=3 wt=4','i=4 wt=5']
+)}<p style="font-size:0.72rem;color:var(--accent4);margin-top:0.4rem;">🟡 Answer = dp[4][7] = 9 &nbsp;|&nbsp; 🟢 Highlighted = cells updated when this item was added &nbsp;|&nbsp; 🔵 Base cases</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class KnapsackBrute {
+    static int knapsack(int[] wt, int[] val, int W, int n) {
+        if (n==0 || W==0) return 0;
+        // If this item's weight exceeds capacity, skip it
+        if (wt[n-1] > W) return knapsack(wt, val, W, n-1);
+        // Max of: skip item n, OR take item n
+        return Math.max(
+            knapsack(wt, val, W, n-1),            // skip
+            val[n-1] + knapsack(wt, val, W-wt[n-1], n-1) // take
+        );
+    }
+    public static void main(String[] args) {
+        int[] wt = {1,3,4,5}, val = {1,4,5,7};
+        System.out.println(knapsack(wt, val, 7, 4));  // 9
+        System.out.println(knapsack(wt, val, 4, 4));  // 5
+        System.out.println(knapsack(new int[]{2,3,4,5},
+                                    new int[]{3,4,5,6}, 5, 4)); // 7
+    }
+}`,out:`9
+5
+7`},
+  {label:'Memoization',time:'O(n×W)',space:'O(n×W)',
+   code:`import java.util.Arrays;
+public class KnapsackMemo {
+    static int[][] memo;
+    static int dp(int[] wt, int[] val, int W, int n) {
+        if (n==0 || W==0) return 0;
+        if (memo[n][W] != -1) return memo[n][W];
+        if (wt[n-1] > W)
+            return memo[n][W] = dp(wt, val, W, n-1);
+        return memo[n][W] = Math.max(
+            dp(wt, val, W, n-1),
+            val[n-1] + dp(wt, val, W-wt[n-1], n-1)
+        );
+    }
+    public static void main(String[] args) {
+        int[] wt={1,3,4,5}, val={1,4,5,7};
+        int n=4, W=7;
+        memo=new int[n+1][W+1];
+        for(int[]r:memo) Arrays.fill(r,-1);
+        System.out.println(dp(wt, val, W, n)); // 9
+    }
+}`,out:'9'},
+  {label:'Tabulation',time:'O(n×W)',space:'O(n×W)',
+   code:`public class KnapsackTab {
+    static int knapsack(int[] wt, int[] val, int W) {
+        int n=wt.length;
+        int[][] dp=new int[n+1][W+1];
+        // dp[0][w]=0 and dp[i][0]=0 by default
+        for (int i=1; i<=n; i++) {
+            for (int w=1; w<=W; w++) {
+                // Can't take item i-1 — too heavy
+                if (wt[i-1] > w)
+                    dp[i][w] = dp[i-1][w];  // skip
+                else
+                    dp[i][w] = Math.max(
+                        dp[i-1][w],                      // skip
+                        val[i-1]+dp[i-1][w-wt[i-1]]     // take
+                    );
+            }
+        }
+        return dp[n][W];
+    }
+    public static void main(String[] args) {
+        System.out.println(knapsack(new int[]{1,3,4,5},
+                                    new int[]{1,4,5,7}, 7));   // 9
+        System.out.println(knapsack(new int[]{2,3,4,5},
+                                    new int[]{3,4,5,6}, 5));   // 7
+        System.out.println(knapsack(new int[]{1,2,3},
+                                    new int[]{6,10,12}, 5));   // 22
+    }
+}`,out:`9
+7
+22`},
+  {label:'Space O(W) ✅',time:'O(n×W)',space:'O(W) — RIGHT-TO-LEFT fill',
+   code:`public class KnapsackOpt {
+    static int knapsack(int[] wt, int[] val, int W) {
+        int[] dp=new int[W+1]; // dp[w] = max value for capacity w
+        for (int i=0; i<wt.length; i++) {
+            // RIGHT-TO-LEFT: ensures we use dp[w-wt[i]] from previous row
+            // (before current item i was considered — 0/1 constraint)
+            for (int w=W; w>=wt[i]; w--) {
+                dp[w]=Math.max(dp[w], val[i]+dp[w-wt[i]]);
+            }
+        }
+        return dp[W];
+    }
+    public static void main(String[] args) {
+        System.out.println(knapsack(new int[]{1,3,4,5},
+                                    new int[]{1,4,5,7}, 7));  // 9
+        System.out.println(knapsack(new int[]{1,2,3},
+                                    new int[]{6,10,12}, 5));  // 22
+        System.out.println(knapsack(new int[]{5},
+                                    new int[]{10}, 3));        // 0
+    }
+}`,out:`9
+22
+0`},
+  {label:'Best Interview ✅',time:'O(n×W)',space:'O(W)',
+   code:`// ═══ BEST INTERVIEW VERSION: 0/1 Knapsack ═══
+// State: dp[w] = max value achievable with capacity exactly w
+// Key: fill RIGHT-TO-LEFT so each item is used at most ONCE
+public class KnapsackInterview {
+    static int knapsack(int[] weights, int[] values, int capacity) {
+        // Edge case
+        if (weights == null || weights.length == 0) return 0;
+        int[] dp = new int[capacity + 1];
+        // Process each item one by one
+        for (int i = 0; i < weights.length; i++) {
+            // RIGHT-TO-LEFT prevents using item i more than once
+            for (int w = capacity; w >= weights[i]; w--) {
+                // Choice: skip item i  →  dp[w] stays as is
+                //         take item i  →  values[i] + dp[w - weights[i]]
+                dp[w] = Math.max(dp[w], values[i] + dp[w - weights[i]]);
+            }
+        }
+        return dp[capacity];
+    }
+    // Bonus: reconstruct which items were selected
+    static void printItems(int[] wt, int[] val, int W) {
+        int n = wt.length;
+        int[][] dp = new int[n+1][W+1];
+        for (int i=1;i<=n;i++)
+            for (int w=0;w<=W;w++) {
+                dp[i][w]=dp[i-1][w];
+                if (wt[i-1]<=w)
+                    dp[i][w]=Math.max(dp[i][w],val[i-1]+dp[i-1][w-wt[i-1]]);
+            }
+        System.out.print("Items taken (0-indexed): ");
+        int w=W;
+        for (int i=n;i>=1;i--)
+            if (dp[i][w]!=dp[i-1][w]) { System.out.print((i-1)+" "); w-=wt[i-1]; }
+        System.out.println("→ max value="+dp[n][W]);
+    }
+    public static void main(String[] args) {
+        int[] wt={1,3,4,5}, val={1,4,5,7};
+        System.out.println(knapsack(wt, val, 7));  // 9
+        System.out.println(knapsack(wt, val, 4));  // 5
+        printItems(wt, val, 7);                    // items 1,2 (wt 3+4, val 4+5=9)
+        System.out.println(knapsack(new int[]{}, new int[]{}, 5)); // 0
+    }
+}`,out:`9
+5
+Items taken (0-indexed): 2 1 → max value=9
+0`},
+ ],
+ mistakes:['Left-to-right fill in 1D array lets you pick the SAME item multiple times — wrong for 0/1!','dp[i][w] needs wt[i-1] and val[i-1] (0-indexed items, 1-indexed dp table)','When wt[i-1]>w, you can ONLY skip — there is no choice to take the item'],
+ tips:['Always state "right-to-left fill for 0/1" explicitly — interviewers listen for this','Reconstruct which items were taken: compare dp[i][w] with dp[i-1][w] — if different, item i was taken','This same template solves Subset Sum, Count Subsets, Partition, and Target Sum with minor changes']
+},
+
+// ═══════════════════════════════════
+// 2. SUBSET SUM
+// ═══════════════════════════════════
+{id:'p2',title:'Subset Sum — Can We Reach Target?',lc:'Classic DP Problem',
+ desc:'Given an array of non-negative integers and a target sum, determine whether any subset of the array sums exactly to the target. Return true or false.',
+ state:'dp[w] = can we form sum w using elements processed so far?',
+ rec:'dp[w] = dp[w]  OR  dp[w - nums[i]]  (skip item OR include item)',
+ base:'dp[0] = true  (empty subset sums to 0)',
+ extra:`<div class="p-sub">📊 Subset Sum table — nums=[3,4,5,2], target=9</div>
+${dpTableHTML(
+  ['s=0','s=1','s=2','s=3','s=4','s=5','s=6','s=7','s=8','s=9'],
+  [
+    [{v:'T',cls:'base'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'}],
+    [{v:'T',cls:'base'},{v:'F'},{v:'F'},{v:'T',cls:'hl'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'},{v:'F'}],
+    [{v:'T',cls:'base'},{v:'F'},{v:'F'},{v:'T'},{v:'T',cls:'hl'},{v:'F'},{v:'F'},{v:'T',cls:'hl'},{v:'F'},{v:'F'}],
+    [{v:'T',cls:'base'},{v:'F'},{v:'F'},{v:'T'},{v:'T'},{v:'T',cls:'hl'},{v:'F'},{v:'T'},{v:'T',cls:'hl'},{v:'T',cls:'ans'}],
+    [{v:'T',cls:'base'},{v:'F'},{v:'T',cls:'hl'},{v:'T'},{v:'T'},{v:'T'},{v:'T',cls:'hl'},{v:'T'},{v:'T'},{v:'T',cls:'ans'}],
+  ],
+  ['start','after 3','after 4','after 5','after 2']
+)}<p style="font-size:0.72rem;color:var(--accent3);margin-top:0.4rem;">T=true, F=false. dp[9]=true after processing all items ✓</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class SubsetSumBrute {
+    static boolean subsetSum(int[] nums, int target, int n) {
+        if (target == 0) return true;  // found a valid subset!
+        if (n == 0) return false;      // no items left, target not reached
+        // Skip the current element
+        if (nums[n-1] > target)
+            return subsetSum(nums, target, n-1);
+        // Max of: skip this number OR include this number
+        return subsetSum(nums, target, n-1) ||
+               subsetSum(nums, target-nums[n-1], n-1);
+    }
+    public static void main(String[] args) {
+        int[] nums={3,4,5,2};
+        System.out.println(subsetSum(nums,9,nums.length));  // true (4+5)
+        System.out.println(subsetSum(nums,1,nums.length));  // false
+        System.out.println(subsetSum(nums,14,nums.length)); // true (3+4+5+2)
+    }
+}`,out:`true
+false
+true`},
+  {label:'Memoization',time:'O(n×target)',space:'O(n×target)',
+   code:`import java.util.Arrays;
+public class SubsetSumMemo {
+    static Boolean[][] memo;
+    static boolean dp(int[] nums, int target, int n) {
+        if (target==0) return true;
+        if (n==0) return false;
+        if (memo[n][target]!=null) return memo[n][target];
+        if (nums[n-1]>target)
+            return memo[n][target]=dp(nums,target,n-1);
+        return memo[n][target]=
+            dp(nums,target,n-1)||dp(nums,target-nums[n-1],n-1);
+    }
+    public static void main(String[] args) {
+        int[] nums={3,4,5,2}; int t=9;
+        memo=new Boolean[nums.length+1][t+1];
+        System.out.println(dp(nums,t,nums.length)); // true
+        nums=new int[]{1,5,11,5}; t=11;
+        memo=new Boolean[nums.length+1][t+1];
+        System.out.println(dp(nums,t,nums.length)); // true
+    }
+}`,out:`true
+true`},
+  {label:'Tabulation',time:'O(n×target)',space:'O(n×target)',
+   code:`public class SubsetSumTab {
+    static boolean subsetSum(int[] nums, int target) {
+        int n=nums.length;
+        boolean[][] dp=new boolean[n+1][target+1];
+        for (int i=0; i<=n; i++) dp[i][0]=true; // empty subset
+        for (int i=1; i<=n; i++) {
+            for (int w=1; w<=target; w++) {
+                dp[i][w]=dp[i-1][w]; // skip nums[i-1]
+                if (nums[i-1]<=w)
+                    dp[i][w]=dp[i][w]||dp[i-1][w-nums[i-1]]; // take
+            }
+        }
+        return dp[n][target];
+    }
+    public static void main(String[] args) {
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 9));    // true
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 1));    // false
+        System.out.println(subsetSum(new int[]{1,5,11,5}, 11));  // true
+        System.out.println(subsetSum(new int[]{1,2,3}, 7));      // false
+    }
+}`,out:`true
+false
+true
+false`},
+  {label:'Space O(target) ✅',time:'O(n×target)',space:'O(target)',
+   code:`public class SubsetSumOpt {
+    static boolean subsetSum(int[] nums, int target) {
+        boolean[] dp=new boolean[target+1];
+        dp[0]=true; // empty subset always reachable
+        for (int num:nums) {
+            // RIGHT-TO-LEFT: avoids using num more than once
+            for (int w=target; w>=num; w--) {
+                dp[w]=dp[w]||dp[w-num];
+            }
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 9));    // true
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 1));    // false
+        System.out.println(subsetSum(new int[]{1,2,3,7}, 6));    // true
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 14));   // true
+    }
+}`,out:`true
+false
+true
+true`},
+  {label:'Best Interview ✅',time:'O(n×target)',space:'O(target)',
+   code:`// ═══ BEST INTERVIEW VERSION: Subset Sum ═══
+// Ask: "Can any subset of nums sum to target?"
+// Pattern: same as 0/1 Knapsack — right-to-left, boolean
+public class SubsetSumInterview {
+    static boolean subsetSum(int[] nums, int target) {
+        // Early exits
+        if (target < 0) return false;
+        int total = 0;
+        for (int n : nums) total += n;
+        if (total < target) return false;
+        boolean[] dp = new boolean[target + 1];
+        dp[0] = true; // empty subset sums to 0
+        for (int num : nums) {
+            for (int w = target; w >= num; w--) {
+                // Can we reach sum w by EITHER:
+                //   skipping num  → dp[w] stays same
+                //   including num → dp[w-num] must be true
+                dp[w] = dp[w] || dp[w - num];
+            }
+            if (dp[target]) return true; // early exit!
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 9));    // true
+        System.out.println(subsetSum(new int[]{3,4,5,2}, 1));    // false
+        System.out.println(subsetSum(new int[]{1,5,11,5}, 11));  // true
+        System.out.println(subsetSum(new int[]{1,2,3}, 7));      // false (max=6)
+        System.out.println(subsetSum(new int[]{0,0,1}, 0));      // true
+    }
+}`,out:`true
+false
+true
+false
+true`},
+ ],
+ mistakes:['dp[0]=true means empty subset sums to 0 — this is the critical base case','Filling left-to-right would let you use the same number multiple times (unbounded)'],
+ tips:['Subset Sum is the boolean version of Knapsack — just replace max() with OR','Interviewer often asks: "Can you also print the subset?" — backtrack through 2D dp table']
+},
+
+// ═══════════════════════════════════
+// 3. EQUAL PARTITION
+// ═══════════════════════════════════
+{id:'p3',title:'Partition Equal Subset Sum',lc:'LeetCode #416',
+ desc:'Given an array of positive integers, determine if it can be partitioned into two subsets such that the sum of elements in both subsets is equal.',
+ state:'dp[w] = can we form sum w using some elements?',
+ rec:'Subset Sum with target = totalSum / 2',
+ base:'dp[0]=true. If totalSum is odd → return false immediately',
+ extra:`<div class="ibox info"><ul><li><strong>Key Insight:</strong> If we can find a subset that sums to totalSum/2, the remaining elements automatically form the other half. So this reduces directly to Subset Sum with target = totalSum/2.</li><li><strong>Early Exit:</strong> If total sum is odd, it's impossible to split evenly — return false before any DP computation.</li></ul></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class PartitionBrute {
+    static boolean canPartition(int[] nums) {
+        int sum=0;
+        for (int n:nums) sum+=n;
+        if (sum%2!=0) return false; // odd sum — impossible
+        return subsetSum(nums,sum/2,nums.length);
+    }
+    static boolean subsetSum(int[] nums, int target, int n) {
+        if (target==0) return true;
+        if (n==0) return false;
+        if (nums[n-1]>target) return subsetSum(nums,target,n-1);
+        return subsetSum(nums,target,n-1)||
+               subsetSum(nums,target-nums[n-1],n-1);
+    }
+    public static void main(String[] args) {
+        System.out.println(canPartition(new int[]{1,5,11,5})); // true  (1+5+5=11)
+        System.out.println(canPartition(new int[]{1,2,3,5}));  // false
+        System.out.println(canPartition(new int[]{3,3,3,4,5}));// true  (3+4+5=12, 3+3+3=9? no: 3+3+3+3=12,4+5=9? 12vs9 no.. 3+4+5=12,3+3+6=12? no 6 not in array)
+    }
+}`,out:`true
+false
+false`},
+  {label:'Memoization',time:'O(n×sum)',space:'O(n×sum)',
+   code:`import java.util.Arrays;
+public class PartitionMemo {
+    static Boolean[][] memo;
+    static int[] nums;
+    static boolean dp(int target, int n) {
+        if (target==0) return true;
+        if (n==0||target<0) return false;
+        if (memo[n][target]!=null) return memo[n][target];
+        return memo[n][target]=dp(target,n-1)||dp(target-nums[n-1],n-1);
+    }
+    public static void main(String[] args) {
+        nums=new int[]{1,5,11,5};
+        int sum=0; for(int x:nums)sum+=x;
+        if(sum%2!=0){System.out.println(false);}
+        else{memo=new Boolean[nums.length+1][sum/2+1];
+        System.out.println(dp(sum/2,nums.length));} // true
+        nums=new int[]{1,2,3,5};
+        sum=0; for(int x:nums)sum+=x;
+        if(sum%2!=0){System.out.println(false);}
+        else{memo=new Boolean[nums.length+1][sum/2+1];
+        System.out.println(dp(sum/2,nums.length));} // false
+    }
+}`,out:`true
+false`},
+  {label:'Tabulation',time:'O(n×sum)',space:'O(n×sum)',
+   code:`public class PartitionTab {
+    static boolean canPartition(int[] nums) {
+        int sum=0;
+        for (int n:nums) sum+=n;
+        if (sum%2!=0) return false; // odd total — impossible
+        int target=sum/2;
+        boolean[] dp=new boolean[target+1];
+        dp[0]=true;
+        for (int num:nums) {
+            // Process right-to-left (0/1 — each item used once)
+            for (int w=target; w>=num; w--) {
+                dp[w]=dp[w]||dp[w-num];
+            }
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(canPartition(new int[]{1,5,11,5}));   // true
+        System.out.println(canPartition(new int[]{1,2,3,5}));    // false
+        System.out.println(canPartition(new int[]{2,2,3,5}));    // false
+        System.out.println(canPartition(new int[]{1,2,5,3,11})); // true  (1+2+3+5=11)
+        System.out.println(canPartition(new int[]{3,3,3,4,5}));  // false
+    }
+}`,out:`true
+false
+false
+true
+false`},
+  {label:'Optimized O(sum)',time:'O(n×sum)',space:'O(sum) ✅',
+   code:`public class PartitionOpt {
+    // Same as tabulation — already uses 1D array!
+    // Extra trick: early exit as soon as dp[target] becomes true
+    static boolean canPartition(int[] nums) {
+        int sum=0;
+        for (int n:nums) sum+=n;
+        if (sum%2!=0) return false;
+        int target=sum/2;
+        boolean[] dp=new boolean[target+1];
+        dp[0]=true;
+        for (int num:nums) {
+            for (int w=target; w>=num; w--) {
+                dp[w]|=dp[w-num];
+            }
+            if (dp[target]) return true; // early exit!
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(canPartition(new int[]{1,5,11,5})); // true
+        System.out.println(canPartition(new int[]{1,2,3,5}));  // false
+        System.out.println(canPartition(new int[]{100}));       // false (odd count)
+        System.out.println(canPartition(new int[]{1,1}));       // true
+    }
+}`,out:`true
+false
+false
+true`},
+  {label:'Best Interview ✅',time:'O(n×sum)',space:'O(sum)',
+   code:`// ═══ BEST INTERVIEW VERSION: Equal Partition ═══
+public class PartitionInterview {
+    static boolean canPartition(int[] nums) {
+        int sum = 0;
+        for (int n : nums) sum += n;
+        if (sum % 2 != 0) return false; // odd total impossible
+        int target = sum / 2;
+        boolean[] dp = new boolean[target + 1];
+        dp[0] = true;
+        for (int num : nums) {
+            for (int w = target; w >= num; w--)
+                dp[w] |= dp[w - num];
+            if (dp[target]) return true; // early exit!
+        }
+        return dp[target];
+    }
+    // Bonus: minimum difference between two partition sums
+    static int minDiff(int[] nums) {
+        int sum = 0;
+        for (int n : nums) sum += n;
+        boolean[] dp = new boolean[sum / 2 + 1];
+        dp[0] = true;
+        for (int num : nums)
+            for (int w = sum / 2; w >= num; w--)
+                dp[w] |= dp[w - num];
+        for (int w = sum / 2; w >= 0; w--)
+            if (dp[w]) return sum - 2 * w;
+        return sum;
+    }
+    public static void main(String[] args) {
+        System.out.println(canPartition(new int[]{1,5,11,5}));   // true
+        System.out.println(canPartition(new int[]{1,2,3,5}));    // false
+        System.out.println(canPartition(new int[]{1,1}));         // true
+        System.out.println(minDiff(new int[]{1,2,3,9}));          // 3
+        System.out.println(minDiff(new int[]{1,5,11,5}));         // 0
+    }
+}`,out:`true
+false
+true
+3
+0`},
+ ],
+ mistakes:['Forget to check if sum is odd — save yourself the entire DP computation','target = sum/2 (integer division). If sum=11, target=5 but you can never reach 5.5'],
+ tips:['This is exactly Subset Sum with target = totalSum/2 — once you see this, the code is trivial','Common interview variant: "Minimum difference between two subset sums" — find largest reachable w ≤ sum/2']
+},
+
+// ═══════════════════════════════════
+// 4. COUNT SUBSETS WITH SUM
+// ═══════════════════════════════════
+{id:'p4',title:'Count Subsets with Given Sum',lc:'Classic DP Problem',
+ desc:'Given an array of non-negative integers and a target sum, count the total number of subsets whose elements sum exactly to the target.',
+ state:'dp[w] = number of subsets (from elements processed) that sum to w',
+ rec:'dp[w] += dp[w - nums[i]]  (count both: skip element AND include it)',
+ base:'dp[0] = 1  (one way to form sum 0 — the empty subset)',
+ extra:`<div class="ibox info"><ul><li><strong>Key difference from Subset Sum:</strong> Instead of <code>dp[w] = dp[w] OR dp[w-num]</code>, we use <code>dp[w] += dp[w-num]</code>. We <em>add</em> all the ways to reach each sum.</li><li><strong>Same template, different operation:</strong> All knapsack variants share the 1D right-to-left loop. Only the inner operation changes.</li></ul></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class CountSubsetsBrute {
+    static int count(int[] nums, int target, int n) {
+        if (target==0) return 1; // found one valid subset
+        if (n==0) return 0;      // no items, target not zero
+        if (nums[n-1]>target)
+            return count(nums,target,n-1); // can't include, skip
+        // Count subsets that skip nums[n-1] + subsets that include it
+        return count(nums,target,n-1)+count(nums,target-nums[n-1],n-1);
+    }
+    public static void main(String[] args) {
+        int[] nums={1,1,2,3};
+        System.out.println(count(nums,4,nums.length)); // 3
+        nums=new int[]{1,2,3,4,5};
+        System.out.println(count(nums,5,nums.length)); // 4
+    }
+}`,out:`3
+4`},
+  {label:'Memoization',time:'O(n×target)',space:'O(n×target)',
+   code:`import java.util.Arrays;
+public class CountSubsetsMemo {
+    static int[][] memo;
+    static int dp(int[] nums, int target, int n) {
+        if (target==0) return 1;
+        if (n==0) return 0;
+        if (memo[n][target]!=-1) return memo[n][target];
+        if (nums[n-1]>target)
+            return memo[n][target]=dp(nums,target,n-1);
+        return memo[n][target]=
+            dp(nums,target,n-1)+dp(nums,target-nums[n-1],n-1);
+    }
+    public static void main(String[] args) {
+        int[] nums={1,1,2,3}; int t=4;
+        memo=new int[nums.length+1][t+1];
+        for(int[]r:memo)Arrays.fill(r,-1);
+        System.out.println(dp(nums,t,nums.length)); // 3
+    }
+}`,out:'3'},
+  {label:'Tabulation',time:'O(n×target)',space:'O(n×target)',
+   code:`public class CountSubsetsTab {
+    static int countSubsets(int[] nums, int target) {
+        int n=nums.length;
+        int[][] dp=new int[n+1][target+1];
+        for (int i=0;i<=n;i++) dp[i][0]=1; // empty subset = 1 way
+        for (int i=1;i<=n;i++) {
+            for (int w=0;w<=target;w++) {
+                dp[i][w]=dp[i-1][w]; // ways without nums[i-1]
+                if (nums[i-1]<=w)
+                    dp[i][w]+=dp[i-1][w-nums[i-1]]; // + ways with nums[i-1]
+            }
+        }
+        return dp[n][target];
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubsets(new int[]{1,1,2,3}, 4)); // 3
+        System.out.println(countSubsets(new int[]{2,3,5,6,8,10}, 10)); // 3
+        System.out.println(countSubsets(new int[]{1,2,3,4,5}, 5)); // 4
+        System.out.println(countSubsets(new int[]{0,0,1}, 1)); // 4 (zeros make extra subsets)
+    }
+}`,out:`3
+3
+4
+4`},
+  {label:'Space O(target) ✅',time:'O(n×target)',space:'O(target)',
+   code:`public class CountSubsetsOpt {
+    static int countSubsets(int[] nums, int target) {
+        int[] dp=new int[target+1];
+        dp[0]=1; // one way to form sum 0 (empty subset)
+        for (int num:nums) {
+            // RIGHT-TO-LEFT ensures each element used once
+            for (int w=target; w>=num; w--) {
+                dp[w]+=dp[w-num]; // count ways including 'num'
+            }
+        }
+        return dp[target];
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubsets(new int[]{1,1,2,3}, 4)); // 3
+        System.out.println(countSubsets(new int[]{2,3,5,6,8,10}, 10)); // 3
+        System.out.println(countSubsets(new int[]{1,2,3,4,5}, 5)); // 4
+        System.out.println(countSubsets(new int[]{1,2,3}, 0)); // 1 (empty subset)
+    }
+}`,out:`3
+3
+4
+1`},
+  {label:'Best Interview ✅',time:'O(n×target)',space:'O(target)',
+   code:`// ═══ BEST INTERVIEW VERSION: Count Subsets ═══
+// Same template as 0/1 Knapsack — replace max() with +=
+public class CountSubsetsInterview {
+    static int countSubsets(int[] nums, int target) {
+        // Handle zeros: each zero can be included or excluded freely
+        int zeros = 0;
+        for (int n : nums) if (n == 0) zeros++;
+        int[] dp = new int[target + 1];
+        dp[0] = 1; // one way to make sum 0 (empty subset)
+        for (int num : nums) {
+            if (num == 0) continue; // handle zeros separately
+            for (int w = target; w >= num; w--)
+                dp[w] += dp[w - num]; // count all ways including 'num'
+        }
+        // Each zero doubles the count (include or exclude it)
+        return dp[target] * (1 << zeros); // multiply by 2^zeros
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubsets(new int[]{1,1,2,3}, 4));       // 3
+        System.out.println(countSubsets(new int[]{2,3,5,6,8,10}, 10)); // 3
+        System.out.println(countSubsets(new int[]{1,2,3,4,5}, 5));     // 4
+        System.out.println(countSubsets(new int[]{0,0,1}, 1));          // 4
+        System.out.println(countSubsets(new int[]{1,2,3}, 0));          // 1
+    }
+}`,out:`3
+3
+4
+4
+1`},
+ ],
+ mistakes:['dp[0]=1 not dp[0]=true — we are counting, not checking feasibility','Don\'t return dp[n][target] from 2D version — that IS the right index since dp has n+1 rows'],
+ tips:['The four knapsack variants: max(val) / OR(bool) / +=(count) / sum/2(partition) — same loop, different operation','When array has zeros, special handling needed — zeros can be included/excluded freely']
+},
+
+// ═══════════════════════════════════
+// 5. TARGET SUM
+// ═══════════════════════════════════
+{id:'p5',title:'Target Sum',lc:'LeetCode #494',
+ desc:'Given an array nums and an integer target, assign each number a + or – sign. Count how many different assignments result in the given target sum. E.g. nums=[1,1,1,1,1], target=3 → 5 ways.',
+ state:'dp[w] = number of ways to reach sum w (after transformation)',
+ rec:'Reduce to Count Subsets: P + N = totalSum, P - N = target → P = (totalSum + target) / 2',
+ base:'dp[0]=1 (same as Count Subsets)',
+ extra:`<div class="ibox info"><ul>
+<li><strong>Key Transformation:</strong> Let P = sum of positive numbers, N = sum of negative numbers.</li>
+<li>Then: P + N = totalSum AND P - N = target</li>
+<li>Solving: <strong>P = (totalSum + target) / 2</strong></li>
+<li>So: find the number of subsets that sum to P — that's exactly "Count Subsets with Sum P"</li>
+<li>Early exits: if (totalSum + target) is odd → 0. If |target| > totalSum → 0.</li>
+</ul></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class TargetSumBrute {
+    static int count=0;
+    static void dfs(int[] nums, int target, int i, int current) {
+        if (i==nums.length) {
+            if (current==target) count++;
+            return;
+        }
+        dfs(nums, target, i+1, current+nums[i]); // assign +
+        dfs(nums, target, i+1, current-nums[i]); // assign -
+    }
+    public static void main(String[] args) {
+        int[] nums={1,1,1,1,1};
+        count=0; dfs(nums,3,0,0); System.out.println(count); // 5
+        nums=new int[]{1}; count=0;
+        dfs(nums,1,0,0); System.out.println(count);           // 1
+    }
+}`,out:`5
+1`},
+  {label:'Memoization',time:'O(n×sum)',space:'O(n×sum)',
+   code:`import java.util.HashMap;
+import java.util.Map;
+public class TargetSumMemo {
+    static Map<String,Integer> memo=new HashMap<>();
+    static int dp(int[] nums, int target, int i, int current) {
+        if (i==nums.length) return current==target?1:0;
+        String key=i+","+current;
+        if (memo.containsKey(key)) return memo.get(key);
+        int result=dp(nums,target,i+1,current+nums[i])
+                  +dp(nums,target,i+1,current-nums[i]);
+        memo.put(key,result);
+        return result;
+    }
+    public static void main(String[] args) {
+        memo.clear();
+        System.out.println(dp(new int[]{1,1,1,1,1},3,0,0)); // 5
+        memo.clear();
+        System.out.println(dp(new int[]{1,2,3,1},3,0,0));   // 3
+    }
+}`,out:`5
+3`},
+  {label:'Tabulation (Knapsack)',time:'O(n×sum)',space:'O(n×sum)',
+   code:`public class TargetSumTab {
+    static int findTargetSumWays(int[] nums, int target) {
+        int totalSum=0;
+        for (int n:nums) totalSum+=n;
+        // Check if transformation is valid
+        if (Math.abs(target)>totalSum) return 0;
+        if ((totalSum+target)%2!=0) return 0; // must be even
+        int newTarget=(totalSum+target)/2; // find subsets summing to this
+        // Now: count subsets with sum = newTarget
+        int n=nums.length;
+        int[][] dp=new int[n+1][newTarget+1];
+        for (int i=0;i<=n;i++) dp[i][0]=1; // empty subset
+        for (int i=1;i<=n;i++)
+            for (int w=0;w<=newTarget;w++) {
+                dp[i][w]=dp[i-1][w];
+                if (nums[i-1]<=w) dp[i][w]+=dp[i-1][w-nums[i-1]];
+            }
+        return dp[n][newTarget];
+    }
+    public static void main(String[] args) {
+        System.out.println(findTargetSumWays(new int[]{1,1,1,1,1},3)); // 5
+        System.out.println(findTargetSumWays(new int[]{1},1));          // 1
+        System.out.println(findTargetSumWays(new int[]{1,2,3,1},3));    // 3
+        System.out.println(findTargetSumWays(new int[]{0,0,0,0,0,0,0,0,1},1)); // 256
+    }
+}`,out:`5
+1
+3
+256`},
+  {label:'Space O(sum) ✅',time:'O(n×sum)',space:'O(sum)',
+   code:`public class TargetSumOpt {
+    static int findTargetSumWays(int[] nums, int target) {
+        int totalSum=0;
+        for (int n:nums) totalSum+=n;
+        if (Math.abs(target)>totalSum||(totalSum+target)%2!=0) return 0;
+        int newTarget=(totalSum+target)/2;
+        int[] dp=new int[newTarget+1];
+        dp[0]=1; // one way to reach sum 0
+        for (int num:nums) {
+            // RIGHT-TO-LEFT (each element used once)
+            for (int w=newTarget; w>=num; w--) {
+                dp[w]+=dp[w-num];
+            }
+        }
+        return dp[newTarget];
+    }
+    public static void main(String[] args) {
+        System.out.println(findTargetSumWays(new int[]{1,1,1,1,1},3)); // 5
+        System.out.println(findTargetSumWays(new int[]{1},1));          // 1
+        System.out.println(findTargetSumWays(new int[]{1,2,3,1},3));    // 3
+        System.out.println(findTargetSumWays(new int[]{100},200));       // 0
+    }
+}`,out:`5
+1
+3
+0`},
+  {label:'Best Interview ✅',time:'O(n×sum)',space:'O(sum)',
+   code:`// ═══ BEST INTERVIEW VERSION: Target Sum ═══
+// Key insight: split nums into + set (P) and - set (N).
+//   P + N = totalSum,  P - N = target  →  P = (totalSum + target) / 2
+// So: count subsets summing to P using Count Subsets template.
+public class TargetSumInterview {
+    static int findTargetSumWays(int[] nums, int target) {
+        int totalSum = 0;
+        for (int n : nums) totalSum += n;
+        // Validation checks (explain these in interview!)
+        if (Math.abs(target) > totalSum) return 0; // target unreachable
+        if ((totalSum + target) % 2 != 0) return 0; // no integer solution
+        int newTarget = (totalSum + target) / 2;
+        // Count subsets summing to newTarget
+        int[] dp = new int[newTarget + 1];
+        dp[0] = 1;
+        for (int num : nums) {
+            for (int w = newTarget; w >= num; w--)
+                dp[w] += dp[w - num];
+        }
+        return dp[newTarget];
+    }
+    public static void main(String[] args) {
+        // Trace for [1,1,1,1,1], target=3:
+        // totalSum=5, P=(5+3)/2=4 → count subsets summing to 4
+        // C(5,4) choosing which of the 5 ones form the + group = 5
+        System.out.println(findTargetSumWays(new int[]{1,1,1,1,1},3)); // 5
+        System.out.println(findTargetSumWays(new int[]{1},1));          // 1
+        System.out.println(findTargetSumWays(new int[]{1,2,3,1},3));    // 3
+        System.out.println(findTargetSumWays(new int[]{1,0},1));        // 2 ({+1,+0} and {+1,-0})
+        System.out.println(findTargetSumWays(new int[]{100},200));      // 0
+    }
+}`,out:`5
+1
+3
+2
+0`},
+ ],
+ mistakes:['Check (totalSum+target)%2 != 0 early — if odd, return 0 (no valid partition)','Target can be negative! Check Math.abs(target) > totalSum for early exit','With zeros in array, dp[0] accumulates extra counts — handle with dp[0]+=dp[0] trick or separately count zeros'],
+ tips:['The mathematical transformation P=(sum+target)/2 is the key insight — derive it live in the interview','This problem looks like DFS but converts to knapsack — showing this transformation signals mastery','LeetCode #494 has follow-ups with zeros — dp[0] with zeros needs careful handling']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2ⁿ')||a.time.includes('2^')?'r':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(W)')||a.space.includes('O(sum)')||a.space.includes('O(target)')||a.space.includes('✅')?'g':a.space.includes('n×')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

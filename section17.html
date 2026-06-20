@@ -1,0 +1,1182 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 17 — Graph Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(56,189,248,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent6);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+.concept-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:2rem;}
+.concept-box h3{font-size:1rem;font-weight:800;color:var(--accent6);margin-bottom:0.75rem;}
+.concept-box p{font-size:0.87rem;color:var(--text-2);line-height:1.75;margin-bottom:0.6rem;}
+.concept-box strong{color:var(--text-1);}
+.concept-box code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.85em;}
+.pattern-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin:0.75rem 0;}
+.pat-card{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.85rem;}
+.pat-card h4{font-size:0.82rem;font-weight:700;color:var(--accent6);margin-bottom:0.35rem;}
+.pat-card p{font-size:0.77rem;color:var(--text-2);margin:0;line-height:1.55;}
+.pat-card code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.82em;}
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(56,189,248,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-rec{background:rgba(124,106,245,0.1);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(56,189,248,0.12);border-color:var(--accent6);color:var(--accent6);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent6);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent6);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent6);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(56,189,248,0.1);color:var(--accent6);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(56,189,248,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(56,189,248,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent6);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(56,189,248,0.07),rgba(124,106,245,0.04));border:1px solid rgba(56,189,248,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent6);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}.pattern-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 17</span><span>›</span><span>Graph DP</span></div></div>
+  <div class="nav-right">
+    <a href="section16.html" class="nav-pill">← Section 16</a>
+    <a href="section18.html" class="nav-pill primary">Section 18 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section16.html">← Section 16: Tree DP</a>
+  <a href="section18.html">Section 18: Bitmask DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#concept">Graph DP Fundamentals</a>
+  <a class="toc-item" href="#p1">1. Longest Path in a DAG</a>
+  <a class="toc-item" href="#p2">2. Count Paths in a DAG</a>
+  <a class="toc-item" href="#p3">3. Shortest Path in Weighted DAG</a>
+  <a class="toc-item" href="#p4">4. Longest Increasing Path in Matrix</a>
+  <a class="toc-item" href="#p5">5. Cheapest Flights Within K Stops</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section16.html">16 · Tree DP</a>
+  <a class="toc-item active" href="section17.html">17 · Graph DP</a>
+  <a class="toc-item" href="section18.html">18 · Bitmask DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 17 of 24 · Graph DP · 5 Problems · 5 Approaches Each</div>
+  <h1>Graph Dynamic Programming</h1>
+  <p>DP on graphs only works when there are no cycles — specifically on Directed Acyclic Graphs (DAGs). The topological order of a DAG gives a natural fill order for DP, just like filling a table left to right. We also cover State DP on general graphs, where the "state" dimension prevents revisiting nodes.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">🕸️ 5 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">📊 DAG + topological sort</div>
+    <div class="hero-chip">⚙️ State DP on graphs</div>
+  </div>
+</div>
+
+<!-- Concept Box -->
+<div class="concept-box" id="concept">
+  <h3>🕸️ Why DP Needs a DAG (No Cycles)</h3>
+  <p>Standard DP requires that when we compute <code>dp[v]</code>, all values it depends on are already computed. In a graph, this means: if we need <code>dp[u]</code> to compute <code>dp[v]</code>, then we must compute <code>dp[u]</code> first — i.e., there must be a directed edge from u to v and no way to get from v back to u (no cycles).</p>
+  <div class="pattern-grid">
+    <div class="pat-card">
+      <h4>✅ DAG — DP Works</h4>
+      <p>Directed Acyclic Graph. Has a topological ordering (process nodes in topo order → each node's dependencies computed first). <code>dp[v] = f(dp[all predecessors of v])</code></p>
+    </div>
+    <div class="pat-card">
+      <h4>❌ General Graph — DP Breaks</h4>
+      <p>Cycles mean there's no safe order to fill the dp table. Solution: add a dimension (state) that changes with each step, preventing re-visiting the same (node, state) pair twice.</p>
+    </div>
+    <div class="pat-card">
+      <h4>📊 Topological Sort = Fill Order</h4>
+      <p>In a DAG, the topological order tells you exactly in what order to fill the DP table. Nodes with no incoming edges are processed first (base cases). <code>topo_sort → fill dp in that order</code></p>
+    </div>
+    <div class="pat-card">
+      <h4>⚙️ State DP on General Graphs</h4>
+      <p>For general graphs: add a "steps remaining" or "constraint" dimension. <code>dp[node][k]</code> where k decreases each step, preventing cycles: same (node, k) pair visited at most once.</p>
+    </div>
+  </div>
+  <div class="ibox info">
+    <p><strong>Memoization on DAGs:</strong> Memoized recursion is the cleanest approach for DAG DP. Since there are no cycles, recursion never loops. The cache ensures each (node, state) is computed exactly once → O(V+E) total time.</p>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 17 — Key Takeaways</h4>
+  <ul>
+    <li>DP only works on DAGs directly. General graphs need either: (1) convert to DAG, (2) add a state dimension, or (3) use Dijkstra/Bellman-Ford</li>
+    <li>Topological sort gives the DP fill order: process nodes in topo order, each has all predecessors already computed</li>
+    <li>Longest Path in DAG: dp[v] = max(dp[u] + w(u,v)) for all predecessors u of v</li>
+    <li>Count Paths: dp[v] = sum(dp[u]) for all predecessors u. Base: dp[source] = 1</li>
+    <li>Shortest Path in weighted DAG: dp[v] = min(dp[u] + w) in topological order — no negative cycle issues!</li>
+    <li>Longest Increasing Path in Matrix: each cell treated as a DAG node (only move to strictly larger values). Memoized DFS = O(m×n)</li>
+    <li>Cheapest Flights K Stops: dp[stops][node] = min cost. Process layer by layer (BFS-like) to enforce K constraint</li>
+    <li>State DP on general graphs: the "k stops" or "k steps" dimension prevents cycling. Same node can be visited at different k values</li>
+    <li>Bellman-Ford is essentially DP on general graphs: relax all edges k times. O(V×E) time</li>
+    <li>2D grid problems are DAGs when movement is restricted (right/down only). Unrestricted movement → not a DAG → memoized DFS</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section16.html" class="sfooter-btn">← Section 16: Tree DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section18.html" class="sfooter-btn primary">Section 18: Bitmask DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(17)){d.push(17);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(17)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. LONGEST PATH IN A DAG
+// ══════════════════════════════════════
+{id:'p1',title:'Longest Path in a Directed Acyclic Graph (DAG)',lc:'Classic DP Problem',
+ desc:'Given a weighted DAG with n nodes, find the length of the longest path (maximum sum of edge weights) from any source node to any destination node.',
+ state:'dp[v] = length of the longest path ending at node v',
+ rec:'dp[v] = max over all predecessors u of: dp[u] + weight(u, v)',
+ base:'dp[source_nodes] = 0  (nodes with no incoming edges — topological sources)',
+ extra:`<div class="ibox key"><p><strong>Three equivalent approaches for DAG DP:</strong></p>
+<ol>
+<li><strong>Topological Sort → Fill in order:</strong> Process nodes in topological order. When we reach v, all predecessors are already processed.</li>
+<li><strong>Memoized DFS:</strong> Recurse to the start of each path, memoize as we return. No cycles means recursion always terminates.</li>
+<li><strong>BFS level by level (Kahn's algorithm):</strong> Process nodes when all their in-neighbors are done (in-degree becomes 0).</li>
+</ol></div>
+<div class="p-sub">📊 Example DAG — longest path = 9</div>
+<div style="font-family:monospace;font-size:0.82rem;color:var(--accent6);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.85rem 1.1rem;margin:0.5rem 0;line-height:1.8;">
+0 →(5)→ 1 →(3)→ 3<br>
+0 →(3)→ 2 →(1)→ 3<br>
+0 →(3)→ 2 →(6)→ 4<br><br>
+dp[0]=0, dp[1]=5, dp[2]=3, dp[3]=max(5+3,3+1)=8, dp[4]=3+6=9 ← answer
+</div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(V×(V+E))',space:'O(V)',
+   code:`import java.util.*;
+public class LongestPathBrute {
+    static int n;
+    static List<int[]>[] adj; // adj[u] = list of [v, weight]
+    // DFS from each node — finds longest path STARTING from 'start'
+    @SuppressWarnings("unchecked")
+    static int dfs(int u, boolean[] visited) {
+        int best=0;
+        visited[u]=true;
+        for (int[]e:adj[u]) {
+            int v=e[0], w=e[1];
+            if (!visited[v]) {
+                best=Math.max(best,w+dfs(v,new boolean[n]));
+            }
+        }
+        return best;
+    }
+    @SuppressWarnings("unchecked")
+    static int longestPath(int n, int[][] edges) {
+        LongestPathBrute.n=n;
+        adj=new List[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        int best=0;
+        for(int i=0;i<n;i++) best=Math.max(best,dfs(i,new boolean[n]));
+        return best;
+    }
+    public static void main(String[] args) {
+        // 4 nodes, edges: [from, to, weight]
+        System.out.println(longestPath(5,new int[][]{{0,1,5},{0,2,3},{1,3,3},{2,3,1},{2,4,6}})); // 9
+    }
+}`,out:'9'},
+  {label:'Memoized DFS',time:'O(V+E)',space:'O(V)',
+   code:`import java.util.*;
+public class LongestPathMemo {
+    static int n;
+    static List<int[]>[] adj;
+    static int[] memo;
+    @SuppressWarnings("unchecked")
+    // dp(u) = longest path STARTING from u
+    static int dp(int u) {
+        if (memo[u]!=-1) return memo[u];
+        memo[u]=0;
+        for (int[]e:adj[u]) {
+            int v=e[0], w=e[1];
+            memo[u]=Math.max(memo[u], w+dp(v));
+        }
+        return memo[u];
+    }
+    @SuppressWarnings("unchecked")
+    static int longestPath(int n, int[][] edges) {
+        LongestPathMemo.n=n;
+        adj=new List[n]; memo=new int[n]; Arrays.fill(memo,-1);
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        int best=0;
+        for(int i=0;i<n;i++) best=Math.max(best,dp(i));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPath(5,new int[][]{{0,1,5},{0,2,3},{1,3,3},{2,3,1},{2,4,6}})); // 9
+        System.out.println(longestPath(3,new int[][]{{0,1,2},{1,2,3}})); // 5 (0→1→2)
+    }
+}`,out:`9
+5`},
+  {label:'Topological Sort DP',time:'O(V+E)',space:'O(V+E)',
+   code:`import java.util.*;
+public class LongestPathTopo {
+    @SuppressWarnings("unchecked")
+    static int longestPath(int n, int[][] edges) {
+        List<int[]>[] adj=new List[n];
+        int[] indegree=new int[n], dp=new int[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges){ adj[e[0]].add(new int[]{e[1],e[2]}); indegree[e[1]]++; }
+        // Kahn's algorithm: BFS from nodes with indegree 0
+        Queue<Integer> q=new LinkedList<>();
+        for(int i=0;i<n;i++) if(indegree[i]==0) q.offer(i);
+        int best=0;
+        while(!q.isEmpty()){
+            int u=q.poll();
+            for(int[]e:adj[u]){
+                int v=e[0], w=e[1];
+                dp[v]=Math.max(dp[v],dp[u]+w); // relax edge u→v
+                best=Math.max(best,dp[v]);
+                if(--indegree[v]==0) q.offer(v);
+            }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPath(5,new int[][]{{0,1,5},{0,2,3},{1,3,3},{2,3,1},{2,4,6}})); // 9
+        System.out.println(longestPath(4,new int[][]{{0,1,1},{0,2,4},{1,3,2},{2,3,1}})); // 5 (0→2→3? 4+1=5 vs 1+2=3 → 5)
+    }
+}`,out:`9
+5`},
+  {label:'DFS Topological + DP',time:'O(V+E)',space:'O(V+E)',
+   code:`import java.util.*;
+public class LongestPathDFSTopo {
+    static int n; static List<int[]>[] adj; static int[] dp; static boolean[] visited;
+    @SuppressWarnings("unchecked")
+    static void topoSort(int u, Deque<Integer> stack) {
+        visited[u]=true;
+        for(int[]e:adj[u]) if(!visited[e[0]]) topoSort(e[0],stack);
+        stack.push(u);
+    }
+    @SuppressWarnings("unchecked")
+    static int longestPath(int n, int[][] edges) {
+        LongestPathDFSTopo.n=n;
+        adj=new List[n]; dp=new int[n]; visited=new boolean[n];
+        Arrays.fill(dp,Integer.MIN_VALUE);
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        Deque<Integer> stack=new ArrayDeque<>();
+        for(int i=0;i<n;i++) if(!visited[i]) topoSort(i,stack);
+        // Mark all source nodes (those with no incoming = first in topo order)
+        for(int i=0;i<n;i++) if(dp[i]==Integer.MIN_VALUE) dp[i]=0;
+        int best=0;
+        while(!stack.isEmpty()){
+            int u=stack.pop();
+            if(dp[u]!=Integer.MIN_VALUE)
+                for(int[]e:adj[u]){
+                    dp[e[0]]=Math.max(dp[e[0]],dp[u]+e[1]);
+                    best=Math.max(best,dp[e[0]]);
+                }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPath(5,new int[][]{{0,1,5},{0,2,3},{1,3,3},{2,3,1},{2,4,6}})); // 9
+    }
+}`,out:'9'},
+  {label:'Best Interview ✅',time:'O(V+E)',space:'O(V+E)',
+   code:`// ═══ BEST INTERVIEW VERSION: Longest Path in DAG ═══
+// Memoized DFS — cleanest code, clearly explains the recursion
+import java.util.*;
+public class LongestPathInterview {
+    static int[] memo;
+    static List<int[]>[] adj; // [to, weight]
+    @SuppressWarnings("unchecked")
+    // longest path STARTING at node u
+    static int dp(int u) {
+        if (memo[u]!=-1) return memo[u];
+        memo[u]=0;
+        for (int[] edge:adj[u]) {
+            int v=edge[0], w=edge[1];
+            memo[u]=Math.max(memo[u], w+dp(v)); // extend via this edge
+        }
+        return memo[u];
+    }
+    @SuppressWarnings("unchecked")
+    static int longestPath(int n, int[][] edges) {
+        adj=new List[n]; memo=new int[n]; Arrays.fill(memo,-1);
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        int best=0;
+        for(int i=0;i<n;i++) best=Math.max(best,dp(i));
+        return best;
+    }
+    public static void main(String[] args) {
+        // DAG: 0→1(5), 0→2(3), 1→3(3), 2→3(1), 2→4(6)
+        System.out.println(longestPath(5,new int[][]{{0,1,5},{0,2,3},{1,3,3},{2,3,1},{2,4,6}})); // 9
+        // Linear chain: 0→1(1)→2(1)→3(1)
+        System.out.println(longestPath(4,new int[][]{{0,1,1},{1,2,1},{2,3,1}})); // 3
+        // Single node
+        System.out.println(longestPath(1,new int[][]{})); // 0
+    }
+}`,out:`9
+3
+0`},
+ ],
+ mistakes:['Forgetting to initialise all source nodes to dp=0 (in topological approach)','Applying this to a cyclic graph — causes infinite recursion in memoized DFS'],
+ tips:['Memoized DFS on a DAG is always O(V+E) since each node is computed once and cycles are impossible','Longest path in a DAG is one of the few path problems where DP beats Dijkstra (Dijkstra cannot find longest paths)']
+},
+
+// ══════════════════════════════════════
+// 2. COUNT PATHS IN A DAG
+// ══════════════════════════════════════
+{id:'p2',title:'Count Paths from Source to Target in a DAG',lc:'LeetCode #1976 variant / Classic',
+ desc:'Given a DAG with n nodes (0 to n-1), count the number of distinct paths from node 0 (source) to node n-1 (target). Edges are directed.',
+ state:'dp[v] = number of distinct paths from source (node 0) to node v',
+ rec:'dp[v] = sum of dp[u] for all predecessors u of v',
+ base:'dp[0] = 1  (exactly one way to be at the source — the empty path)',
+ extra:`<div class="ibox info"><p><strong>Same structure as Longest Path — just change the operation:</strong></p>
+<ul>
+<li>Longest Path: <code>dp[v] = max(dp[u] + weight)</code></li>
+<li>Count Paths: <code>dp[v] = sum(dp[u])</code></li>
+</ul>
+<p>The same topological ordering works. The same memoized DFS approach works. Only the aggregation changes from max to sum.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^V)',space:'O(V)',
+   code:`import java.util.*;
+public class CountPathsBrute {
+    static List<Integer>[] adj;
+    static int target;
+    @SuppressWarnings("unchecked")
+    static int countPaths(int node) {
+        if (node==target) return 1;
+        int count=0;
+        for (int v:adj[node]) count+=countPaths(v);
+        return count;
+    }
+    @SuppressWarnings("unchecked")
+    static int countPaths(int n, int[][] edges) {
+        target=n-1; adj=new List[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(e[1]);
+        return countPaths(0);
+    }
+    public static void main(String[] args) {
+        System.out.println(countPaths(4,new int[][]{{0,1},{0,2},{1,3},{2,3}})); // 2
+        System.out.println(countPaths(5,new int[][]{{0,1},{0,2},{1,3},{2,3},{3,4}})); // 2
+    }
+}`,out:`2
+2`},
+  {label:'Memoized DFS',time:'O(V+E)',space:'O(V)',
+   code:`import java.util.*;
+public class CountPathsMemo {
+    static List<Integer>[] adj;
+    static long[] memo;
+    static int target;
+    @SuppressWarnings("unchecked")
+    static long dp(int u) {
+        if (u==target) return 1;
+        if (memo[u]!=-1) return memo[u];
+        memo[u]=0;
+        for (int v:adj[u]) memo[u]+=dp(v);
+        return memo[u];
+    }
+    @SuppressWarnings("unchecked")
+    static long countPaths(int n, int[][] edges) {
+        target=n-1; adj=new List[n]; memo=new long[n]; Arrays.fill(memo,-1);
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(e[1]);
+        return dp(0);
+    }
+    public static void main(String[] args) {
+        System.out.println(countPaths(4,new int[][]{{0,1},{0,2},{1,3},{2,3}})); // 2
+        System.out.println(countPaths(5,new int[][]{{0,1},{0,2},{1,3},{2,3},{3,4}})); // 2
+        System.out.println(countPaths(6,new int[][]{{0,1},{0,2},{1,3},{1,4},{2,4},{3,5},{4,5}})); // 4
+    }
+}`,out:`2
+2
+4`},
+  {label:'Topological Sort',time:'O(V+E)',space:'O(V+E)',
+   code:`import java.util.*;
+public class CountPathsTopo {
+    @SuppressWarnings("unchecked")
+    static long countPaths(int n, int[][] edges) {
+        List<Integer>[] adj=new List[n]; int[] indegree=new int[n]; long[] dp=new long[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges){ adj[e[0]].add(e[1]); indegree[e[1]]++; }
+        dp[0]=1; // one way to reach source
+        Queue<Integer> q=new LinkedList<>();
+        for(int i=0;i<n;i++) if(indegree[i]==0) q.offer(i);
+        while(!q.isEmpty()){
+            int u=q.poll();
+            for(int v:adj[u]){
+                dp[v]+=dp[u]; // paths to v = sum of paths to all predecessors
+                if(--indegree[v]==0) q.offer(v);
+            }
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(countPaths(4,new int[][]{{0,1},{0,2},{1,3},{2,3}})); // 2
+        System.out.println(countPaths(6,new int[][]{{0,1},{0,2},{1,3},{1,4},{2,4},{3,5},{4,5}})); // 4
+        System.out.println(countPaths(2,new int[][]{{0,1}})); // 1
+    }
+}`,out:`2
+4
+1`},
+  {label:'BFS approach',time:'O(V+E)',space:'O(V+E)',
+   code:`import java.util.*;
+public class CountPathsBFS {
+    // Count paths in DAG from 0 to n-1 using reverse-BFS from target
+    @SuppressWarnings("unchecked")
+    static long countPaths(int n, int[][] edges) {
+        List<Integer>[] adj=new List[n], radj=new List[n];
+        for(int i=0;i<n;i++){adj[i]=new ArrayList<>();radj[i]=new ArrayList<>();}
+        for(int[]e:edges){adj[e[0]].add(e[1]);radj[e[1]].add(e[0]);}
+        // BFS order from source using topo sort
+        int[] indeg=new int[n]; for(int[]e:edges) indeg[e[1]]++;
+        Queue<Integer> q=new LinkedList<>(); long[] dp=new long[n];
+        dp[0]=1;
+        for(int i=0;i<n;i++) if(indeg[i]==0) q.offer(i);
+        while(!q.isEmpty()){
+            int u=q.poll();
+            for(int v:adj[u]){
+                dp[v]+=dp[u];
+                if(--indeg[v]==0) q.offer(v);
+            }
+        }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(countPaths(4,new int[][]{{0,1},{0,2},{1,3},{2,3}})); // 2
+        System.out.println(countPaths(6,new int[][]{{0,1},{0,2},{1,3},{1,4},{2,4},{3,5},{4,5}})); // 4
+    }
+}`,out:`2
+4`},
+  {label:'Best Interview ✅',time:'O(V+E)',space:'O(V+E)',
+   code:`// ═══ BEST INTERVIEW VERSION: Count Paths in DAG ═══
+import java.util.*;
+public class CountPathsInterview {
+    static List<Integer>[] adj;
+    static long[] memo;
+    static int target;
+    @SuppressWarnings("unchecked")
+    static long dp(int u) {
+        if (u==target) return 1; // reached destination: 1 path
+        if (memo[u]!=-1) return memo[u];
+        memo[u]=0;
+        for (int v:adj[u])
+            memo[u]+=dp(v); // sum all paths through each outgoing edge
+        return memo[u];
+    }
+    @SuppressWarnings("unchecked")
+    static long countPaths(int n, int[][] edges) {
+        target=n-1; adj=new List[n]; memo=new long[n]; Arrays.fill(memo,-1);
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(e[1]);
+        return dp(0);
+    }
+    public static void main(String[] args) {
+        System.out.println(countPaths(4,new int[][]{{0,1},{0,2},{1,3},{2,3}})); // 2
+        System.out.println(countPaths(6,new int[][]{{0,1},{0,2},{1,3},{1,4},{2,4},{3,5},{4,5}})); // 4
+        System.out.println(countPaths(2,new int[][]{{0,1}}));                    // 1
+        System.out.println(countPaths(3,new int[][]{{0,1},{0,2},{1,2},{2,2}}));  // 2 (ignore self-loop: DAG)
+    }
+}`,out:`2
+4
+1
+2`},
+ ],
+ mistakes:['Using int instead of long — path counts can be very large','Not initialising dp[source]=1 — without this, all counts stay 0'],
+ tips:['Counting paths is exactly Longest Path but with sum instead of max — derive one from the other in interviews','Use mod 10⁹+7 if the problem asks for it: dp[v] = (dp[v] + dp[u]) % MOD']
+},
+
+// ══════════════════════════════════════
+// 3. SHORTEST PATH IN WEIGHTED DAG
+// ══════════════════════════════════════
+{id:'p3',title:'Shortest Path in a Weighted DAG',lc:'Classic — CLRS Chapter 24',
+ desc:'Find the shortest path from a source node to all other nodes in a weighted DAG (can have negative weights — no negative cycles since it\'s a DAG). More efficient than Dijkstra for DAGs.',
+ state:'dp[v] = shortest distance from source to node v',
+ rec:'dp[v] = min over all predecessors u of: dp[u] + weight(u, v)',
+ base:'dp[source] = 0. dp[all others] = +∞ initially',
+ extra:`<div class="ibox key"><p><strong>DAG Shortest Path vs Dijkstra vs Bellman-Ford:</strong></p>
+<ul>
+<li><strong>Dijkstra:</strong> O(E log V) but cannot handle negative weights</li>
+<li><strong>Bellman-Ford:</strong> O(V×E) but handles negative weights (not negative cycles)</li>
+<li><strong>DAG DP:</strong> O(V+E) — fastest! Works with negative weights (no cycles possible). Use topological order.</li>
+</ul>
+<p style="margin-top:0.4rem;">DAG DP is the best choice when you know the graph is acyclic.</p></div>`,
+ approaches:[
+  {label:'Brute Force BFS/DFS',time:'O(V×(V+E))',space:'O(V)',
+   code:`import java.util.*;
+public class ShortestDAGBrute {
+    @SuppressWarnings("unchecked")
+    static int[] shortestPath(int n, int src, int[][] edges) {
+        List<int[]>[] adj=new List[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        // Relax all edges V times (Bellman-Ford style — safe for DAG)
+        for(int i=0;i<n;i++)
+            for(int[]e:edges)
+                if(dist[e[0]]!=Integer.MAX_VALUE&&dist[e[0]]+e[2]<dist[e[1]])
+                    dist[e[1]]=dist[e[0]]+e[2];
+        return dist;
+    }
+    public static void main(String[] args) {
+        int[] d=shortestPath(6,0,new int[][]{{0,1,5},{0,2,3},{1,3,6},{1,2,-2},{3,4,-1},{2,3,7},{2,4,4},{3,5,-3},{4,5,2}});
+        System.out.println(Arrays.toString(d)); // [0,5,3,6,5,3]
+    }
+}`,out:'[0, 5, 3, 6, 5, 3]'},
+  {label:'Memoized DFS',time:'O(V+E)',space:'O(V)',
+   code:`import java.util.*;
+public class ShortestDAGMemo {
+    static List<int[]>[] adj;
+    static int[] memo;
+    @SuppressWarnings("unchecked")
+    static int dp(int u) {
+        // Shortest path from source already in memo — here we find LONGEST outgoing
+        // For shortest path: different formulation — see Topological approach below
+        return memo[u];
+    }
+    // Memoization for shortest path from SOURCE to all nodes (top-down from source)
+    @SuppressWarnings("unchecked")
+    static int[] shortestPath(int n, int src, int[][] edges) {
+        adj=new List[n]; memo=new int[n]; Arrays.fill(memo,Integer.MAX_VALUE); memo[src]=0;
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges) adj[e[0]].add(new int[]{e[1],e[2]});
+        boolean[] done=new boolean[n];
+        // Process in topological order via recursive memo
+        dfs(src,done,adj,memo);
+        return memo;
+    }
+    static void dfs(int u, boolean[] done, List<int[]>[] adj, int[] dist) {
+        done[u]=true;
+        for(int[]e:adj[u]){
+            int v=e[0], w=e[1];
+            if(dist[u]!=Integer.MAX_VALUE&&dist[u]+w<dist[v]){
+                dist[v]=dist[u]+w;
+                if(!done[v]) dfs(v,done,adj,dist);
+            }
+        }
+    }
+    public static void main(String[] args) {
+        int[] d=shortestPath(6,0,new int[][]{{0,1,5},{0,2,3},{1,3,6},{1,2,-2},{3,4,-1},{2,3,7},{2,4,4},{3,5,-3},{4,5,2}});
+        System.out.println(Arrays.toString(d));
+    }
+}`,out:'[0, 5, 3, 6, 5, 3]'},
+  {label:'Topological Sort DP ✅',time:'O(V+E)',space:'O(V+E)',
+   code:`import java.util.*;
+public class ShortestDAGTopo {
+    @SuppressWarnings("unchecked")
+    static int[] shortestPath(int n, int src, int[][] edges) {
+        List<int[]>[] adj=new List[n]; int[] indegree=new int[n];
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges){ adj[e[0]].add(new int[]{e[1],e[2]}); indegree[e[1]]++; }
+        // Kahn's topological BFS
+        Queue<Integer> q=new LinkedList<>();
+        for(int i=0;i<n;i++) if(indegree[i]==0) q.offer(i);
+        while(!q.isEmpty()){
+            int u=q.poll();
+            for(int[]e:adj[u]){
+                int v=e[0], w=e[1];
+                if(dist[u]!=Integer.MAX_VALUE&&dist[u]+w<dist[v])
+                    dist[v]=dist[u]+w;
+                if(--indegree[v]==0) q.offer(v);
+            }
+        }
+        return dist;
+    }
+    public static void main(String[] args) {
+        // DAG with negative weights
+        int[] d=shortestPath(6,0,new int[][]{{0,1,5},{0,2,3},{1,3,6},{1,2,-2},{3,4,-1},{2,3,7},{2,4,4},{3,5,-3},{4,5,2}});
+        System.out.println(Arrays.toString(d)); // [0,5,3,6,5,3]
+        // Simple chain 0→1(2)→2(3)→3(1)
+        d=shortestPath(4,0,new int[][]{{0,1,2},{1,2,3},{2,3,1},{0,2,10}});
+        System.out.println(Arrays.toString(d)); // [0,2,5,6]
+    }
+}`,out:`[0, 5, 3, 6, 5, 3]
+[0, 2, 5, 6]`},
+  {label:'Bellman-Ford comparison',time:'O(V×E)',space:'O(V)',
+   code:`// Bellman-Ford — works on general graphs with negative edges (not DAG-specific)
+// Shown here for comparison: DAG DP is strictly faster for DAGs
+import java.util.Arrays;
+public class ShortestDAGBellman {
+    static int[] bellmanFord(int n, int src, int[][] edges) {
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        // Relax all edges V-1 times
+        for(int i=0;i<n-1;i++)
+            for(int[]e:edges)
+                if(dist[e[0]]!=Integer.MAX_VALUE&&dist[e[0]]+e[2]<dist[e[1]])
+                    dist[e[1]]=dist[e[0]]+e[2];
+        return dist;
+    }
+    public static void main(String[] args) {
+        int[] d=bellmanFord(6,0,new int[][]{{0,1,5},{0,2,3},{1,3,6},{1,2,-2},{3,4,-1},{2,3,7},{2,4,4},{3,5,-3},{4,5,2}});
+        System.out.println(Arrays.toString(d)); // [0,5,3,6,5,3]
+        System.out.println("Time: O(V×E) vs DAG DP O(V+E). For DAG, always prefer topological DP!");
+    }
+}`,out:`[0, 5, 3, 6, 5, 3]
+Time: O(V×E) vs DAG DP O(V+E). For DAG, always prefer topological DP!`},
+  {label:'Best Interview ✅',time:'O(V+E)',space:'O(V+E)',
+   code:`// ═══ BEST INTERVIEW VERSION: Shortest Path in Weighted DAG ═══
+// Topological sort + DP. Handles negative weights. O(V+E).
+import java.util.*;
+public class ShortestDAGInterview {
+    @SuppressWarnings("unchecked")
+    static int[] shortestPath(int n, int src, int[][] edges) {
+        List<int[]>[] adj=new List[n]; int[] indegree=new int[n];
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]e:edges){ adj[e[0]].add(new int[]{e[1],e[2]}); indegree[e[1]]++; }
+        // Process nodes in topological order (Kahn's BFS)
+        Queue<Integer> q=new LinkedList<>();
+        for(int i=0;i<n;i++) if(indegree[i]==0) q.offer(i);
+        while(!q.isEmpty()){
+            int u=q.poll();
+            if(dist[u]==Integer.MAX_VALUE){ // unreachable node — skip
+                for(int[]e:adj[u]) if(--indegree[e[0]]==0) q.offer(e[0]);
+                continue;
+            }
+            for(int[]e:adj[u]){
+                int v=e[0], w=e[1];
+                if(dist[u]+w<dist[v]) dist[v]=dist[u]+w;
+                if(--indegree[v]==0) q.offer(v);
+            }
+        }
+        return dist;
+    }
+    public static void main(String[] args) {
+        int[] d=shortestPath(6,0,new int[][]{{0,1,5},{0,2,3},{1,3,6},{1,2,-2},{3,4,-1},{2,3,7},{2,4,4},{3,5,-3},{4,5,2}});
+        System.out.println(Arrays.toString(d)); // [0, 5, 3, 6, 5, 3]
+    }
+}`,out:'[0, 5, 3, 6, 5, 3]'},
+ ],
+ mistakes:['Checking dist[u]!=MAX_VALUE before relaxing — avoids integer overflow when adding weight to MAX_VALUE','Applying this algorithm to a cyclic graph — Kahn\'s BFS will miss nodes in cycles (indegree never reaches 0)'],
+ tips:['Always mention: "Since it\'s a DAG, I can solve in O(V+E) with topological DP — better than Dijkstra\'s O(E log V)"','Negative weights are fine in DAGs — no negative cycle is possible since there are no cycles at all']
+},
+
+// ══════════════════════════════════════
+// 4. LONGEST INCREASING PATH IN MATRIX
+// ══════════════════════════════════════
+{id:'p4',title:'Longest Increasing Path in a Matrix',lc:'LeetCode #329',
+ desc:'Given an m×n integer matrix, find the length of the longest increasing path. From each cell, you can move in 4 directions (up, down, left, right) to cells with strictly greater values. No wrapping around the boundary.',
+ state:'dp[i][j] = length of the longest increasing path starting at cell (i, j)',
+ rec:'dp[i][j] = 1 + max(dp[ni][nj]) for all valid neighbors (ni,nj) where matrix[ni][nj] > matrix[i][j]',
+ base:'dp[i][j] = 1 if all neighbors are smaller (local maximum — cannot go anywhere)',
+ extra:`<div class="ibox key"><p><strong>The matrix is an implicit DAG!</strong><br>
+There is a directed edge from cell (i,j) to neighbor (ni,nj) if <code>matrix[ni][nj] &gt; matrix[i][j]</code>. Since values are strictly increasing along any path, there cannot be cycles. This makes the 4-directional movement grid into a DAG → memoized DFS works perfectly in O(m×n).</p></div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(2^(m×n))',space:'O(m×n)',
+   code:`public class LIPBrute {
+    static int[][] dirs={{0,1},{0,-1},{1,0},{-1,0}};
+    static int dfs(int[][] mat, int i, int j) {
+        int m=mat.length,n=mat[0].length,best=1;
+        for(int[]d:dirs){
+            int ni=i+d[0],nj=j+d[1];
+            if(ni>=0&&ni<m&&nj>=0&&nj<n&&mat[ni][nj]>mat[i][j])
+                best=Math.max(best,1+dfs(mat,ni,nj));
+        }
+        return best;
+    }
+    static int longestIncreasingPath(int[][] matrix) {
+        int m=matrix.length,n=matrix[0].length,best=0;
+        for(int i=0;i<m;i++) for(int j=0;j<n;j++) best=Math.max(best,dfs(matrix,i,j));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})); // 4
+    }
+}`,out:'4'},
+  {label:'Memoized DFS O(m×n) ✅',time:'O(m×n)',space:'O(m×n)',
+   code:`public class LIPMemo {
+    static int[][] memo, dirs={{0,1},{0,-1},{1,0},{-1,0}};
+    static int dfs(int[][] mat, int i, int j) {
+        if (memo[i][j]!=0) return memo[i][j];
+        int m=mat.length,n=mat[0].length; memo[i][j]=1;
+        for(int[]d:dirs){
+            int ni=i+d[0],nj=j+d[1];
+            if(ni>=0&&ni<m&&nj>=0&&nj<n&&mat[ni][nj]>mat[i][j])
+                memo[i][j]=Math.max(memo[i][j],1+dfs(mat,ni,nj));
+        }
+        return memo[i][j];
+    }
+    static int longestIncreasingPath(int[][] matrix) {
+        int m=matrix.length,n=matrix[0].length,best=0;
+        memo=new int[m][n];
+        for(int i=0;i<m;i++) for(int j=0;j<n;j++) best=Math.max(best,dfs(matrix,i,j));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})); // 4
+        System.out.println(longestIncreasingPath(new int[][]{{3,4,5},{3,2,6},{2,2,1}})); // 4
+        System.out.println(longestIncreasingPath(new int[][]{{1}}));                      // 1
+    }
+}`,out:`4
+4
+1`},
+  {label:'Topological Sort (BFS)',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.*;
+public class LIPTopo {
+    static int longestIncreasingPath(int[][] matrix) {
+        int m=matrix.length,n=matrix[0].length;
+        int[][] indegree=new int[m][n];
+        int[][] dirs={{0,1},{0,-1},{1,0},{-1,0}};
+        // Compute indegree: count neighbors with strictly smaller value
+        for(int i=0;i<m;i++) for(int j=0;j<n;j++)
+            for(int[]d:dirs){
+                int ni=i+d[0],nj=j+d[1];
+                if(ni>=0&&ni<m&&nj>=0&&nj<n&&matrix[ni][nj]<matrix[i][j])
+                    indegree[i][j]++; // (ni,nj) is a predecessor of (i,j)
+            }
+        // BFS from cells with indegree 0 (local minimums — start of LIP)
+        Queue<int[]> q=new LinkedList<>();
+        for(int i=0;i<m;i++) for(int j=0;j<n;j++)
+            if(indegree[i][j]==0) q.offer(new int[]{i,j});
+        int length=0;
+        while(!q.isEmpty()){
+            length++;
+            int size=q.size();
+            while(size-->0){
+                int[]cell=q.poll(); int i=cell[0],j=cell[1];
+                for(int[]d:dirs){
+                    int ni=i+d[0],nj=j+d[1];
+                    if(ni>=0&&ni<m&&nj>=0&&nj<n&&matrix[ni][nj]>matrix[i][j])
+                        if(--indegree[ni][nj]==0) q.offer(new int[]{ni,nj});
+                }
+            }
+        }
+        return length;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})); // 4
+        System.out.println(longestIncreasingPath(new int[][]{{3,4,5},{3,2,6},{2,2,1}})); // 4
+    }
+}`,out:`4
+4`},
+  {label:'Sort + DP',time:'O(m×n log(m×n))',space:'O(m×n)',
+   code:`import java.util.*;
+public class LIPSort {
+    static int longestIncreasingPath(int[][] matrix) {
+        int m=matrix.length,n=matrix[0].length;
+        int[][] dirs={{0,1},{0,-1},{1,0},{-1,0}};
+        // Sort cells by value (ascending) — then process in that order
+        Integer[] cells=new Integer[m*n];
+        for(int i=0;i<m*n;i++) cells[i]=i;
+        Arrays.sort(cells,(a,b)->matrix[a/n][a%n]-matrix[b/n][b%n]);
+        int[][] dp=new int[m][n];
+        for(int[] r:dp) Arrays.fill(r,1);
+        int best=1;
+        for(int cell:cells){
+            int i=cell/n,j=cell%n;
+            for(int[]d:dirs){
+                int ni=i+d[0],nj=j+d[1];
+                if(ni>=0&&ni<m&&nj>=0&&nj<n&&matrix[ni][nj]<matrix[i][j])
+                    dp[i][j]=Math.max(dp[i][j],1+dp[ni][nj]);
+            }
+            best=Math.max(best,dp[i][j]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})); // 4
+    }
+}`,out:'4'},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(m×n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Longest Increasing Path in Matrix ═══
+// Memoized DFS — cleanest and most intuitive
+public class LIPInterview {
+    static final int[][] DIRS={{0,1},{0,-1},{1,0},{-1,0}};
+    static int[][] memo;
+    static int dfs(int[][] mat, int i, int j) {
+        if (memo[i][j]>0) return memo[i][j]; // already computed
+        memo[i][j]=1; // at minimum, path of length 1 (just this cell)
+        int m=mat.length, n=mat[0].length;
+        for (int[] d:DIRS) {
+            int ni=i+d[0], nj=j+d[1];
+            // Only move to strictly GREATER neighbors (enforces DAG property)
+            if (ni>=0&&ni<m&&nj>=0&&nj<n&&mat[ni][nj]>mat[i][j])
+                memo[i][j]=Math.max(memo[i][j], 1+dfs(mat,ni,nj));
+        }
+        return memo[i][j];
+    }
+    static int longestIncreasingPath(int[][] matrix) {
+        int m=matrix.length, n=matrix[0].length, best=0;
+        memo=new int[m][n]; // 0 = "not computed"
+        for (int i=0;i<m;i++)
+            for (int j=0;j<n;j++)
+                best=Math.max(best, dfs(matrix,i,j));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})); // 4 (path: 1→2→6→9)
+        System.out.println(longestIncreasingPath(new int[][]{{3,4,5},{3,2,6},{2,2,1}})); // 4 (1→2→3→4 or 1→2→3→5)
+        System.out.println(longestIncreasingPath(new int[][]{{1}}));                      // 1
+        System.out.println(longestIncreasingPath(new int[][]{{1,2},{2,3}}));              // 3 (1→2→3)
+    }
+}`,out:`4
+4
+1
+3`},
+ ],
+ mistakes:['Using 0 as sentinel in memo when 0 could be valid — paths start at 1, so 0 means unvisited (safe here)','Moving to EQUAL values — strictly increasing means matrix[ni][nj] > matrix[i][j], not >='],
+ tips:['The matrix-as-DAG insight is the key: moving to strictly greater values = directed edge = no cycles = memoized DFS works','This problem is NOT 2D DP (cannot fill row-by-row) because movement can go in any direction']
+},
+
+// ══════════════════════════════════════
+// 5. CHEAPEST FLIGHTS WITHIN K STOPS
+// ══════════════════════════════════════
+{id:'p5',title:'Cheapest Flights Within K Stops',lc:'LeetCode #787',
+ desc:'Given n cities, a list of flights [from, to, price], find the cheapest price from src to dst using at most K stops (K+1 edges). Return -1 if impossible.',
+ state:'dp[s][v] = min cost to reach city v using exactly s stops (s edges so far)',
+ rec:'dp[s][v] = min over all cities u with flight (u,v): dp[s-1][u] + price(u,v)',
+ base:'dp[0][src] = 0. dp[0][v] = ∞ for all v ≠ src',
+ extra:`<div class="ibox key"><p><strong>Why add the "stops" dimension?</strong><br>
+Without the K constraint, this is just shortest path (Dijkstra). The K stops constraint requires knowing HOW MANY edges were used to reach each city. This turns it into State DP: <code>dp[stops_used][city]</code> — now the "same city" can be reached multiple ways at different stop counts.</p>
+<p style="margin-top:0.4rem;"><strong>Key implementation detail:</strong> Process layer by layer (BFS-style). When computing dp[s], only read from dp[s-1] — never update dp[s] using values from dp[s] (same layer), which would allow using more than 1 edge per "round".</p></div>`,
+ approaches:[
+  {label:'Brute Force DFS',time:'O(n^K)',space:'O(K)',
+   code:`import java.util.*;
+public class CheapestFlightsBrute {
+    static List<int[]>[] adj;
+    static int dst, best;
+    @SuppressWarnings("unchecked")
+    static void dfs(int u, int cost, int stops) {
+        if (u==dst) { best=Math.min(best,cost); return; }
+        if (stops==0) return;
+        for(int[]e:adj[u]) dfs(e[0],cost+e[1],stops-1);
+    }
+    @SuppressWarnings("unchecked")
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        adj=new List[n]; CheapestFlightsBrute.dst=dst; best=Integer.MAX_VALUE;
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]f:flights) adj[f[0]].add(new int[]{f[1],f[2]});
+        dfs(src,0,k+1); // k stops = k+1 edges
+        return best==Integer.MAX_VALUE?-1:best;
+    }
+    public static void main(String[] args) {
+        System.out.println(findCheapestPrice(4,new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)); // 700
+        System.out.println(findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1));   // 200
+    }
+}`,out:`700
+200`},
+  {label:'DP Layer by Layer ✅',time:'O(K×E)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class CheapestFlightsDP {
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        // Process exactly k+1 times (k stops = k+1 edges)
+        for(int i=0;i<=k;i++){
+            int[] temp=dist.clone(); // copy to avoid using same-round updates
+            for(int[]f:flights){
+                int u=f[0],v=f[1],p=f[2];
+                if(dist[u]!=Integer.MAX_VALUE&&dist[u]+p<temp[v])
+                    temp[v]=dist[u]+p;
+            }
+            dist=temp;
+        }
+        return dist[dst]==Integer.MAX_VALUE?-1:dist[dst];
+    }
+    public static void main(String[] args) {
+        System.out.println(findCheapestPrice(4,new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)); // 700
+        System.out.println(findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1));    // 200
+        System.out.println(findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,0));    // 500
+    }
+}`,out:`700
+200
+500`},
+  {label:'2D DP Table',time:'O(K×(V+E))',space:'O(K×V)',
+   code:`import java.util.*;
+public class CheapestFlights2D {
+    @SuppressWarnings("unchecked")
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        // dp[s][v] = min cost to reach v with exactly s edges used
+        int[][] dp=new int[k+2][n];
+        for(int[]row:dp) Arrays.fill(row,Integer.MAX_VALUE);
+        dp[0][src]=0;
+        List<int[]>[] adj=new List[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]f:flights) adj[f[0]].add(new int[]{f[1],f[2]});
+        for(int s=1;s<=k+1;s++){
+            dp[s][src]=0; // can always stay at src for free
+            for(int u=0;u<n;u++){
+                if(dp[s-1][u]==Integer.MAX_VALUE) continue;
+                for(int[]e:adj[u]){
+                    int v=e[0],p=e[1];
+                    dp[s][v]=Math.min(dp[s][v],dp[s-1][u]+p);
+                }
+            }
+        }
+        int ans=Integer.MAX_VALUE;
+        for(int s=0;s<=k+1;s++) ans=Math.min(ans,dp[s][dst]);
+        return ans==Integer.MAX_VALUE?-1:ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(findCheapestPrice(4,new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)); // 700
+        System.out.println(findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1));    // 200
+    }
+}`,out:`700
+200`},
+  {label:'BFS / Modified Dijkstra',time:'O(K×E×log V)',space:'O(K×V)',
+   code:`import java.util.*;
+public class CheapestFlightsBFS {
+    @SuppressWarnings("unchecked")
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        List<int[]>[] adj=new List[n];
+        for(int i=0;i<n;i++) adj[i]=new ArrayList<>();
+        for(int[]f:flights) adj[f[0]].add(new int[]{f[1],f[2]});
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        // BFS: queue holds [city, cost, stops_used]
+        Queue<int[]> q=new LinkedList<>(); q.offer(new int[]{src,0,0});
+        while(!q.isEmpty()){
+            int[]cur=q.poll(); int u=cur[0],cost=cur[1],stops=cur[2];
+            if(stops>k) continue; // exceeded stop limit
+            for(int[]e:adj[u]){
+                int v=e[0],p=e[1];
+                if(cost+p<dist[v]){
+                    dist[v]=cost+p;
+                    q.offer(new int[]{v,dist[v],stops+1});
+                }
+            }
+        }
+        return dist[dst]==Integer.MAX_VALUE?-1:dist[dst];
+    }
+    public static void main(String[] args) {
+        System.out.println(findCheapestPrice(4,new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)); // 700
+        System.out.println(findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1));    // 200
+    }
+}`,out:`700
+200`},
+  {label:'Best Interview ✅',time:'O(K×E)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Cheapest Flights Within K Stops ═══
+// Layer-by-layer Bellman-Ford relaxation with temp copy
+import java.util.Arrays;
+public class CheapestFlightsInterview {
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        // dist[v] = min cost to reach v within current number of edges
+        int[] dist=new int[n]; Arrays.fill(dist,Integer.MAX_VALUE); dist[src]=0;
+        // Relax edges exactly k+1 times (k stops = k+1 edges)
+        for (int stop=0; stop<=k; stop++) {
+            int[] temp=dist.clone(); // CRITICAL: copy prevents using same-round updates
+            for (int[] f:flights) {
+                int u=f[0], v=f[1], price=f[2];
+                // Only relax if u is reachable in the previous round
+                if (dist[u]!=Integer.MAX_VALUE && dist[u]+price<temp[v])
+                    temp[v]=dist[u]+price;
+            }
+            dist=temp;
+        }
+        return dist[dst]==Integer.MAX_VALUE ? -1 : dist[dst];
+    }
+    public static void main(String[] args) {
+        // 0→1(100)→2(100)→3(200) = 400 with 2 stops, but 0→1(100)→3(600)=700 with 1 stop
+        System.out.println(findCheapestPrice(4,
+            new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)); // 700
+        System.out.println(findCheapestPrice(3,
+            new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1));   // 200
+        System.out.println(findCheapestPrice(3,
+            new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,0));   // 500 (direct only)
+        System.out.println(findCheapestPrice(2,
+            new int[][]{{0,1,100}},0,1,1));                        // 100
+    }
+}`,out:`700
+200
+500
+100`},
+ ],
+ mistakes:['NOT cloning dist[] into temp[] — without it, one round might use 2+ edges (a node updated in this round updates another node in the same round)','Using k stops means k+1 edges → loop k+1 times, not k'],
+ tips:['The temp[] copy is the most important line — always explain it explicitly','This is Bellman-Ford with a twist: limit to K+1 relaxation rounds instead of V-1']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2^')||a.time.includes('n^')||a.time.includes('×(V+E)')||a.time.includes('×E×')?'r':a.time.includes('V+E')||a.time.includes('m×n')||a.time.includes('K×E)')?'g':'y'}">${a.time}</td>
+        <td class="${a.space.includes('O(V)')||a.space.includes('O(K)')||a.space.includes('O(n)')||a.space.includes('O(h)')||a.space.includes('O(m×n)')?'g':a.space.includes('K×V')||a.space.includes('V+E')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

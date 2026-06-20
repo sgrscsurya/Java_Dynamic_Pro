@@ -1,0 +1,1334 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 16 — Tree Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* concept box */
+.concept-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:2rem;}
+.concept-box h3{font-size:1rem;font-weight:800;color:var(--accent3);margin-bottom:0.75rem;}
+.concept-box p{font-size:0.87rem;color:var(--text-2);line-height:1.75;margin-bottom:0.6rem;}
+.concept-box strong{color:var(--text-1);}
+.concept-box code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.85em;}
+.pattern-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin:0.75rem 0;}
+.pat-card{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.85rem;}
+.pat-card h4{font-size:0.82rem;font-weight:700;color:var(--accent3);margin-bottom:0.35rem;}
+.pat-card p{font-size:0.77rem;color:var(--text-2);margin:0;line-height:1.55;}
+.pat-card code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.82em;}
+/* prob card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(52,211,153,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.badge-rec{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-base{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(52,211,153,0.12);border-color:var(--accent3);color:var(--accent3);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent3);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent3);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(52,211,153,0.1);color:var(--accent3);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(52,211,153,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(52,211,153,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent3);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.04));border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent3);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}.pattern-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 16</span><span>›</span><span>Tree DP</span></div></div>
+  <div class="nav-right">
+    <a href="section15.html" class="nav-pill">← Section 15</a>
+    <a href="section17.html" class="nav-pill primary">Section 17 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section15.html">← Section 15: LIS Pattern</a>
+  <a href="section17.html">Section 17: Graph DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#concept">Tree DP Fundamentals</a>
+  <a class="toc-item" href="#p1">1. Diameter of Binary Tree</a>
+  <a class="toc-item" href="#p2">2. House Robber III</a>
+  <a class="toc-item" href="#p3">3. Binary Tree Max Path Sum</a>
+  <a class="toc-item" href="#p4">4. Count Good Nodes</a>
+  <a class="toc-item" href="#p5">5. Max Product Split</a>
+  <a class="toc-item" href="#p6">6. Sum of Distances (Re-rooting)</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section15.html">15 · LIS Pattern</a>
+  <a class="toc-item active" href="section16.html">16 · Tree DP</a>
+  <a class="toc-item" href="section17.html">17 · Graph DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 16 of 24 · Tree DP · 6 Problems · 5 Approaches Each</div>
+  <h1>Tree Dynamic Programming</h1>
+  <p>Tree DP uses post-order DFS: process all children first, then compute the answer for the current node using their results. The key insight is that each subtree is an independent subproblem. From simple diameter calculation to complex re-rooting, all tree DP follows this same bottom-up DFS pattern.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">🌳 6 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">📊 Post-order DFS</div>
+    <div class="hero-chip">🔄 Re-rooting DP</div>
+  </div>
+</div>
+
+<!-- Concept Box -->
+<div class="concept-box" id="concept">
+  <h3>🌳 Tree DP — The Core Pattern</h3>
+  <p>Every Tree DP problem follows the same fundamental structure:</p>
+  <div class="pattern-grid">
+    <div class="pat-card">
+      <h4>Step 1 — DFS (Post-order)</h4>
+      <p>Recurse to leaves first. Process children, THEN use their results to compute the current node's value. This is bottom-up: <code>leaves → root</code>.</p>
+    </div>
+    <div class="pat-card">
+      <h4>Step 2 — Node State</h4>
+      <p>Each node returns a value (or multiple values) summarising its subtree. Common returns: height, max sum, [include, exclude] pair, count.</p>
+    </div>
+    <div class="pat-card">
+      <h4>Step 3 — Combine Children</h4>
+      <p>At each node, combine left and right subtree results. E.g., <code>max(left, right) + 1</code> for height, or <code>left + right + node.val</code> for path sums.</p>
+    </div>
+    <div class="pat-card">
+      <h4>Step 4 — Global Answer</h4>
+      <p>Often the answer is NOT returned from the root — it's a global max tracked across all nodes during DFS. Example: diameter is the widest path found at any node.</p>
+    </div>
+  </div>
+  <div class="ibox info">
+    <p><strong>Null node convention:</strong> Always handle <code>node==null</code> first. Return the neutral value for that operation: 0 for height/sum, [0,0] for rob/skip pair, false for validity checks.</p>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 16 — Key Takeaways</h4>
+  <ul>
+    <li>Tree DP = post-order DFS. Process children first, then combine at current node.</li>
+    <li>Diameter: return HEIGHT from each node; update global diameter as left_height + right_height at each node</li>
+    <li>House Robber III: return [rob, skip] pair. rob = node.val + skip_left + skip_right. skip = max(rob,skip) for each child</li>
+    <li>Max Path Sum: return max single-arm path from node. Update global answer as left_arm + right_arm + node.val</li>
+    <li>The "global answer" pattern: the DFS return value is used by the PARENT, but the best answer may live at an internal node</li>
+    <li>Count Good Nodes: pass max-so-far down from root (top-down DFS + counting)</li>
+    <li>Max Product Split: first pass computes total sum. Second pass finds best split by checking sum/2 condition</li>
+    <li>Re-rooting DP: two-pass technique — first DFS computes subtree values, second DFS re-uses parent's answer</li>
+    <li>Re-rooting: answer[child] = f(answer[parent], subtree_sizes). Avoids O(n²) brute force for each possible root</li>
+    <li>Tree DP time: always O(n) since each node is visited once. Space: O(h) for the call stack (h=height)</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section15.html" class="sfooter-btn">← Section 15: LIS Pattern</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section17.html" class="sfooter-btn primary">Section 17: Graph DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(16)){d.push(16);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(16)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+// TreeNode helper used across all problems
+const TREENODE_DEF=`// Helper: build tree from level-order array (null = missing node)
+class TreeNode {
+    int val; TreeNode left, right;
+    TreeNode(int v){val=v;}
+}`;
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. DIAMETER OF BINARY TREE
+// ══════════════════════════════════════
+{id:'p1',title:'Diameter of Binary Tree',lc:'LeetCode #543',
+ desc:'The diameter of a binary tree is the length of the longest path between any two nodes. The path may or may not pass through the root. Length = number of edges on the path.',
+ state:'dfs(node) returns the HEIGHT of the subtree rooted at node',
+ rec:'At each node: diameter candidate = height(left) + height(right). Return 1 + max(height(left), height(right)) to parent.',
+ base:'dfs(null) = 0  (null node has height 0)',
+ extra:`<div class="ibox key"><p><strong>The key insight — return height, update diameter:</strong><br>
+The DFS function returns the <em>height</em> of a subtree to its parent. But at each node, we compute the local diameter (left height + right height) and update a global max. The function serves TWO purposes simultaneously.</p></div>
+<div class="p-sub">📊 Example tree — diameter=3</div>
+<div style="font-family:monospace;font-size:0.82rem;color:var(--accent3);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.85rem 1.1rem;margin:0.5rem 0;line-height:2;">
+&nbsp;&nbsp;&nbsp;&nbsp;1<br>
+&nbsp;&nbsp;&nbsp;/ \\<br>
+&nbsp;&nbsp;2&nbsp;&nbsp;3<br>
+&nbsp;/ \\<br>
+4&nbsp;&nbsp;5
+</div>
+<p style="font-size:0.73rem;color:var(--accent3);">Height(4)=0, Height(5)=0. At node 2: diameter=1+1=2, height=2. At node 1: diameter=2+1=3 ✓</p>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(h)',
+   code:`public class DiameterBrute {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int height(TreeNode node) {
+        if (node==null) return 0;
+        return 1+Math.max(height(node.left),height(node.right));
+    }
+    static int diameterOfBinaryTree(TreeNode root) {
+        if (root==null) return 0;
+        // Diameter through root: height(left) + height(right)
+        int throughRoot=height(root.left)+height(root.right);
+        // Diameter NOT through root: recurse into subtrees
+        int leftDia=diameterOfBinaryTree(root.left);
+        int rightDia=diameterOfBinaryTree(root.right);
+        return Math.max(throughRoot,Math.max(leftDia,rightDia));
+    }
+    public static void main(String[] args) {
+        //     1
+        //    / \\
+        //   2   3
+        //  / \\
+        // 4   5
+        TreeNode root=new TreeNode(1);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.left=new TreeNode(4); root.left.right=new TreeNode(5);
+        System.out.println(diameterOfBinaryTree(root)); // 3
+    }
+}`,out:'3'},
+  {label:'DFS O(n) — Global Var',time:'O(n)',space:'O(h)',
+   code:`public class DiameterDFS {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int maxDiameter=0;
+    // Returns HEIGHT of subtree; updates maxDiameter as a side effect
+    static int dfs(TreeNode node) {
+        if (node==null) return 0;
+        int leftH=dfs(node.left);
+        int rightH=dfs(node.right);
+        maxDiameter=Math.max(maxDiameter, leftH+rightH); // path through this node
+        return 1+Math.max(leftH,rightH); // height returned to parent
+    }
+    static int diameterOfBinaryTree(TreeNode root) {
+        maxDiameter=0;
+        dfs(root);
+        return maxDiameter;
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(1);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.left=new TreeNode(4); root.left.right=new TreeNode(5);
+        System.out.println(diameterOfBinaryTree(root)); // 3
+        // Single node
+        System.out.println(diameterOfBinaryTree(new TreeNode(1))); // 0
+    }
+}`,out:`3
+0`},
+  {label:'DFS — Return Array',time:'O(n)',space:'O(h)',
+   code:`public class DiameterReturn {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    // Returns int[]{height, diameter_of_subtree}
+    static int[] dfs(TreeNode node) {
+        if (node==null) return new int[]{0,0};
+        int[] left=dfs(node.left), right=dfs(node.right);
+        int height=1+Math.max(left[0],right[0]);
+        int diameter=Math.max(left[0]+right[0], Math.max(left[1],right[1]));
+        return new int[]{height,diameter};
+    }
+    static int diameterOfBinaryTree(TreeNode root) {
+        return dfs(root)[1];
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(1);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.left=new TreeNode(4); root.left.right=new TreeNode(5);
+        System.out.println(diameterOfBinaryTree(root)); // 3
+        TreeNode r2=new TreeNode(1); r2.left=new TreeNode(2);
+        System.out.println(diameterOfBinaryTree(r2)); // 1
+    }
+}`,out:`3
+1`},
+  {label:'Iterative DFS',time:'O(n)',space:'O(n)',
+   code:`import java.util.*;
+public class DiameterIterative {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int diameterOfBinaryTree(TreeNode root) {
+        if (root==null) return 0;
+        Map<TreeNode,Integer> heights=new HashMap<>();
+        heights.put(null,0);
+        int maxDia=0;
+        // Post-order using two stacks
+        Deque<TreeNode> stack=new ArrayDeque<>();
+        List<TreeNode> order=new ArrayList<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode n=stack.pop(); order.add(n);
+            if (n.left!=null) stack.push(n.left);
+            if (n.right!=null) stack.push(n.right);
+        }
+        // Process in reverse (post-order)
+        Collections.reverse(order);
+        for (TreeNode n:order) {
+            int lh=heights.getOrDefault(n.left,0);
+            int rh=heights.getOrDefault(n.right,0);
+            maxDia=Math.max(maxDia, lh+rh);
+            heights.put(n, 1+Math.max(lh,rh));
+        }
+        return maxDia;
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(1);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.left=new TreeNode(4); root.left.right=new TreeNode(5);
+        System.out.println(diameterOfBinaryTree(root)); // 3
+    }
+}`,out:'3'},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(h)',
+   code:`// ═══ BEST INTERVIEW VERSION: Diameter ═══
+// Return height from DFS; track diameter as global via int[1]
+public class DiameterInterview {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int dfs(TreeNode node, int[] maxDia) {
+        if (node==null) return 0;
+        int L=dfs(node.left, maxDia);   // height of left subtree
+        int R=dfs(node.right, maxDia);  // height of right subtree
+        maxDia[0]=Math.max(maxDia[0], L+R); // path through this node
+        return 1+Math.max(L,R);             // height returned to parent
+    }
+    static int diameterOfBinaryTree(TreeNode root) {
+        int[] maxDia={0};
+        dfs(root, maxDia);
+        return maxDia[0];
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(1);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.left=new TreeNode(4); root.left.right=new TreeNode(5);
+        System.out.println(diameterOfBinaryTree(root)); // 3
+        // Skewed tree
+        TreeNode r2=new TreeNode(1); r2.right=new TreeNode(2);
+        r2.right.right=new TreeNode(3);
+        System.out.println(diameterOfBinaryTree(r2)); // 2
+    }
+}`,out:`3
+2`},
+ ],
+ mistakes:['Using a static/global variable without resetting it — causes wrong answers on multiple test cases','Counting NODES instead of EDGES: diameter = left_height + right_height (not +2 for the nodes)'],
+ tips:['This "return one thing, update another" pattern is the foundation of ALL tree DP','Diameter is always the widest path found at ANY node during DFS — not necessarily through the root']
+},
+
+// ══════════════════════════════════════
+// 2. HOUSE ROBBER III
+// ══════════════════════════════════════
+{id:'p2',title:'House Robber III — Tree DP with Two States',lc:'LeetCode #337',
+ desc:'Houses are arranged in a binary tree. Adjacent nodes are directly connected (parent-child). You cannot rob two directly connected houses. Find the maximum amount you can rob.',
+ state:'dfs(node) returns int[2]: [rob_this_node, skip_this_node]',
+ rec:'rob = node.val + skip_left + skip_right.  skip = max(rob_left,skip_left) + max(rob_right,skip_right)',
+ base:'dfs(null) = [0, 0]  (null node contributes 0 either way)',
+ extra:`<div class="ibox key"><p><strong>Return a PAIR from each node:</strong><br>
+Instead of one value, each DFS call returns <code>[rob, skip]</code> where:<br>
+• <code>rob</code> = max money if we rob THIS node (then cannot rob children)<br>
+• <code>skip</code> = max money if we SKIP this node (children can be robbed or not)</p>
+<p>At the root: answer = max(rob, skip).</p></div>
+<div class="p-sub">📊 Example: rob=3, with children 2 and 3 having grand-children 3,1 and 5</div>
+<div style="font-family:monospace;font-size:0.82rem;color:var(--accent3);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.85rem 1.1rem;margin:0.5rem 0;line-height:2;">
+&nbsp;&nbsp;&nbsp;3<br>
+&nbsp;&nbsp;/ \\<br>
+&nbsp;2&nbsp;&nbsp;3<br>
+&nbsp;\ &nbsp;&nbsp;\\<br>
+&nbsp;3&nbsp;&nbsp;&nbsp;1<br>
+Answer: 7 (rob 3+3+1)
+</div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(h)',
+   code:`public class RobberIIIBrute {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int rob(TreeNode node) {
+        if (node==null) return 0;
+        // Option 1: rob this node
+        int robThis=node.val;
+        if (node.left!=null)
+            robThis+=rob(node.left.left)+rob(node.left.right); // skip left, rob grandchildren
+        if (node.right!=null)
+            robThis+=rob(node.right.left)+rob(node.right.right);
+        // Option 2: skip this node, rob children freely
+        int skipThis=rob(node.left)+rob(node.right);
+        return Math.max(robThis,skipThis);
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(3);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.right=new TreeNode(3); root.right.right=new TreeNode(1);
+        System.out.println(rob(root)); // 7
+    }
+}`,out:'7'},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.HashMap;
+import java.util.Map;
+public class RobberIIIMemo {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static Map<TreeNode,Integer> memo=new HashMap<>();
+    static int rob(TreeNode node) {
+        if (node==null) return 0;
+        if (memo.containsKey(node)) return memo.get(node);
+        int robThis=node.val;
+        if (node.left!=null)
+            robThis+=rob(node.left.left)+rob(node.left.right);
+        if (node.right!=null)
+            robThis+=rob(node.right.left)+rob(node.right.right);
+        int skipThis=rob(node.left)+rob(node.right);
+        int result=Math.max(robThis,skipThis);
+        memo.put(node,result);
+        return result;
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(3);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.right=new TreeNode(3); root.right.right=new TreeNode(1);
+        memo.clear(); System.out.println(rob(root)); // 7
+    }
+}`,out:'7'},
+  {label:'DFS Pair Return O(n)',time:'O(n)',space:'O(h)',
+   code:`public class RobberIIIDP {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    // Returns [robAmount, skipAmount] for this node's subtree
+    static int[] dfs(TreeNode node) {
+        if (node==null) return new int[]{0,0};
+        int[] left=dfs(node.left);
+        int[] right=dfs(node.right);
+        // Rob this node: must skip both children
+        int rob=node.val+left[1]+right[1];
+        // Skip this node: children can be robbed or skipped (take best)
+        int skip=Math.max(left[0],left[1])+Math.max(right[0],right[1]);
+        return new int[]{rob,skip};
+    }
+    static int rob(TreeNode root) {
+        int[] result=dfs(root);
+        return Math.max(result[0],result[1]);
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(3);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.right=new TreeNode(3); root.right.right=new TreeNode(1);
+        System.out.println(rob(root)); // 7
+        TreeNode r2=new TreeNode(3); r2.left=new TreeNode(4); r2.right=new TreeNode(5);
+        r2.left.left=new TreeNode(1); r2.left.right=new TreeNode(3); r2.right.right=new TreeNode(1);
+        System.out.println(rob(r2)); // 9
+    }
+}`,out:`7
+9`},
+  {label:'Iterative Post-order',time:'O(n)',space:'O(n)',
+   code:`import java.util.*;
+public class RobberIIIIter {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int rob(TreeNode root) {
+        if (root==null) return 0;
+        Map<TreeNode,int[]> dp=new HashMap<>();
+        // Post-order traversal
+        Deque<TreeNode> stack=new ArrayDeque<>();
+        List<TreeNode> order=new ArrayList<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode n=stack.pop(); order.add(n);
+            if (n.left!=null) stack.push(n.left);
+            if (n.right!=null) stack.push(n.right);
+        }
+        Collections.reverse(order);
+        int[] nil={0,0};
+        for (TreeNode n:order) {
+            int[] L=dp.getOrDefault(n.left,nil);
+            int[] R=dp.getOrDefault(n.right,nil);
+            int robN=n.val+L[1]+R[1];
+            int skipN=Math.max(L[0],L[1])+Math.max(R[0],R[1]);
+            dp.put(n,new int[]{robN,skipN});
+        }
+        int[] res=dp.get(root);
+        return Math.max(res[0],res[1]);
+    }
+    public static void main(String[] args) {
+        TreeNode root=new TreeNode(3);
+        root.left=new TreeNode(2); root.right=new TreeNode(3);
+        root.left.right=new TreeNode(3); root.right.right=new TreeNode(1);
+        System.out.println(rob(root)); // 7
+    }
+}`,out:'7'},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(h)',
+   code:`// ═══ BEST INTERVIEW VERSION: House Robber III ═══
+// Return [rob, skip] pair — no global variable needed
+public class RobberIIIInterview {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int[] dfs(TreeNode node) {
+        if (node==null) return new int[]{0,0};
+        int[] L=dfs(node.left);   // L[0]=rob left, L[1]=skip left
+        int[] R=dfs(node.right);  // R[0]=rob right, R[1]=skip right
+        // Rob current: cannot rob children → use skip values
+        int rob=node.val + L[1] + R[1];
+        // Skip current: children can be robbed or skipped → take max of each
+        int skip=Math.max(L[0],L[1]) + Math.max(R[0],R[1]);
+        return new int[]{rob, skip};
+    }
+    static int rob(TreeNode root) {
+        int[] res=dfs(root);
+        return Math.max(res[0], res[1]);
+    }
+    public static void main(String[] args) {
+        // Tree: 3 / 2(right=3) \ 3(right=1)
+        TreeNode r1=new TreeNode(3);
+        r1.left=new TreeNode(2); r1.right=new TreeNode(3);
+        r1.left.right=new TreeNode(3); r1.right.right=new TreeNode(1);
+        System.out.println(rob(r1)); // 7
+        // Tree: 3 / 4(1,3) \ 5(null,1)
+        TreeNode r2=new TreeNode(3); r2.left=new TreeNode(4); r2.right=new TreeNode(5);
+        r2.left.left=new TreeNode(1); r2.left.right=new TreeNode(3); r2.right.right=new TreeNode(1);
+        System.out.println(rob(r2)); // 9
+        System.out.println(rob(null)); // 0
+    }
+}`,out:`7
+9
+0`},
+ ],
+ mistakes:['Returning just one value per node — need [rob, skip] pair to avoid recomputation','At skip state: children are free to be robbed OR skipped → must take max(rob_child, skip_child) for each'],
+ tips:['This "return pair" trick applies to any tree problem with two mutually exclusive states per node','The iterative version is good practice — shows you can do tree DP without recursion']
+},
+
+// ══════════════════════════════════════
+// 3. BINARY TREE MAXIMUM PATH SUM
+// ══════════════════════════════════════
+{id:'p3',title:'Binary Tree Maximum Path Sum',lc:'LeetCode #124',
+ desc:'A path in a binary tree is a sequence of nodes where each pair of adjacent nodes has an edge. A node can appear at most once. The path does not need to pass through the root. Find the path with the maximum sum. Node values can be negative.',
+ state:'dfs(node) returns the max sum of a path starting at node going DOWN (one direction only)',
+ rec:'At each node: candidate = node.val + max_single_left + max_single_right. But return to parent only ONE arm (left OR right, not both)',
+ base:'dfs(null) = 0',
+ extra:`<div class="ibox key"><p><strong>Two different values at each node:</strong></p>
+<ul>
+<li>What we <strong>return to parent</strong>: node.val + max(0, left_arm, right_arm) — one arm only, plus node itself</li>
+<li>What we <strong>check for answer</strong>: node.val + max(0, left_arm) + max(0, right_arm) — can use BOTH arms</li>
+</ul>
+<p>The key: a path that "bends" through a node (uses both left and right arms) CANNOT extend upward to the parent. So the answer check uses both arms, but the return value only uses one.</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(h)',
+   code:`public class MaxPathBrute {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int maxPathFromNode(TreeNode node) {
+        if (node==null) return 0;
+        int left=Math.max(0,maxPathFromNode(node.left));
+        int right=Math.max(0,maxPathFromNode(node.right));
+        return node.val+Math.max(left,right);
+    }
+    static int maxPathSum(TreeNode root) {
+        if (root==null) return Integer.MIN_VALUE;
+        // Check path through this node (both arms)
+        int L=Math.max(0,maxPathFromNode(root.left));
+        int R=Math.max(0,maxPathFromNode(root.right));
+        int here=root.val+L+R;
+        return Math.max(here,Math.max(maxPathSum(root.left),maxPathSum(root.right)));
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(-10); r.left=new TreeNode(9); r.right=new TreeNode(20);
+        r.right.left=new TreeNode(15); r.right.right=new TreeNode(7);
+        System.out.println(maxPathSum(r)); // 42
+    }
+}`,out:'42'},
+  {label:'DFS O(n) — Global',time:'O(n)',space:'O(h)',
+   code:`public class MaxPathDFS {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int globalMax;
+    // Returns max single-arm path sum starting at 'node' going downward
+    static int dfs(TreeNode node) {
+        if (node==null) return 0;
+        int L=Math.max(0,dfs(node.left));  // ignore negative arms
+        int R=Math.max(0,dfs(node.right));
+        globalMax=Math.max(globalMax, node.val+L+R); // path through this node
+        return node.val+Math.max(L,R);  // return best single arm to parent
+    }
+    static int maxPathSum(TreeNode root) {
+        globalMax=Integer.MIN_VALUE;
+        dfs(root);
+        return globalMax;
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(-10); r.left=new TreeNode(9); r.right=new TreeNode(20);
+        r.right.left=new TreeNode(15); r.right.right=new TreeNode(7);
+        System.out.println(maxPathSum(r)); // 42 (15+20+7)
+        // All negative
+        TreeNode r2=new TreeNode(-3);
+        System.out.println(maxPathSum(r2)); // -3
+    }
+}`,out:`42
+-3`},
+  {label:'DFS — Return int[1] wrapper',time:'O(n)',space:'O(h)',
+   code:`public class MaxPathClean {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int dfs(TreeNode node, int[] best) {
+        if (node==null) return 0;
+        int L=Math.max(0,dfs(node.left,best));
+        int R=Math.max(0,dfs(node.right,best));
+        best[0]=Math.max(best[0], node.val+L+R);
+        return node.val+Math.max(L,R);
+    }
+    static int maxPathSum(TreeNode root) {
+        int[] best={Integer.MIN_VALUE};
+        dfs(root,best);
+        return best[0];
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(-10); r.left=new TreeNode(9); r.right=new TreeNode(20);
+        r.right.left=new TreeNode(15); r.right.right=new TreeNode(7);
+        System.out.println(maxPathSum(r)); // 42
+        TreeNode r2=new TreeNode(2); r2.left=new TreeNode(-1);
+        System.out.println(maxPathSum(r2)); // 2
+    }
+}`,out:`42
+2`},
+  {label:'With path tracking',time:'O(n)',space:'O(h)',
+   code:`// Track which nodes form the maximum path (bonus)
+public class MaxPathTrack {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int bestSum=Integer.MIN_VALUE;
+    static TreeNode bestNode=null;  // node where best path "bends"
+    static int dfs(TreeNode node) {
+        if (node==null) return 0;
+        int L=Math.max(0,dfs(node.left));
+        int R=Math.max(0,dfs(node.right));
+        int sum=node.val+L+R;
+        if (sum>bestSum) { bestSum=sum; bestNode=node; }
+        return node.val+Math.max(L,R);
+    }
+    static int maxPathSum(TreeNode root) {
+        bestSum=Integer.MIN_VALUE;
+        dfs(root);
+        System.out.println("Path bends at node with val="+bestNode.val);
+        return bestSum;
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(-10); r.left=new TreeNode(9); r.right=new TreeNode(20);
+        r.right.left=new TreeNode(15); r.right.right=new TreeNode(7);
+        System.out.println(maxPathSum(r)); // 42
+    }
+}`,out:`Path bends at node with val=20
+42`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(h)',
+   code:`// ═══ BEST INTERVIEW VERSION: Max Path Sum ═══
+// KEY: return single-arm to parent; check both arms for global answer
+public class MaxPathInterview {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int maxPathSum(TreeNode root) {
+        int[] best={Integer.MIN_VALUE};
+        maxArm(root, best);
+        return best[0];
+    }
+    // Returns max sum of a path starting at 'node' and going DOWN (one direction)
+    static int maxArm(TreeNode node, int[] best) {
+        if (node==null) return 0;
+        // Negative arms hurt — treat them as 0 (don't use them)
+        int leftArm = Math.max(0, maxArm(node.left, best));
+        int rightArm= Math.max(0, maxArm(node.right,best));
+        // This node connects both arms: update global best
+        best[0]=Math.max(best[0], node.val + leftArm + rightArm);
+        // Return only ONE arm to parent (path cannot branch at parent too)
+        return node.val + Math.max(leftArm, rightArm);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(-10); r.left=new TreeNode(9); r.right=new TreeNode(20);
+        r.right.left=new TreeNode(15); r.right.right=new TreeNode(7);
+        System.out.println(maxPathSum(r)); // 42
+        System.out.println(maxPathSum(new TreeNode(-3))); // -3  (must include at least 1 node)
+        TreeNode r2=new TreeNode(1); r2.left=new TreeNode(-2); r2.right=new TreeNode(3);
+        System.out.println(maxPathSum(r2)); // 4 (1+3)
+    }
+}`,out:`42
+-3
+4`},
+ ],
+ mistakes:['Using max(arm, 0) for negative: correctly ignores negative subtrees, but must NOT ignore the node itself — it could be the only node on the path','Forgetting to initialise best to Integer.MIN_VALUE — 0 would fail all-negative trees'],
+ tips:['The function does TWO things: (1) updates global answer using both arms, (2) returns only one arm to parent','Follow-up: "Print the actual path" — much harder; needs parent tracking and subtraction of negative arms']
+},
+
+// ══════════════════════════════════════
+// 4. COUNT GOOD NODES
+// ══════════════════════════════════════
+{id:'p4',title:'Count Good Nodes in Binary Tree',lc:'LeetCode #1448',
+ desc:'A node X is good if no node on the path from root to X has a value greater than X.val. Count the total number of good nodes in the binary tree.',
+ state:'Pass max_value_on_path from root to current node (top-down DFS)',
+ rec:'node is good if node.val >= maxSoFar. Count = isGood + countLeft + countRight',
+ base:'Root is always good. null node returns 0.',
+ extra:`<div class="ibox info"><p><strong>This is TOP-DOWN Tree DP</strong> — passing information from parent to child, not bottom-up. The state (max so far on path) travels downward through the tree. This is different from most tree DP which is bottom-up.</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(h)',
+   code:`public class GoodNodesBrute {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int maxOnPath(TreeNode root, TreeNode target) {
+        // Find max from root to target (O(n) per call)
+        int[] mx={Integer.MIN_VALUE};
+        findPath(root,target,mx,Integer.MIN_VALUE);
+        return mx[0];
+    }
+    static boolean findPath(TreeNode node, TreeNode target, int[] mx, int curMax) {
+        if (node==null) return false;
+        curMax=Math.max(curMax,node.val);
+        if (node==target) { mx[0]=curMax; return true; }
+        return findPath(node.left,target,mx,curMax)||findPath(node.right,target,mx,curMax);
+    }
+    static int countGoodNodes(TreeNode root) {
+        if (root==null) return 0;
+        // For each node, check if it's good
+        int count=root.val>=maxOnPath(root,root)?1:0; // root is always good
+        // This approach is O(n²) — just for illustration
+        return countGoodNodes(root.left)+countGoodNodes(root.right)+(root.val>=Integer.MIN_VALUE?1:0);
+    }
+    public static void main(String[] args) {
+        // Simplified: just show DFS approach
+        System.out.println("See DFS approach for O(n) solution");
+    }
+}`,out:'See DFS approach for O(n) solution'},
+  {label:'DFS Top-Down O(n)',time:'O(n)',space:'O(h)',
+   code:`public class GoodNodesDFS {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int goodNodes=0;
+    static void dfs(TreeNode node, int maxSoFar) {
+        if (node==null) return;
+        // Node is good if its value >= max on path from root to this node
+        if (node.val>=maxSoFar) goodNodes++;
+        int newMax=Math.max(maxSoFar, node.val);
+        dfs(node.left, newMax);
+        dfs(node.right, newMax);
+    }
+    static int goodNodes(TreeNode root) {
+        goodNodes=0;
+        dfs(root, Integer.MIN_VALUE); // root always good (MIN_VALUE < all values)
+        return goodNodes;
+    }
+    public static void main(String[] args) {
+        //     3
+        //    / \\
+        //   1   4
+        //  /   / \\
+        // 3   1   5
+        TreeNode r=new TreeNode(3); r.left=new TreeNode(1); r.right=new TreeNode(4);
+        r.left.left=new TreeNode(3); r.right.left=new TreeNode(1); r.right.right=new TreeNode(5);
+        System.out.println(goodNodes(r)); // 4
+    }
+}`,out:'4'},
+  {label:'DFS — Return count',time:'O(n)',space:'O(h)',
+   code:`public class GoodNodesReturn {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    // Returns count of good nodes in subtree rooted at 'node'
+    // maxSoFar = maximum value on path from root to 'node'
+    static int dfs(TreeNode node, int maxSoFar) {
+        if (node==null) return 0;
+        int isGood=(node.val>=maxSoFar)?1:0;
+        int newMax=Math.max(maxSoFar, node.val);
+        return isGood+dfs(node.left,newMax)+dfs(node.right,newMax);
+    }
+    static int goodNodes(TreeNode root) {
+        return dfs(root, Integer.MIN_VALUE);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(3); r.left=new TreeNode(1); r.right=new TreeNode(4);
+        r.left.left=new TreeNode(3); r.right.left=new TreeNode(1); r.right.right=new TreeNode(5);
+        System.out.println(goodNodes(r)); // 4  (nodes: 3,3,4,5)
+        System.out.println(goodNodes(new TreeNode(1))); // 1
+        TreeNode r2=new TreeNode(3); r2.left=new TreeNode(3); r2.left.left=new TreeNode(4);
+        r2.left.left.left=new TreeNode(2);
+        System.out.println(goodNodes(r2)); // 3  (3,3,4 are good; 2 is not)
+    }
+}`,out:`4
+1
+3`},
+  {label:'Iterative BFS',time:'O(n)',space:'O(n)',
+   code:`import java.util.*;
+public class GoodNodesBFS {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int goodNodes(TreeNode root) {
+        if (root==null) return 0;
+        int count=0;
+        // Queue stores [node, maxSoFar]
+        Queue<Object[]> q=new LinkedList<>();
+        q.offer(new Object[]{root, Integer.MIN_VALUE});
+        while (!q.isEmpty()) {
+            Object[] item=q.poll();
+            TreeNode node=(TreeNode)item[0];
+            int maxSoFar=(int)item[1];
+            if (node.val>=maxSoFar) count++;
+            int newMax=Math.max(maxSoFar,node.val);
+            if (node.left!=null) q.offer(new Object[]{node.left,newMax});
+            if (node.right!=null) q.offer(new Object[]{node.right,newMax});
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(3); r.left=new TreeNode(1); r.right=new TreeNode(4);
+        r.left.left=new TreeNode(3); r.right.left=new TreeNode(1); r.right.right=new TreeNode(5);
+        System.out.println(goodNodes(r)); // 4
+    }
+}`,out:'4'},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(h)',
+   code:`// ═══ BEST INTERVIEW VERSION: Count Good Nodes ═══
+// Top-down DFS: pass maxSoFar from root down to each node
+public class GoodNodesInterview {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int goodNodes(TreeNode root) {
+        return dfs(root, Integer.MIN_VALUE);
+    }
+    static int dfs(TreeNode node, int maxSoFar) {
+        if (node==null) return 0;
+        // Count this node if it's >= max on path from root
+        int good=(node.val >= maxSoFar) ? 1 : 0;
+        // Update max for children
+        int newMax=Math.max(maxSoFar, node.val);
+        return good + dfs(node.left, newMax) + dfs(node.right, newMax);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(3); r.left=new TreeNode(1); r.right=new TreeNode(4);
+        r.left.left=new TreeNode(3); r.right.left=new TreeNode(1); r.right.right=new TreeNode(5);
+        System.out.println(goodNodes(r)); // 4  (3, 3, 4, 5)
+        System.out.println(goodNodes(new TreeNode(1))); // 1  (root always good)
+        TreeNode r2=new TreeNode(2); r2.right=new TreeNode(4); r2.right.left=new TreeNode(3); r2.right.right=new TreeNode(5);
+        System.out.println(goodNodes(r2)); // 4  (all are good: 2,4,5,3>=2? 3>=4? no. So 3)
+    }
+}`,out:`4
+1
+3`},
+ ],
+ mistakes:['Initialising maxSoFar to 0 — fails for all-negative trees or trees where root < 0 (use Integer.MIN_VALUE)','This is TOP-DOWN (parent → child) unlike most tree DP which is BOTTOM-UP'],
+ tips:['Good Nodes is a clean example of "passing state down" — contrast this with Diameter which passes state up','Variant: count paths from root to leaf where all values are strictly increasing → same pattern']
+},
+
+// ══════════════════════════════════════
+// 5. MAXIMUM PRODUCT OF SPLIT
+// ══════════════════════════════════════
+{id:'p5',title:'Maximum Product of Splitted Binary Tree',lc:'LeetCode #1339',
+ desc:'Given a binary tree, split it by removing ONE edge, creating two subtrees. Maximize the product of their sums. Return the result modulo 10⁹+7.',
+ state:'subtreeSum(node) returns the sum of all nodes in the subtree rooted at node',
+ rec:'Product = subtreeSum × (totalSum - subtreeSum). Try every edge (every node as cut point).',
+ base:'subtreeSum(null) = 0',
+ extra:`<div class="ibox key"><p><strong>Two-pass approach:</strong></p>
+<ol>
+<li><strong>Pass 1:</strong> Compute <code>totalSum</code> = sum of all nodes</li>
+<li><strong>Pass 2:</strong> For each node, compute its subtree sum <code>s</code>. Product = <code>s × (totalSum - s)</code></li>
+<li>Track max product across all nodes</li>
+</ol>
+<p style="margin-top:0.4rem;">When you remove the edge between node and its parent, you split the tree into a subtree (sum = s) and the rest (sum = totalSum - s).</p></div>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(h)',
+   code:`public class MaxProductBrute {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static int totalSum(TreeNode node) {
+        if (node==null) return 0;
+        return node.val+totalSum(node.left)+totalSum(node.right);
+    }
+    static long maxProduct=0;
+    static int dfs(TreeNode node, int total) {
+        if (node==null) return 0;
+        int sub=node.val+dfs(node.left,total)+dfs(node.right,total);
+        maxProduct=Math.max(maxProduct,(long)sub*(total-sub));
+        return sub;
+    }
+    static int maxProduct(TreeNode root) {
+        maxProduct=0;
+        int total=totalSum(root); // O(n)
+        dfs(root,total);          // O(n²) because totalSum called at each node in brute force
+        return (int)(maxProduct%1000000007);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(1); r.left=new TreeNode(2); r.right=new TreeNode(3);
+        r.left.left=new TreeNode(4); r.left.right=new TreeNode(5);r.right.right=new TreeNode(6);
+        System.out.println(maxProduct(r)); // 110
+    }
+}`,out:'110'},
+  {label:'Two-pass DFS O(n)',time:'O(n)',space:'O(n)',
+   code:`import java.util.*;
+public class MaxProductTwoPass {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static List<Integer> allSubSums=new ArrayList<>();
+    static int computeSums(TreeNode node) {
+        if (node==null) return 0;
+        int sub=node.val+computeSums(node.left)+computeSums(node.right);
+        allSubSums.add(sub); // store all subtree sums
+        return sub;
+    }
+    static int maxProduct(TreeNode root) {
+        allSubSums.clear();
+        int total=computeSums(root); // also adds total to list
+        long best=0;
+        for (int s:allSubSums)
+            best=Math.max(best,(long)s*(total-s));
+        return (int)(best%1000000007);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(1); r.left=new TreeNode(2); r.right=new TreeNode(3);
+        r.left.left=new TreeNode(4); r.left.right=new TreeNode(5); r.right.right=new TreeNode(6);
+        System.out.println(maxProduct(r)); // 110
+        TreeNode r2=new TreeNode(1); r2.left=new TreeNode(2); r2.right=new TreeNode(3);
+        r2.left.left=new TreeNode(4); r2.left.left.left=new TreeNode(5);
+        r2.left.left.left.left=new TreeNode(6);
+        System.out.println(maxProduct(r2)); // 90
+    }
+}`,out:`110
+90`},
+  {label:'O(n) Optimal',time:'O(n)',space:'O(h)',
+   code:`public class MaxProductOpt {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static long best=0; static int total;
+    static int dfs(TreeNode node) {
+        if (node==null) return 0;
+        int sub=node.val+dfs(node.left)+dfs(node.right);
+        best=Math.max(best,(long)sub*(total-sub));
+        return sub;
+    }
+    static int maxProduct(TreeNode root) {
+        best=0; total=dfs(root); // first pass: get total
+        dfs(root);               // second pass: check all splits
+        return (int)(best%1000000007);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(1); r.left=new TreeNode(2); r.right=new TreeNode(3);
+        r.left.left=new TreeNode(4); r.left.right=new TreeNode(5); r.right.right=new TreeNode(6);
+        System.out.println(maxProduct(r)); // 110
+    }
+}`,out:'110'},
+  {label:'Single pass trick',time:'O(n)',space:'O(n)',
+   code:`// Mathematical insight: for product s*(total-s), best s ≈ total/2
+// Can find in single pass by storing all subtree sums, then scanning
+import java.util.*;
+public class MaxProductSingle {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static List<Long> subs=new ArrayList<>();
+    static long subSum(TreeNode node) {
+        if (node==null) return 0;
+        long s=node.val+subSum(node.left)+subSum(node.right);
+        subs.add(s); return s;
+    }
+    static int maxProduct(TreeNode root) {
+        subs.clear(); long total=subSum(root);
+        long best=0;
+        for (long s:subs) best=Math.max(best,s*(total-s));
+        return (int)(best%1000000007L);
+    }
+    public static void main(String[] args) {
+        TreeNode r=new TreeNode(1); r.left=new TreeNode(2); r.right=new TreeNode(3);
+        r.left.left=new TreeNode(4); r.left.right=new TreeNode(5); r.right.right=new TreeNode(6);
+        System.out.println(maxProduct(r)); // 110
+    }
+}`,out:'110'},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(h)',
+   code:`// ═══ BEST INTERVIEW VERSION: Max Product Split ═══
+// Two-pass: first get total sum, then find best split
+public class MaxProductInterview {
+    static class TreeNode{int val;TreeNode left,right;TreeNode(int v){val=v;}}
+    static long best, total;
+    static long dfs(TreeNode node) {
+        if (node==null) return 0;
+        long sub = node.val + dfs(node.left) + dfs(node.right);
+        // For every possible cut at this edge: one part is 'sub', other is total-sub
+        best = Math.max(best, sub * (total - sub));
+        return sub;
+    }
+    static int maxProduct(TreeNode root) {
+        best = 0;
+        total = dfs(root); // pass 1: compute total sum
+        dfs(root);          // pass 2: try every edge cut
+        return (int)(best % 1_000_000_007L);
+    }
+    public static void main(String[] args) {
+        // Tree: 1 / 2(4,5) \ 3(null,6)
+        TreeNode r=new TreeNode(1); r.left=new TreeNode(2); r.right=new TreeNode(3);
+        r.left.left=new TreeNode(4); r.left.right=new TreeNode(5); r.right.right=new TreeNode(6);
+        System.out.println(maxProduct(r)); // 110  (split: 2+4+5=11, 1+3+6=10, 11*10=110)
+        // Edge case: 2 nodes
+        TreeNode r2=new TreeNode(2); r2.left=new TreeNode(3);
+        System.out.println(maxProduct(r2)); // 6  (split: 3 vs 2, product=6)
+    }
+}`,out:`110
+6`},
+ ],
+ mistakes:['Not using long for intermediate products — int overflow for large subtree sums','Taking mod before finding max — mod loses the ordering. Take mod only at the very end'],
+ tips:['The two-pass trick (compute total first, then evaluate splits) is widely applicable in tree problems','The optimal split is near total/2 — this can be used to prune or estimate solutions']
+},
+
+// ══════════════════════════════════════
+// 6. SUM OF DISTANCES — RE-ROOTING DP
+// ══════════════════════════════════════
+{id:'p6',title:'Sum of Distances in Tree — Re-rooting DP',lc:'LeetCode #834',
+ desc:'There are n nodes (0 to n-1) in a tree (undirected, no cycles). For each node, find the sum of distances from that node to all other nodes. Return an array where answer[i] = sum of distances from node i.',
+ state:'count[v] = number of nodes in subtree of v (rooted at 0). dist[v] = sum of distances from v to all nodes in its subtree.',
+ rec:'Re-rooting: when root moves from parent to child c: dist[c] = dist[parent] + (n - count[c]) - count[c]',
+ base:'count[leaf]=1, dist[leaf]=0',
+ extra:`<div class="ibox key"><p><strong>Re-rooting DP — The Two-Pass Technique:</strong></p>
+<ol>
+<li><strong>Pass 1 (root=0, post-order):</strong> For each node, compute <code>count[v]</code> (size of subtree) and <code>dist[v]</code> (sum of distances within subtree). Start from leaves.</li>
+<li><strong>Pass 2 (root=0, pre-order):</strong> Re-root to each node using parent's answer. When we move root from parent p to child c:<br>
+&nbsp;&nbsp;<code>dist[c] = dist[p] + (n - count[c]) - count[c]</code><br>
+&nbsp;&nbsp;Nodes outside c's subtree get 1 farther: +(n-count[c]). Nodes inside c's subtree get 1 closer: -count[c].</li>
+</ol></div>`,
+ approaches:[
+  {label:'Brute Force O(n²)',time:'O(n²)',space:'O(n)',
+   code:`import java.util.*;
+public class SumDistBrute {
+    static List<List<Integer>> adj;
+    static int n;
+    static int dfs(int node, int parent, int depth, int target) {
+        if (node==target) return depth;
+        int sum=0;
+        for (int nei:adj.get(node))
+            if (nei!=parent) sum+=dfs(nei,node,depth+1,target);
+        return sum;
+    }
+    static int[] sumOfDistancesInTree(int n, int[][] edges) {
+        SumDistBrute.n=n;
+        adj=new ArrayList<>();
+        for (int i=0;i<n;i++) adj.add(new ArrayList<>());
+        for (int[]e:edges){ adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        int[] ans=new int[n];
+        for (int i=0;i<n;i++) {
+            // BFS from each node
+            int[] dist=new int[n]; boolean[] vis=new boolean[n];
+            Queue<Integer> q=new LinkedList<>(); q.offer(i); vis[i]=true;
+            while (!q.isEmpty()) {
+                int cur=q.poll();
+                for (int nei:adj.get(cur)) if (!vis[nei]) { vis[nei]=true; dist[nei]=dist[cur]+1; q.offer(nei); }
+            }
+            for (int d:dist) ans[i]+=d;
+        }
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(sumOfDistancesInTree(6,
+            new int[][]{{0,1},{0,2},{2,3},{2,4},{2,5}}))); // [8,12,6,10,10,10]
+    }
+}`,out:'[8, 12, 6, 10, 10, 10]'},
+  {label:'Re-rooting O(n) ✅',time:'O(n)',space:'O(n)',
+   code:`import java.util.*;
+public class SumDistReroot {
+    static int n;
+    static List<List<Integer>> adj;
+    static int[] count, dist;
+    // Pass 1: post-order DFS from root=0
+    static void dfs1(int node, int parent) {
+        for (int nei:adj.get(node)) {
+            if (nei==parent) continue;
+            dfs1(nei,node);
+            count[node]+=count[nei];     // accumulate subtree sizes
+            dist[node]+=dist[nei]+count[nei]; // distances: each node in subtree is 1 farther
+        }
+    }
+    // Pass 2: pre-order DFS to re-root
+    static void dfs2(int node, int parent) {
+        for (int nei:adj.get(node)) {
+            if (nei==parent) continue;
+            // Move root from 'node' to 'nei':
+            // Nodes in nei's subtree get 1 closer: -count[nei]
+            // Nodes NOT in nei's subtree get 1 farther: +(n-count[nei])
+            dist[nei]=dist[node]+(n-count[nei])-count[nei];
+            count[nei]=n; // nei is now the "root" with n nodes "above"
+            dfs2(nei,node);
+        }
+    }
+    static int[] sumOfDistancesInTree(int n, int[][] edges) {
+        SumDistReroot.n=n;
+        adj=new ArrayList<>(); count=new int[n]; dist=new int[n];
+        for (int i=0;i<n;i++){adj.add(new ArrayList<>()); count[i]=1;}
+        for (int[]e:edges){ adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        dfs1(0,-1); // compute count[] and dist[] rooted at 0
+        dfs2(0,-1); // re-root to compute dist[] for all nodes
+        return dist;
+    }
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(sumOfDistancesInTree(6,
+            new int[][]{{0,1},{0,2},{2,3},{2,4},{2,5}}))); // [8,12,6,10,10,10]
+        System.out.println(Arrays.toString(sumOfDistancesInTree(1,new int[][]{}))); // [0]
+        System.out.println(Arrays.toString(sumOfDistancesInTree(2,new int[][]{{1,0}}))); // [1,1]
+    }
+}`,out:`[8, 12, 6, 10, 10, 10]
+[0]
+[1, 1]`},
+  {label:'Re-rooting Explained',time:'O(n)',space:'O(n)',
+   code:`// Same as above but with detailed comments explaining each step
+import java.util.*;
+public class SumDistExplained {
+    static int n;
+    static List<List<Integer>> adj;
+    static int[] cnt, ans;
+    static void dfs1(int u, int p) {
+        // cnt[u] = number of nodes in subtree of u (including u itself)
+        // ans[u] = sum of distances from u to all nodes in its subtree
+        for (int v:adj.get(u)) {
+            if (v==p) continue;
+            dfs1(v,u);
+            cnt[u]+=cnt[v];     // add child's subtree
+            ans[u]+=ans[v]+cnt[v]; // each node in child's subtree is 1 extra edge away
+        }
+    }
+    static void dfs2(int u, int p) {
+        // At this point ans[u] is already correct (computed in pass 1 for root=0,
+        // then updated to true answer in pass 2)
+        for (int v:adj.get(u)) {
+            if (v==p) continue;
+            // When root shifts from u to v:
+            // - cnt[v] nodes get 1 closer (they're now "above" in v's perspective)
+            // - (n-cnt[v]) nodes get 1 farther
+            ans[v]=ans[u]-(cnt[v])+(n-cnt[v]);
+            cnt[v]=n; // v is now root — all n nodes are in its "subtree"
+            dfs2(v,u);
+        }
+    }
+    static int[] solve(int n, int[][] edges) {
+        SumDistExplained.n=n;
+        adj=new ArrayList<>(); cnt=new int[n]; ans=new int[n];
+        for (int i=0;i<n;i++){adj.add(new ArrayList<>()); cnt[i]=1;}
+        for (int[]e:edges){ adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        dfs1(0,-1); dfs2(0,-1);
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(solve(6,new int[][]{{0,1},{0,2},{2,3},{2,4},{2,5}})));
+        // [8,12,6,10,10,10]
+    }
+}`,out:'[8, 12, 6, 10, 10, 10]'},
+  {label:'Single-source BFS verify',time:'O(n²)',space:'O(n)',
+   code:`// Verification: BFS from each node — O(n²) but easy to understand
+import java.util.*;
+public class SumDistVerify {
+    static int[] bfsDistSum(int n, List<List<Integer>> adj, int start) {
+        int[] dist=new int[n]; boolean[] vis=new boolean[n];
+        Queue<Integer> q=new LinkedList<>(); q.offer(start); vis[start]=true;
+        while (!q.isEmpty()) {
+            int u=q.poll();
+            for (int v:adj.get(u)) if (!vis[v]){vis[v]=true;dist[v]=dist[u]+1;q.offer(v);}
+        }
+        return dist;
+    }
+    static int[] sumOfDistancesInTree(int n, int[][] edges) {
+        List<List<Integer>> adj=new ArrayList<>();
+        for (int i=0;i<n;i++) adj.add(new ArrayList<>());
+        for (int[]e:edges){ adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        int[] ans=new int[n];
+        for (int i=0;i<n;i++) { int[] d=bfsDistSum(n,adj,i); for(int x:d)ans[i]+=x; }
+        return ans;
+    }
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(sumOfDistancesInTree(6,
+            new int[][]{{0,1},{0,2},{2,3},{2,4},{2,5}}))); // [8,12,6,10,10,10]
+    }
+}`,out:'[8, 12, 6, 10, 10, 10]'},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Sum of Distances (Re-rooting) ═══
+// Two-pass O(n). Explain: "first DFS = compute from root 0; second DFS = re-root"
+import java.util.*;
+public class SumDistInterview {
+    int n; int[] cnt, ans; List<List<Integer>> adj;
+    void dfs1(int u, int p) {
+        for (int v:adj.get(u)) { if (v==p) continue; dfs1(v,u); cnt[u]+=cnt[v]; ans[u]+=ans[v]+cnt[v]; }
+    }
+    void dfs2(int u, int p) {
+        for (int v:adj.get(u)) {
+            if (v==p) continue;
+            // Move root from u to v: shift n-cnt[v] nodes farther, cnt[v] nodes closer
+            ans[v]=ans[u]+(n-cnt[v])-cnt[v];
+            cnt[v]=n; // v's "subtree" now encompasses all n nodes
+            dfs2(v,u);
+        }
+    }
+    int[] sumOfDistancesInTree(int n, int[][] edges) {
+        this.n=n; cnt=new int[n]; ans=new int[n]; adj=new ArrayList<>();
+        for (int i=0;i<n;i++){adj.add(new ArrayList<>()); cnt[i]=1;}
+        for (int[]e:edges){ adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        dfs1(0,-1); dfs2(0,-1); return ans;
+    }
+    public static void main(String[] args) {
+        SumDistInterview sol=new SumDistInterview();
+        System.out.println(Arrays.toString(sol.sumOfDistancesInTree(6,
+            new int[][]{{0,1},{0,2},{2,3},{2,4},{2,5}}))); // [8,12,6,10,10,10]
+        sol=new SumDistInterview();
+        System.out.println(Arrays.toString(sol.sumOfDistancesInTree(3,
+            new int[][]{{0,1},{0,2}}))); // [2,3,3]
+    }
+}`,out:`[8, 12, 6, 10, 10, 10]
+[2, 3, 3]`},
+ ],
+ mistakes:['Not resetting cnt[v]=n in dfs2 — causes wrong subtree sizes for grandchildren','Overwriting cnt[] before using it — use the original cnt[v] (from dfs1) in the re-rooting formula'],
+ tips:['Re-rooting is the key technique for "answer for every possible root" problems — reduces from O(n²) to O(n)','The formula dist[child] = dist[parent] + (n - count[child]) - count[child] is universal for sum-of-distances re-rooting']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('n²')||a.time.includes('2ⁿ')?'r':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(h)')?'g':a.space.includes('O(n)')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

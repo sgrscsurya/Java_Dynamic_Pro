@@ -1,0 +1,1192 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 5 — Space Optimization | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;--cm:#64748b;--cls:#f9a8d4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+.section-hero{background:linear-gradient(135deg,rgba(52,211,153,0.06),rgba(56,189,248,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+
+.content h2{font-size:1.45rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.1rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.97rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.9rem;font-size:0.93rem;line-height:1.8;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.8;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.35rem;}
+.content li strong{color:var(--text-1);}
+.content code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.4rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85em;}
+
+.callout{border-radius:12px;padding:1.1rem 1.25rem;margin:1.2rem 0;border-left:4px solid;font-size:0.9rem;line-height:1.7;}
+.callout-title{font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;}
+.callout p,.callout ul{margin-bottom:0.3rem;color:var(--text-2);}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:12px;margin:1rem 0;overflow:hidden;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.75;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#6ee7b7;}.num{color:#fcd34d;}.cm{color:#64748b;font-style:italic;}.cls{color:#f9a8d4;}
+
+.output-block{background:#050510;border:1px solid var(--border);border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;}
+.output-header{padding:0.5rem 1rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);display:flex;align-items:center;gap:0.5rem;}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.75;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}.red{color:var(--accent5)!important;}.yellow{color:var(--accent4)!important;}
+
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-card);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+.diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1.2rem 0;overflow-x:auto;text-align:center;}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+.complexity{display:inline-flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;}
+.cx-item{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.75rem;font-size:0.78rem;}
+.cx-label{color:var(--text-3);margin-right:0.3rem;}
+.cx-val{color:var(--accent4);font-weight:700;font-family:monospace;}
+.cx-val.better{color:var(--accent3);}
+
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.86rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-1);}
+.mini-card p,.mini-card ul{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.mini-card ul{padding-left:1.1rem;}
+
+.highlight-box{background:linear-gradient(135deg,rgba(52,211,153,0.06),rgba(124,106,245,0.04));border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:1rem 0;}
+.highlight-box h4{color:var(--accent3);font-size:0.9rem;margin-bottom:0.5rem;}
+
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+
+/* Side-by-side code comparison */
+.code-compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.code-compare .code-block{margin:0;}
+
+/* memory compare card */
+.mem-compare-block{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.2rem;margin:0.75rem 0;}
+.mem-compare-block+.mem-compare-block{margin-top:0.6rem;}
+.mc-heading{font-size:0.75rem;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.85rem;}
+.mc-cards{display:grid;grid-template-columns:1fr auto 1fr;gap:0.6rem;align-items:center;margin-bottom:0.9rem;}
+.mc-card{border-radius:9px;padding:0.75rem 0.9rem;}
+.mc-card.before{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.22);}
+.mc-card.after{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.22);}
+.mc-card-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;}
+.mc-card.before .mc-card-label{color:var(--accent5);}
+.mc-card.after .mc-card-label{color:var(--accent3);}
+.mc-card-type{font-size:0.8rem;font-weight:600;color:var(--text-1);font-family:monospace;margin-bottom:0.18rem;}
+.mc-card-size{font-size:1rem;font-weight:800;font-family:monospace;}
+.mc-card.before .mc-card-size{color:var(--accent5);}
+.mc-card.after .mc-card-size{color:var(--accent3);}
+.mc-vs{font-size:0.75rem;font-weight:700;color:var(--text-3);text-align:center;padding:0 0.2rem;}
+.mc-track{display:flex;height:14px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--bg-card);}
+.mc-fill-before{height:100%;background:linear-gradient(90deg,rgba(248,113,113,0.55),rgba(248,113,113,0.25));flex:1 1 auto;}
+.mc-fill-after{height:100%;background:rgba(52,211,153,0.55);flex:0 0 6px;min-width:6px;}
+.mc-track-labels{display:flex;justify-content:space-between;margin-top:0.35rem;font-size:0.69rem;color:var(--text-3);}
+.mc-track-labels .mc-tl-after{color:var(--accent3);font-weight:600;}
+@media(max-width:500px){
+  .mc-cards{grid-template-columns:1fr 1fr;}
+  .mc-vs{display:none;}
+  .mc-card-size{font-size:0.88rem;}
+}
+
+/* rolling array visual */
+.rolling-vis{display:flex;flex-direction:column;gap:0.75rem;margin:1rem 0;}
+.rolling-row{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;flex-wrap:wrap;}
+.rolling-row .rl{color:var(--text-3);min-width:90px;font-family:monospace;font-size:0.76rem;padding-top:0.55rem;flex-shrink:0;}
+.rolling-cells{display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;}
+.r-cell{width:46px;height:38px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-family:monospace;font-size:0.82rem;border:1px solid var(--border);flex-shrink:0;}
+.r-cell.kept{background:rgba(52,211,153,0.15);border-color:var(--accent3);color:var(--accent3);}
+.r-cell.gone{background:rgba(248,113,113,0.07);border-color:rgba(248,113,113,0.15);color:var(--text-3);opacity:0.6;}
+.r-cell.gone span.rv{text-decoration:line-through;}
+.r-cell.curr{background:rgba(245,158,11,0.15);border-color:var(--accent4);color:var(--accent4);}
+.r-cell .rv{font-size:0.82rem;font-weight:700;}
+.r-cell .rk{font-size:0.58rem;margin-top:1px;opacity:0.75;}
+.r-arrow-text{font-size:0.75rem;color:var(--text-3);padding-top:0.35rem;max-width:220px;line-height:1.4;}
+@media(max-width:480px){.rolling-row .rl{min-width:100%;margin-bottom:0.2rem;padding-top:0;}.r-arrow-text{max-width:100%;}}
+
+/* 2D rolling visual */
+.grid-vis{display:inline-grid;gap:2px;margin:0.5rem auto;}
+.grid-vis .gc{width:42px;height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;font-family:monospace;}
+.gc.active-row{background:rgba(52,211,153,0.15);border:1px solid var(--accent3);color:var(--accent3);}
+.gc.prev-row{background:rgba(56,189,248,0.12);border:1px solid var(--accent6);color:var(--accent6);}
+.gc.gone-row{background:rgba(30,30,53,0.5);border:1px solid var(--border);color:var(--text-3);}
+
+.dryrun{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:12px;padding:1.2rem;margin:1rem 0;}
+.dryrun-title{font-size:0.78rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;}
+.dryrun-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;font-size:0.82rem;color:var(--text-2);padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.dryrun-row:last-child{border-bottom:none;}
+.dryrun-row .label{color:var(--accent6);font-weight:700;min-width:130px;font-family:monospace;flex-shrink:0;}
+.dryrun-row .val{color:var(--text-1);flex:1;}
+.dryrun-row .note{color:var(--accent3);font-style:italic;font-size:0.78rem;font-weight:600;}
+
+.section-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+@media(max-width:1024px){
+  .sidebar{display:none;}
+  .main{padding:1.5rem 1.2rem 3rem;}
+  .code-compare{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  .hamburger{display:flex;}
+  .nav-center{display:none;}
+  .nav-pill{display:none;}
+  .nav-pill.primary{display:flex;}
+  .grid2{grid-template-columns:1fr;}
+  .grid-vis .gc{width:36px;height:28px;font-size:0.72rem;}
+}
+@media(max-width:560px){
+  .tbl-wrap table{font-size:0.75rem;}
+  thead th,tbody td{padding:0.5rem 0.6rem;}
+  .mc-cards{grid-template-columns:1fr 1fr;}
+  .mc-vs{display:none;}
+}
+@media(max-width:480px){
+  .section-hero{padding:1.2rem;}
+  .section-hero h1{font-size:1.25rem;}
+  .main{padding:1rem 0.8rem 3rem;}
+  pre{font-size:0.74rem;}
+  .hero-meta{gap:0.4rem;}
+  .hero-chip{font-size:0.72rem;padding:0.28rem 0.6rem;}
+  .complexity{gap:0.4rem;}
+  .cx-item{font-size:0.72rem;padding:0.25rem 0.55rem;}
+  .dryrun-row .label{min-width:90px;font-size:0.75rem;}
+  .dryrun-row{font-size:0.78rem;}
+  .section-footer{flex-direction:column;align-items:stretch;}
+  .sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span><span>Section 5</span><span>›</span><span>Space Optimization</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section4.html" class="nav-pill">← Section 4</a>
+    <a href="section6.html" class="nav-pill primary">Section 6 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section4.html">← Section 4: Tabulation</a>
+  <a href="section6.html">Section 6: Identify DP Problems →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+  <a class="toc-item" href="#why-optimize">1. Why Optimize Space?</a>
+  <a class="toc-item" href="#core-question">2. The Key Question</a>
+  <a class="toc-item" href="#technique1">3. Technique 1 — Variables</a>
+  <a class="toc-item toc-sub" href="#fib-o1">Fibonacci O(1)</a>
+  <a class="toc-item toc-sub" href="#stairs-o1">Climbing Stairs O(1)</a>
+  <a class="toc-item toc-sub" href="#robber-o1">House Robber O(1)</a>
+  <a class="toc-item toc-sub" href="#mincost-o1">Min Cost Stairs O(1)</a>
+  <a class="toc-item" href="#technique2">4. Technique 2 — Rolling Array</a>
+  <a class="toc-item toc-sub" href="#rolling-1d">Rolling 1D Array</a>
+  <a class="toc-item toc-sub" href="#rolling-2d">2D → 1D (Grid DP)</a>
+  <a class="toc-item" href="#unique-paths-opt">5. Unique Paths 2D→1D</a>
+  <a class="toc-item" href="#lcs-opt">6. LCS 2D→1D</a>
+  <a class="toc-item" href="#edit-dist-opt">7. Edit Distance 2D→1D</a>
+  <a class="toc-item" href="#knapsack-opt">8. Knapsack 2D→1D</a>
+  <a class="toc-item" href="#when-not">9. When NOT to Optimize</a>
+  <a class="toc-item" href="#tricks">10. Interview Tricks Cheatsheet</a>
+  <a class="toc-item" href="#interview-tips">11. Interview Tips</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 All Sections</div>
+  <a class="toc-item" href="index.html">🏠 Home</a>
+  <a class="toc-item" href="section1.html">1 · Introduction</a>
+  <a class="toc-item" href="section2.html">2 · Recursion</a>
+  <a class="toc-item" href="section3.html">3 · Memoization</a>
+  <a class="toc-item" href="section4.html">4 · Tabulation</a>
+  <a class="toc-item active" href="section5.html">5 · Space Optimization</a>
+  <a class="toc-item" href="section6.html">6 · Identify DP Problems</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 5 of 24 · Optimization · Interview Essential</div>
+  <h1>Space Optimization in Dynamic Programming</h1>
+  <p>Most DP solutions use O(n) or O(n²) space. But in many problems, you only ever look at the last 1 or 2 values — so the rest of the array is wasted memory. This section teaches you to spot that waste and eliminate it, reducing space from O(n) to O(1) or from O(n²) to O(n). Interviewers love this skill.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~70 min read</div>
+    <div class="hero-chip">💻 9 complete Java programs</div>
+    <div class="hero-chip">📊 8 visual diagrams</div>
+    <div class="hero-chip">🎯 Top interview follow-up</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════ 1. WHY OPTIMIZE ══════════ -->
+<h2 id="why-optimize">1. Why Optimize Space?</h2>
+
+<p>When you solve a DP problem, you typically get a working solution with O(n) or O(n²) space. That's great — it's correct and fast enough. But in an interview, the follow-up almost always comes:</p>
+
+<div class="callout purple">
+  <div class="callout-title">🎤 The Most Common Interview Follow-Up</div>
+  <p><em>"Your solution uses O(n) space. Can you reduce it to O(1)?"</em></p>
+  <p>or</p>
+  <p><em>"Your 2D DP table uses O(n²) space. Can you bring it down to O(n)?"</em></p>
+</div>
+
+<p>In real production systems, space efficiency also matters when:</p>
+<ul>
+  <li>Running on embedded systems or mobile devices with limited RAM</li>
+  <li>Processing millions of requests in parallel — each with its own DP table</li>
+  <li>The input n is very large (e.g., n = 10⁷ — you cannot allocate 10⁷ integers)</li>
+</ul>
+
+<!-- Memory comparison -->
+<div class="mem-compare-block">
+  <div class="mc-heading">📦 1D DP — n = 1,000,000</div>
+  <div class="mc-cards">
+    <div class="mc-card before">
+      <div class="mc-card-label">❌ Before</div>
+      <div class="mc-card-type">O(n) array</div>
+      <div class="mc-card-size">~4 MB</div>
+    </div>
+    <div class="mc-vs">vs</div>
+    <div class="mc-card after">
+      <div class="mc-card-label">✅ After</div>
+      <div class="mc-card-type">O(1) variables</div>
+      <div class="mc-card-size">~16 bytes</div>
+    </div>
+  </div>
+  <div class="mc-track">
+    <div class="mc-fill-before"></div>
+    <div class="mc-fill-after"></div>
+  </div>
+  <div class="mc-track-labels">
+    <span>Before: ~4 MB (entire array)</span>
+    <span class="mc-tl-after">After: 16 bytes ✓</span>
+  </div>
+</div>
+
+<div class="mem-compare-block">
+  <div class="mc-heading">📦 2D DP — n = 1000, m = 1000</div>
+  <div class="mc-cards">
+    <div class="mc-card before">
+      <div class="mc-card-label">❌ Before</div>
+      <div class="mc-card-type">O(n²) 2D table</div>
+      <div class="mc-card-size">~4 MB</div>
+    </div>
+    <div class="mc-vs">vs</div>
+    <div class="mc-card after">
+      <div class="mc-card-label">✅ After</div>
+      <div class="mc-card-type">O(n) rolling row</div>
+      <div class="mc-card-size">~4 KB</div>
+    </div>
+  </div>
+  <div class="mc-track">
+    <div class="mc-fill-before"></div>
+    <div class="mc-fill-after"></div>
+  </div>
+  <div class="mc-track-labels">
+    <span>Before: ~4 MB (m×n table)</span>
+    <span class="mc-tl-after">After: ~4 KB ✓</span>
+  </div>
+</div>
+
+<!-- ══════════ 2. THE KEY QUESTION ══════════ -->
+<h2 id="core-question">2. The Key Question — "What Do I Actually Need?"</h2>
+
+<p>Before optimizing any DP solution, ask yourself this one question:</p>
+
+<div class="highlight-box">
+  <h4>🔑 The Golden Question for Space Optimization</h4>
+  <p><strong>"When computing dp[i], which previous dp values do I actually use?"</strong></p>
+  <p>If you only use <code>dp[i-1]</code> and <code>dp[i-2]</code> — you don't need to keep dp[0] through dp[i-3]. They're dead weight. Replace the whole array with just 2 variables.</p>
+  <p>If in 2D you only use <code>dp[i-1][...]</code> (the previous row) — you don't need all m rows. Keep just 2 rows (or even 1 row, with careful ordering).</p>
+</div>
+
+<div class="diagram">
+  <div class="diagram-title">📊 The Sliding Window Concept — Only Keep What You Need</div>
+  <svg viewBox="0 0 680 200" width="100%" style="max-width:680px;">
+    <defs>
+      <marker id="a1" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#7c6af5"/></marker>
+    </defs>
+    <!-- Full array -->
+    <text x="10" y="22" fill="#a0a0c0" font-size="12" font-weight="700">With full array (O(n)):</text>
+    <g transform="translate(10,32)">
+      <!-- cells -->
+      <rect x="0" y="0" width="50" height="36" rx="5" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+      <text x="25" y="23" text-anchor="middle" fill="#5a5a80" font-size="12" font-family="monospace">dp[0]</text>
+      <rect x="56" y="0" width="50" height="36" rx="5" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+      <text x="81" y="23" text-anchor="middle" fill="#5a5a80" font-size="12" font-family="monospace">dp[1]</text>
+      <rect x="112" y="0" width="50" height="36" rx="5" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+      <text x="137" y="23" text-anchor="middle" fill="#5a5a80" font-size="12" font-family="monospace">dp[2]</text>
+      <text x="175" y="23" fill="#5a5a80" font-size="20">···</text>
+      <rect x="210" y="0" width="70" height="36" rx="5" fill="rgba(56,189,248,0.15)" stroke="var(--accent6)" stroke-width="1.5"/>
+      <text x="245" y="23" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="monospace" font-weight="700">dp[i-2]</text>
+      <rect x="286" y="0" width="70" height="36" rx="5" fill="rgba(52,211,153,0.15)" stroke="var(--accent3)" stroke-width="1.5"/>
+      <text x="321" y="23" text-anchor="middle" fill="#34d399" font-size="12" font-family="monospace" font-weight="700">dp[i-1]</text>
+      <rect x="362" y="0" width="70" height="36" rx="5" fill="rgba(245,158,11,0.15)" stroke="var(--accent4)" stroke-width="2"/>
+      <text x="397" y="23" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace" font-weight="700">dp[i] ←</text>
+      <text x="450" y="23" fill="#5a5a80" font-size="20">···</text>
+      <rect x="490" y="0" width="70" height="36" rx="5" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+      <text x="525" y="23" text-anchor="middle" fill="#5a5a80" font-size="12" font-family="monospace">dp[n]</text>
+      <!-- label -->
+      <text x="60" y="54" fill="#f87171" font-size="11">← these are NEVER used again after we pass them</text>
+    </g>
+    <!-- Optimized -->
+    <text x="10" y="115" fill="#a0a0c0" font-size="12" font-weight="700">With 2 variables (O(1)):</text>
+    <g transform="translate(10,125)">
+      <rect x="0" y="0" width="90" height="40" rx="8" fill="rgba(56,189,248,0.15)" stroke="var(--accent6)" stroke-width="2"/>
+      <text x="45" y="14" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">prev2</text>
+      <text x="45" y="30" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="700" font-family="monospace">=dp[i-2]</text>
+      <rect x="106" y="0" width="90" height="40" rx="8" fill="rgba(52,211,153,0.15)" stroke="var(--accent3)" stroke-width="2"/>
+      <text x="151" y="14" text-anchor="middle" fill="#34d399" font-size="10" font-family="monospace">prev1</text>
+      <text x="151" y="30" text-anchor="middle" fill="#34d399" font-size="15" font-weight="700" font-family="monospace">=dp[i-1]</text>
+      <text x="214" y="26" fill="#7c6af5" font-size="18">→</text>
+      <rect x="232" y="0" width="90" height="40" rx="8" fill="rgba(245,158,11,0.15)" stroke="var(--accent4)" stroke-width="2"/>
+      <text x="277" y="14" text-anchor="middle" fill="#f59e0b" font-size="10" font-family="monospace">curr</text>
+      <text x="277" y="30" text-anchor="middle" fill="#f59e0b" font-size="15" font-weight="700" font-family="monospace">=dp[i]</text>
+      <text x="338" y="26" fill="#7c6af5" font-size="14">→ slide window →</text>
+      <text x="20" y="58" fill="#34d399" font-size="11">After each step: prev2=prev1, prev1=curr. Window slides forward.</text>
+    </g>
+  </svg>
+</div>
+
+<!-- ══════════ 3. TECHNIQUE 1 — VARIABLES ══════════ -->
+<h2 id="technique1">3. Technique 1 — Replace Array with Variables</h2>
+
+<p>This technique applies when your recurrence only looks back a <strong>fixed, small number of steps</strong> (like 1 or 2). Instead of storing all n values, use that many variables and slide them forward.</p>
+
+<p><strong>The rule:</strong> if dp[i] only uses dp[i-1] and dp[i-2] → use variables <code>prev2</code>, <code>prev1</code>, <code>curr</code>.</p>
+
+<!-- FIB O(1) -->
+<h3 id="fib-o1">Fibonacci: O(n) Space → O(1) Space</h3>
+
+<div class="code-compare">
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Before — O(n) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">static long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+  <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;
+  <span class="kw">long</span>[] dp = <span class="kw">new long</span>[n+<span class="num">1</span>];
+  dp[<span class="num">0</span>] = <span class="num">0</span>; dp[<span class="num">1</span>] = <span class="num">1</span>;
+  <span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">2</span>; i&lt;=n; i++)
+    dp[i] = dp[i-<span class="num">1</span>] + dp[i-<span class="num">2</span>];
+  <span class="kw">return</span> dp[n];
+  <span class="cm">// Uses n+1 array slots</span>
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Java</span><span class="code-label">After — O(1) Space ✅</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">static long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+  <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;
+  <span class="kw">long</span> prev2 = <span class="num">0</span>, prev1 = <span class="num">1</span>, curr;
+  <span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">2</span>; i&lt;=n; i++) {
+    curr  = prev1 + prev2;
+    prev2 = prev1; <span class="cm">// slide window</span>
+    prev1 = curr;
+  }
+  <span class="kw">return</span> prev1;
+  <span class="cm">// Uses just 3 variables!</span>
+}</pre>
+  </div>
+</div>
+
+<p>The key move is the <strong>window slide</strong>: after computing <code>curr = prev1 + prev2</code>, we shift: <code>prev2 = prev1</code>, then <code>prev1 = curr</code>. The window moves one step forward.</p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — fib(7) with O(1) Space</div>
+  <div class="dryrun-row"><span class="label">Start</span><span class="val">prev2=0, prev1=1</span><span class="note">base cases</span></div>
+  <div class="dryrun-row"><span class="label">i=2</span><span class="val">curr=1+0=1,  prev2=1, prev1=1</span></div>
+  <div class="dryrun-row"><span class="label">i=3</span><span class="val">curr=1+1=2,  prev2=1, prev1=2</span></div>
+  <div class="dryrun-row"><span class="label">i=4</span><span class="val">curr=2+1=3,  prev2=2, prev1=3</span></div>
+  <div class="dryrun-row"><span class="label">i=5</span><span class="val">curr=3+2=5,  prev2=3, prev1=5</span></div>
+  <div class="dryrun-row"><span class="label">i=6</span><span class="val">curr=5+3=8,  prev2=5, prev1=8</span></div>
+  <div class="dryrun-row"><span class="label">i=7</span><span class="val">curr=8+5=13, prev2=8, prev1=13</span><span class="note">Answer = 13 ✓</span></div>
+</div>
+
+<!-- ROLLING VISUAL -->
+<div class="diagram">
+  <div class="diagram-title">📊 The "Window Slide" After Each Step (fib example)</div>
+  <div class="rolling-vis">
+    <div class="rolling-row">
+      <span class="rl">Start (i=2):</span>
+      <div class="rolling-cells">
+        <div class="r-cell kept"><span class="rv">0</span><span class="rk">prev2</span></div>
+        <div class="r-cell kept"><span class="rv">1</span><span class="rk">prev1</span></div>
+        <div class="r-cell curr"><span class="rv">?</span><span class="rk">curr</span></div>
+      </div>
+      <span class="r-arrow-text">curr = prev1 + prev2 = 1</span>
+    </div>
+    <div class="rolling-row">
+      <span class="rl">After i=2:</span>
+      <div class="rolling-cells">
+        <div class="r-cell gone"><span class="rv">0</span><span class="rk">gone</span></div>
+        <div class="r-cell kept"><span class="rv">1</span><span class="rk">prev2</span></div>
+        <div class="r-cell kept"><span class="rv">1</span><span class="rk">prev1</span></div>
+      </div>
+      <span class="r-arrow-text">prev2=prev1, prev1=curr. Old 0 discarded.</span>
+    </div>
+    <div class="rolling-row">
+      <span class="rl">After i=3:</span>
+      <div class="rolling-cells">
+        <div class="r-cell gone"><span class="rv">1</span><span class="rk">gone</span></div>
+        <div class="r-cell kept"><span class="rv">1</span><span class="rk">prev2</span></div>
+        <div class="r-cell kept"><span class="rv">2</span><span class="rk">prev1</span></div>
+      </div>
+      <span class="r-arrow-text">Window slides again. Old 1 discarded.</span>
+    </div>
+    <div class="rolling-row">
+      <span class="rl">After i=4:</span>
+      <div class="rolling-cells">
+        <div class="r-cell gone"><span class="rv">1</span><span class="rk">gone</span></div>
+        <div class="r-cell kept"><span class="rv">2</span><span class="rk">prev2</span></div>
+        <div class="r-cell kept"><span class="rv">3</span><span class="rk">prev1</span></div>
+      </div>
+      <span class="r-arrow-text">Always just 2 live variables in memory.</span>
+    </div>
+  </div>
+</div>
+
+<!-- STAIRS O(1) -->
+<h3 id="stairs-o1">Climbing Stairs: O(n) → O(1)</h3>
+
+<p>Same pattern as Fibonacci — recurrence is <code>dp[i] = dp[i-1] + dp[i-2]</code>, so we need only 2 variables.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Climbing Stairs — Space Optimized O(1)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">ClimbStairsO1</span> {
+
+    <span class="kw">static int</span> <span class="fn">climbStairs</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+        <span class="kw">if</span> (n == <span class="num">2</span>) <span class="kw">return</span> <span class="num">2</span>;
+
+        <span class="kw">int</span> prev2 = <span class="num">1</span>; <span class="cm">// ways to reach step 1</span>
+        <span class="kw">int</span> prev1 = <span class="num">2</span>; <span class="cm">// ways to reach step 2</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">3</span>; i &lt;= n; i++) {
+            <span class="kw">int</span> curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        <span class="kw">return</span> prev1;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">10</span>; n++)
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"stairs(%2d) = %d\n"</span>, n, <span class="fn">climbStairs</span>(n));
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">stairs( 1) = 1
+stairs( 2) = 2
+stairs( 3) = 3
+stairs( 4) = 5
+stairs( 5) = 8
+stairs( 6) = 13
+stairs( 7) = 21
+stairs( 8) = 34
+stairs( 9) = 55
+stairs(10) = 89</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(1) ✅</span></div>
+</div>
+
+<!-- HOUSE ROBBER O(1) -->
+<h3 id="robber-o1">House Robber: O(n) → O(1)</h3>
+
+<p>Recurrence: <code>dp[i] = max(dp[i-1], nums[i] + dp[i-2])</code> — only needs last 2 values.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">House Robber — Space Optimized O(1)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">HouseRobberO1</span> {
+
+    <span class="kw">static int</span> <span class="fn">rob</span>(<span class="kw">int</span>[] nums) {
+        <span class="kw">int</span> n = nums.length;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> nums[<span class="num">0</span>];
+
+        <span class="cm">// prev2 = dp[i-2], prev1 = dp[i-1]</span>
+        <span class="kw">int</span> prev2 = nums[<span class="num">0</span>];
+        <span class="kw">int</span> prev1 = <span class="cls">Math</span>.<span class="fn">max</span>(nums[<span class="num">0</span>], nums[<span class="num">1</span>]);
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+            <span class="kw">int</span> curr = <span class="cls">Math</span>.<span class="fn">max</span>(prev1, nums[i] + prev2);
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        <span class="kw">return</span> prev1;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">2</span>,<span class="num">7</span>,<span class="num">9</span>,<span class="num">3</span>,<span class="num">1</span>}));  <span class="cm">// 12</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">1</span>}));    <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">rob</span>(<span class="kw">new int</span>[]{<span class="num">100</span>,<span class="num">1</span>,<span class="num">100</span>}));   <span class="cm">// 200</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">12
+4
+200</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(1) ✅</span></div>
+</div>
+
+<!-- MIN COST O(1) -->
+<h3 id="mincost-o1">Min Cost Climbing Stairs: O(n) → O(1)</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Min Cost Climbing Stairs — Space Optimized O(1)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">MinCostO1</span> {
+
+    <span class="kw">static int</span> <span class="fn">minCostClimbingStairs</span>(<span class="kw">int</span>[] cost) {
+        <span class="kw">int</span> n = cost.length;
+        <span class="kw">int</span> prev2 = cost[<span class="num">0</span>]; <span class="cm">// dp[0]</span>
+        <span class="kw">int</span> prev1 = cost[<span class="num">1</span>]; <span class="cm">// dp[1]</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+            <span class="kw">int</span> curr = cost[i] + <span class="cls">Math</span>.<span class="fn">min</span>(prev1, prev2);
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">min</span>(prev1, prev2);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minCostClimbingStairs</span>(<span class="kw">new int</span>[]{<span class="num">10</span>,<span class="num">15</span>,<span class="num">20</span>}));               <span class="cm">// 15</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">minCostClimbingStairs</span>(<span class="kw">new int</span>[]{<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">100</span>,<span class="num">1</span>})); <span class="cm">// 6</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">15
+6</pre></div>
+
+<!-- ══════════ 4. TECHNIQUE 2 — ROLLING ARRAY ══════════ -->
+<h2 id="technique2">4. Technique 2 — Rolling Array (2D → 1D)</h2>
+
+<p>For 2D DP problems, the table is usually m × n cells. But many times, each row only depends on the <strong>previous row</strong> — not the ones before that. In this case, we only need to keep 2 rows in memory (or sometimes just 1 row!).</p>
+
+<div class="callout info">
+  <div class="callout-title">📌 When Does the Rolling Array Trick Work?</div>
+  <p>It works when: <code>dp[i][j]</code> only uses values from row <code>i-1</code> (and possibly the current row <code>i</code>).</p>
+  <p>It does NOT work when: you need values from rows further back (like dp[i-2][j]).</p>
+</div>
+
+<h3 id="rolling-1d">Understanding Rolling: Keep Only the Previous Row</h3>
+
+<div class="diagram">
+  <div class="diagram-title">📊 2D Table → Rolling 1D Array (4×5 grid example)</div>
+  <svg viewBox="0 0 680 250" width="100%" style="max-width:680px;">
+    <!-- 2D grid label -->
+    <text x="10" y="20" fill="#a0a0c0" font-size="12" font-weight="700">Full 2D table (O(m×n)):</text>
+    <!-- Draw 4 rows of 5 cells each -->
+    <g transform="translate(10,30)">
+      <!-- Row 0 - crossed out / gone -->
+      <rect x="0" y="0" width="540" height="28" rx="4" fill="rgba(248,113,113,0.05)" stroke="rgba(248,113,113,0.15)" stroke-width="1" stroke-dasharray="3"/>
+      <text x="4" y="19" fill="#5a5a80" font-size="11">row 0: [1][1][1][1][1]  ← already used, not needed</text>
+      <!-- Row 1 - prev row -->
+      <rect x="0" y="34" width="540" height="28" rx="4" fill="rgba(56,189,248,0.1)" stroke="var(--accent6)" stroke-width="1.5"/>
+      <text x="4" y="53" fill="#38bdf8" font-size="11" font-weight="700">row 1: [1][2][3][4][5]  ← "previous row" — keep this!</text>
+      <!-- Row 2 - current being computed -->
+      <rect x="0" y="68" width="540" height="28" rx="4" fill="rgba(52,211,153,0.1)" stroke="var(--accent3)" stroke-width="1.5"/>
+      <text x="4" y="87" fill="#34d399" font-size="11" font-weight="700">row 2: [1][3][6][?][?]  ← being filled now (current row)</text>
+      <!-- Row 3 - not computed yet -->
+      <rect x="0" y="102" width="540" height="28" rx="4" fill="rgba(30,30,53,0.4)" stroke="var(--border)" stroke-width="1"/>
+      <text x="4" y="121" fill="#5a5a80" font-size="11">row 3: [?][?][?][?][?]  ← not computed yet</text>
+    </g>
+    <!-- Arrow showing we only need 2 rows -->
+    <text x="10" y="175" fill="#a0a0c0" font-size="12" font-weight="700">With rolling (O(n)):</text>
+    <g transform="translate(10,185)">
+      <rect x="0" y="0" width="240" height="32" rx="7" fill="rgba(56,189,248,0.12)" stroke="var(--accent6)" stroke-width="1.5"/>
+      <text x="120" y="21" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">prevRow[]  [1,2,3,4,5]</text>
+      <text x="256" y="21" fill="#7c6af5" font-size="16">→</text>
+      <rect x="272" y="0" width="240" height="32" rx="7" fill="rgba(52,211,153,0.12)" stroke="var(--accent3)" stroke-width="1.5"/>
+      <text x="392" y="21" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700" font-family="monospace">currRow[]  [1,3,6,?,?]</text>
+      <text x="10" y="50" fill="#34d399" font-size="11">After each row: prevRow = currRow. Use just 2 rows (or 1 in some cases).</text>
+    </g>
+  </svg>
+</div>
+
+<!-- ══════════ 5. UNIQUE PATHS OPT ══════════ -->
+<h2 id="unique-paths-opt">5. Unique Paths — From O(m×n) to O(n)</h2>
+
+<p>In Unique Paths, <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>. Row r only uses row r-1. So we can replace the m×n table with a single 1D array and update it in-place, row by row.</p>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The In-Place Row Update Trick</div>
+  <p>When computing the new value of <code>dp[c]</code>, the old <code>dp[c]</code> holds the value from the row above (dp[r-1][c]). The new <code>dp[c-1]</code> already holds the value from the same row (dp[r][c-1]) because we filled left-to-right.</p>
+  <p>So: <code>dp[c] = dp[c] + dp[c-1]</code> — update in-place!</p>
+</div>
+
+<div class="code-compare">
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Before — O(m×n) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">static int</span> <span class="fn">uniquePaths</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+  <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m][n];
+  <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">0</span>;c&lt;n;c++) dp[<span class="num">0</span>][c]=<span class="num">1</span>;
+  <span class="kw">for</span>(<span class="kw">int</span> r=<span class="num">0</span>;r&lt;m;r++) dp[r][<span class="num">0</span>]=<span class="num">1</span>;
+  <span class="kw">for</span>(<span class="kw">int</span> r=<span class="num">1</span>;r&lt;m;r++)
+    <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++)
+      dp[r][c]=dp[r-<span class="num">1</span>][c]+dp[r][c-<span class="num">1</span>];
+  <span class="kw">return</span> dp[m-<span class="num">1</span>][n-<span class="num">1</span>];
+  <span class="cm">// Space: O(m×n)</span>
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Java</span><span class="code-label">After — O(n) Space ✅</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">static int</span> <span class="fn">uniquePaths</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+  <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n];
+  <span class="cls">Arrays</span>.<span class="fn">fill</span>(dp, <span class="num">1</span>); <span class="cm">// first row: all 1s</span>
+  <span class="kw">for</span>(<span class="kw">int</span> r=<span class="num">1</span>;r&lt;m;r++)
+    <span class="kw">for</span>(<span class="kw">int</span> c=<span class="num">1</span>;c&lt;n;c++)
+      dp[c] += dp[c-<span class="num">1</span>]; <span class="cm">// dp[c]=above+left</span>
+  <span class="kw">return</span> dp[n-<span class="num">1</span>];
+  <span class="cm">// Space: O(n) — single row!</span>
+}</pre>
+  </div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Unique Paths O(n) — Complete Program with Trace</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">UniquePathsO1</span> {
+
+    <span class="kw">static int</span> <span class="fn">uniquePaths</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(dp, <span class="num">1</span>); <span class="cm">// represents the first row — all 1s</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">1</span>; r &lt; m; r++) {
+            <span class="cm">// dp[0] always stays 1 (left column)</span>
+            <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">1</span>; c &lt; n; c++) {
+                <span class="cm">// dp[c] currently holds old dp[r-1][c] (from above)</span>
+                <span class="cm">// dp[c-1] now holds new dp[r][c-1] (from left, just updated)</span>
+                dp[c] = dp[c] + dp[c - <span class="num">1</span>];
+            }
+        }
+        <span class="kw">return</span> dp[n - <span class="num">1</span>];
+    }
+
+    <span class="kw">static int</span> <span class="fn">uniquePathsWithTrace</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(dp, <span class="num">1</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Row 0: "</span> + <span class="cls">Arrays</span>.<span class="fn">toString</span>(dp));
+
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">1</span>; r &lt; m; r++) {
+            <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">1</span>; c &lt; n; c++) dp[c] += dp[c - <span class="num">1</span>];
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Row "</span> + r + <span class="str">": "</span> + <span class="cls">Arrays</span>.<span class="fn">toString</span>(dp));
+        }
+        <span class="kw">return</span> dp[n - <span class="num">1</span>];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"=== 3×4 grid ==="</span>);
+        <span class="kw">int</span> ans = <span class="fn">uniquePathsWithTrace</span>(<span class="num">3</span>, <span class="num">4</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Answer: "</span> + ans);
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\n=== Other test cases ==="</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">3</span>));   <span class="cm">// 6</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">7</span>));   <span class="cm">// 28</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">uniquePaths</span>(<span class="num">10</span>, <span class="num">10</span>)); <span class="cm">// 48620</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">=== 3×4 grid ===
+Row 0: [1, 1, 1, 1]
+Row 1: [1, 2, 3, 4]
+Row 2: [1, 3, 6, 10]
+Answer: 10
+
+=== Other test cases ===
+6
+28
+48620</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(m×n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(m×n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(n) ✅</span></div>
+</div>
+
+<!-- ══════════ 6. LCS OPT ══════════ -->
+<h2 id="lcs-opt">6. LCS — From O(m×n) to O(n)</h2>
+
+<p>In LCS, <code>dp[i][j]</code> depends on <code>dp[i-1][j]</code>, <code>dp[i][j-1]</code>, and <code>dp[i-1][j-1]</code>. All from the previous row or the current row. So we can use a single 1D array, but we must save the diagonal value <code>dp[i-1][j-1]</code> before it gets overwritten.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">LCS — Space Optimized O(n)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">LCSSpaceOpt</span> {
+
+    <span class="kw">static int</span> <span class="fn">lcs</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m = s1.<span class="fn">length</span>(), n = s2.<span class="fn">length</span>();
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>]; <span class="cm">// just one row</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {
+            <span class="kw">int</span> prev = <span class="num">0</span>; <span class="cm">// saves dp[i-1][j-1] before it's overwritten</span>
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++) {
+                <span class="kw">int</span> temp = dp[j]; <span class="cm">// save dp[i-1][j] before overwrite</span>
+                <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i - <span class="num">1</span>) == s2.<span class="fn">charAt</span>(j - <span class="num">1</span>)) {
+                    dp[j] = <span class="num">1</span> + prev; <span class="cm">// diagonal: dp[i-1][j-1]</span>
+                } <span class="kw">else</span> {
+                    dp[j] = <span class="cls">Math</span>.<span class="fn">max</span>(dp[j], dp[j - <span class="num">1</span>]); <span class="cm">// max of above or left</span>
+                }
+                prev = temp; <span class="cm">// prev becomes dp[i-1][j] for next iteration</span>
+            }
+        }
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABCBDAB"</span>, <span class="str">"BDCAB"</span>));   <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"AGGTAB"</span>, <span class="str">"GXTXAYB"</span>));  <span class="cm">// 4</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABC"</span>, <span class="str">"DEF"</span>));          <span class="cm">// 0</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">lcs</span>(<span class="str">"ABCB"</span>, <span class="str">"BCB"</span>));         <span class="cm">// 3</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">4
+4
+0
+3</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(m×n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(n) ✅</span></div>
+</div>
+
+<!-- ══════════ 7. EDIT DISTANCE OPT ══════════ -->
+<h2 id="edit-dist-opt">7. Edit Distance — From O(m×n) to O(n)</h2>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #72)</div>
+  <p>Given two strings, find the minimum number of operations (insert, delete, replace) to convert one into the other.</p>
+  <p><strong>Input:</strong> "horse" → "ros" &nbsp; <strong>Output:</strong> 3</p>
+</div>
+
+<p>The 2D recurrence for Edit Distance:</p>
+<ul>
+  <li>If <code>s1[i-1] == s2[j-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code> (no cost)</li>
+  <li>Else: <code>dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</code></li>
+</ul>
+<p>Same as LCS — only depends on the previous row and current row. Space-optimize the same way.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Edit Distance — Both O(m×n) and O(n) Space Versions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">EditDistance</span> {
+
+    <span class="cm">// Standard O(m×n) space version</span>
+    <span class="kw">static int</span> <span class="fn">editDistanceFull</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m = s1.<span class="fn">length</span>(), n = s2.<span class="fn">length</span>();
+        <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[m + <span class="num">1</span>][n + <span class="num">1</span>];
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= m; i++) dp[i][<span class="num">0</span>] = i; <span class="cm">// delete all chars of s1</span>
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt;= n; j++) dp[<span class="num">0</span>][j] = j; <span class="cm">// insert all chars of s2</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++)
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++)
+                dp[i][j] = (s1.<span class="fn">charAt</span>(i-<span class="num">1</span>) == s2.<span class="fn">charAt</span>(j-<span class="num">1</span>))
+                    ? dp[i-<span class="num">1</span>][j-<span class="num">1</span>]
+                    : <span class="num">1</span> + <span class="cls">Math</span>.<span class="fn">min</span>(dp[i-<span class="num">1</span>][j-<span class="num">1</span>], <span class="cls">Math</span>.<span class="fn">min</span>(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>]));
+        <span class="kw">return</span> dp[m][n];
+    }
+
+    <span class="cm">// Space-Optimized O(n) version</span>
+    <span class="kw">static int</span> <span class="fn">editDistance</span>(<span class="cls">String</span> s1, <span class="cls">String</span> s2) {
+        <span class="kw">int</span> m = s1.<span class="fn">length</span>(), n = s2.<span class="fn">length</span>();
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+
+        <span class="cm">// Base case: converting empty string to s2[0..j-1] = j insertions</span>
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt;= n; j++) dp[j] = j;
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {
+            <span class="kw">int</span> prev = dp[<span class="num">0</span>]; <span class="cm">// dp[i-1][j-1] for j=0</span>
+            dp[<span class="num">0</span>] = i;          <span class="cm">// converting s1[0..i-1] to empty = i deletions</span>
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++) {
+                <span class="kw">int</span> temp = dp[j]; <span class="cm">// save before overwrite</span>
+                <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i - <span class="num">1</span>) == s2.<span class="fn">charAt</span>(j - <span class="num">1</span>)) {
+                    dp[j] = prev;  <span class="cm">// characters match — no cost</span>
+                } <span class="kw">else</span> {
+                    dp[j] = <span class="num">1</span> + <span class="cls">Math</span>.<span class="fn">min</span>(prev, <span class="cls">Math</span>.<span class="fn">min</span>(dp[j], dp[j - <span class="num">1</span>]));
+                    <span class="cm">// prev=replace, dp[j]=delete, dp[j-1]=insert</span>
+                }
+                prev = temp;
+            }
+        }
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">String</span>[][] tests = {
+            {<span class="str">"horse"</span>, <span class="str">"ros"</span>},
+            {<span class="str">"intention"</span>, <span class="str">"execution"</span>},
+            {<span class="str">"abc"</span>, <span class="str">"abc"</span>},
+            {<span class="str">"abc"</span>, <span class="str">""</span>},
+            {<span class="str">""</span>, <span class="str">"abc"</span>}
+        };
+        <span class="kw">for</span> (<span class="cls">String</span>[] t : tests) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"\"%s\" → \"%s\"  full=%d  optimized=%d\n"</span>,
+                t[<span class="num">0</span>], t[<span class="num">1</span>], <span class="fn">editDistanceFull</span>(t[<span class="num">0</span>], t[<span class="num">1</span>]), <span class="fn">editDistance</span>(t[<span class="num">0</span>], t[<span class="num">1</span>]));
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">"horse" → "ros"  full=3  optimized=3
+"intention" → "execution"  full=5  optimized=5
+"abc" → "abc"  full=0  optimized=0
+"abc" → ""  full=3  optimized=3
+"" → "abc"  full=3  optimized=3</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(m×n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(n) ✅</span></div>
+</div>
+
+<!-- ══════════ 8. KNAPSACK OPT ══════════ -->
+<h2 id="knapsack-opt">8. 0/1 Knapsack — From O(n×W) to O(W)</h2>
+
+<p>The classic 0/1 Knapsack DP is: for each item, for each weight capacity, decide whether to include the item or not.</p>
+<p>Full recurrence: <code>dp[i][w] = max(dp[i-1][w], val[i] + dp[i-1][w-wt[i]])</code></p>
+<p>Row i only uses row i-1. So we can use a 1D array. But there's a catch: we must fill the weight dimension <strong>right-to-left</strong> (to avoid using the same item twice in the same pass).</p>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ Why Right-to-Left for 0/1 Knapsack?</div>
+  <p>When updating <code>dp[w]</code>, we need the <em>old</em> <code>dp[w - wt[i]]</code> — the value BEFORE item i was considered. If we fill left-to-right, <code>dp[w - wt[i]]</code> may already be updated in this pass (meaning item i was included in it). That would let us use item i twice — wrong for 0/1 knapsack.</p>
+  <p>Going right-to-left ensures <code>dp[w - wt[i]]</code> is still the old value (from the previous row).</p>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">0/1 Knapsack — Space Optimized O(W)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">KnapsackSpaceOpt</span> {
+
+    <span class="cm">// Full 2D version — O(n*W) space</span>
+    <span class="kw">static int</span> <span class="fn">knapsack2D</span>(<span class="kw">int</span>[] wt, <span class="kw">int</span>[] val, <span class="kw">int</span> W) {
+        <span class="kw">int</span> n = wt.length;
+        <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[n + <span class="num">1</span>][W + <span class="num">1</span>];
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++)
+            <span class="kw">for</span> (<span class="kw">int</span> w = <span class="num">0</span>; w &lt;= W; w++)
+                dp[i][w] = (wt[i-<span class="num">1</span>] &lt;= w)
+                    ? <span class="cls">Math</span>.<span class="fn">max</span>(dp[i-<span class="num">1</span>][w], val[i-<span class="num">1</span>] + dp[i-<span class="num">1</span>][w - wt[i-<span class="num">1</span>]])
+                    : dp[i-<span class="num">1</span>][w];
+        <span class="kw">return</span> dp[n][W];
+    }
+
+    <span class="cm">// Space-optimized 1D version — O(W) space</span>
+    <span class="kw">static int</span> <span class="fn">knapsack1D</span>(<span class="kw">int</span>[] wt, <span class="kw">int</span>[] val, <span class="kw">int</span> W) {
+        <span class="kw">int</span> n = wt.length;
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[W + <span class="num">1</span>]; <span class="cm">// dp[w] = max value with capacity w</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+            <span class="cm">// ⚠️ RIGHT-TO-LEFT: prevents using same item twice</span>
+            <span class="kw">for</span> (<span class="kw">int</span> w = W; w &gt;= wt[i]; w--) {
+                dp[w] = <span class="cls">Math</span>.<span class="fn">max</span>(dp[w], val[i] + dp[w - wt[i]]);
+            }
+        }
+        <span class="kw">return</span> dp[W];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[] weights = {<span class="num">1</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+        <span class="kw">int</span>[] values  = {<span class="num">1</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">7</span>};
+        <span class="kw">int</span> capacity   = <span class="num">7</span>;
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2D knapsack: "</span> + <span class="fn">knapsack2D</span>(weights, values, capacity)); <span class="cm">// 9</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"1D knapsack: "</span> + <span class="fn">knapsack1D</span>(weights, values, capacity)); <span class="cm">// 9</span>
+
+        <span class="kw">int</span>[] w2 = {<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>}, v2 = {<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>};
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2D knapsack: "</span> + <span class="fn">knapsack2D</span>(w2, v2, <span class="num">5</span>)); <span class="cm">// 7</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"1D knapsack: "</span> + <span class="fn">knapsack1D</span>(w2, v2, <span class="num">5</span>)); <span class="cm">// 7</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block"><div class="output-header">Output</div>
+<pre class="output">2D knapsack: 9
+1D knapsack: 9
+2D knapsack: 7
+1D knapsack: 7</pre></div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Space Before:</span><span class="cx-val red">O(n×W)</span></div>
+  <div class="cx-item"><span class="cx-label">Space After:</span><span class="cx-val better">O(W) ✅</span></div>
+  <div class="cx-item"><span class="cx-label">Fill Direction:</span><span class="cx-val">Right → Left ⚠️</span></div>
+</div>
+
+<!-- ══════════ 9. WHEN NOT TO ══════════ -->
+<h2 id="when-not">9. When NOT to Optimize Space</h2>
+
+<div class="callout danger">
+  <div class="callout-title">🚫 Do NOT optimize space when:</div>
+  <ul>
+    <li><strong>You need to reconstruct the path.</strong> Optimal path reconstruction requires tracing back through the full dp table. If you throw away old rows, you lose the ability to backtrack and find which choices were made.</li>
+    <li><strong>The recurrence depends on more than just the previous row/column.</strong> If dp[i][j] depends on dp[i-2][j] (two rows back), a 1D rolling array won't work correctly.</li>
+    <li><strong>The solution isn't correct yet.</strong> Always get the correct O(n) or O(n²) solution working first, then optimize. Never try to optimize a buggy solution.</li>
+    <li><strong>The problem is complex (Interval DP, Digit DP).</strong> Space optimization is rarely applied to advanced DP patterns — correctness is the priority.</li>
+  </ul>
+</div>
+
+<!-- ══════════ 10. TRICKS CHEATSHEET ══════════ -->
+<h2 id="tricks">10. Space Optimization — Interview Tricks Cheatsheet</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>Problem</th><th>Recurrence Uses</th><th>Original Space</th><th>Optimized Space</th><th>Trick</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Fibonacci</td><td>dp[i-1], dp[i-2]</td><td class="red">O(n)</td><td class="green">O(1)</td><td>2 variables + window slide</td></tr>
+    <tr><td>Climbing Stairs</td><td>dp[i-1], dp[i-2]</td><td class="red">O(n)</td><td class="green">O(1)</td><td>2 variables + window slide</td></tr>
+    <tr><td>House Robber</td><td>dp[i-1], dp[i-2]</td><td class="red">O(n)</td><td class="green">O(1)</td><td>2 variables + window slide</td></tr>
+    <tr><td>Min Cost Stairs</td><td>dp[i-1], dp[i-2]</td><td class="red">O(n)</td><td class="green">O(1)</td><td>2 variables + window slide</td></tr>
+    <tr><td>Unique Paths</td><td>dp[r-1][c], dp[r][c-1]</td><td class="red">O(m×n)</td><td class="green">O(n)</td><td>1D in-place row update (L→R)</td></tr>
+    <tr><td>Min Path Sum</td><td>dp[r-1][c], dp[r][c-1]</td><td class="red">O(m×n)</td><td class="green">O(n)</td><td>1D in-place row update (L→R)</td></tr>
+    <tr><td>LCS</td><td>dp[i-1][j], dp[i][j-1], dp[i-1][j-1]</td><td class="red">O(m×n)</td><td class="green">O(n)</td><td>1D with diagonal save (prev)</td></tr>
+    <tr><td>Edit Distance</td><td>dp[i-1][j], dp[i][j-1], dp[i-1][j-1]</td><td class="red">O(m×n)</td><td class="green">O(n)</td><td>1D with diagonal save (prev)</td></tr>
+    <tr><td>0/1 Knapsack</td><td>dp[i-1][w], dp[i-1][w-wt]</td><td class="red">O(n×W)</td><td class="green">O(W)</td><td>1D, fill RIGHT-TO-LEFT</td></tr>
+    <tr><td>Unbounded Knapsack</td><td>dp[i][w-wt] (same row!)</td><td class="yellow">O(n×W)</td><td class="green">O(W)</td><td>1D, fill LEFT-TO-RIGHT</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout purple">
+  <div class="callout-title">🔑 The Critical Difference: 0/1 vs Unbounded Knapsack</div>
+  <p><strong>0/1 Knapsack (each item used at most once):</strong> Fill weight dimension <strong>RIGHT → LEFT</strong>. This ensures we're using old (previous row) values when we look up dp[w - wt[i]].</p>
+  <p><strong>Unbounded Knapsack (each item can be reused):</strong> Fill weight dimension <strong>LEFT → RIGHT</strong>. This ensures dp[w - wt[i]] is already updated in this pass — allowing the same item to be picked again.</p>
+  <p>This one direction difference separates two completely different knapsack variants!</p>
+</div>
+
+<!-- ══════════ 11. INTERVIEW TIPS ══════════ -->
+<h2 id="interview-tips">11. Interview Tips for Space Optimization</h2>
+
+<div class="collapsible" id="c1">
+  <div class="collapsible-header" onclick="toggleCollapse('c1')">
+    <h4>🎯 How to Answer the Space Optimization Follow-Up</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <div class="steps">
+      <div class="step"><div class="step-text"><strong>Acknowledge you can do it:</strong> "Yes, I can reduce the space from O(n) to O(1)."</div></div>
+      <div class="step"><div class="step-text"><strong>Explain the observation:</strong> "Notice that dp[i] only depends on dp[i-1] and dp[i-2]. We don't actually need the entire array — just the last two values."</div></div>
+      <div class="step"><div class="step-text"><strong>Show the window slide:</strong> "I'll use two variables prev2 and prev1. After computing curr = prev1 + prev2, I shift: prev2 = prev1, prev1 = curr."</div></div>
+      <div class="step"><div class="step-text"><strong>Point out the tradeoff:</strong> "The downside is that we can no longer reconstruct the actual path/sequence — just the optimal value. If path reconstruction is needed, we should keep the full table."</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="collapsible" id="c2">
+  <div class="collapsible-header" onclick="toggleCollapse('c2')">
+    <h4>🚨 Common Mistakes in Space Optimization</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li class="no">Updating variables in the wrong order — always compute curr BEFORE shifting prev2 and prev1</li>
+      <li class="no">Using LEFT-TO-RIGHT for 0/1 knapsack — this incorrectly allows picking the same item twice</li>
+      <li class="no">Forgetting to save the diagonal value (prev) when optimizing LCS or Edit Distance</li>
+      <li class="no">Trying to do space optimization when the solution isn't correct yet</li>
+      <li class="no">Forgetting to handle n=1 edge cases before the loop</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c3">
+  <div class="collapsible-header" onclick="toggleCollapse('c3')">
+    <h4>❓ Follow-Up Questions After Space Optimization</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>"Now can you reconstruct the actual path?" → Need the full table; the space-optimized version can only give the optimal value</li>
+      <li>"What if the recurrence needs dp[i-3]?" → Need 3 variables (prev3, prev2, prev1) — same sliding window idea</li>
+      <li>"What if n is so large that even O(n) time is too slow?" → Matrix Exponentiation reduces Fibonacci to O(log n) time (Section 20)</li>
+      <li>"Is there any case where you can reduce 2D to O(1)?" → Rarely. Most 2D problems need O(n) at minimum for the rolling array</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c4">
+  <div class="collapsible-header" onclick="toggleCollapse('c4')">
+    <h4>⚡ Quick Mental Checklist Before Optimizing</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li>Is the original solution correct and tested?</li>
+      <li>Which previous states does dp[i] actually use? (Count them: 1? 2? all of last row?)</li>
+      <li>Do I need path reconstruction? (If yes, skip optimization or keep a copy)</li>
+      <li>For 2D→1D: is it row-only dependency? (not 2 rows back?)</li>
+      <li>For knapsack: is it 0/1 (right-to-left) or unbounded (left-to-right)?</li>
+      <li>For diagonal-dependent (LCS, Edit): did I save the diagonal value before overwriting?</li>
+    </ul>
+  </div>
+</div>
+
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 5 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>Space optimization asks: "Which previous dp values do I actually need?"</li>
+    <li>If recurrence uses only dp[i-1] and dp[i-2]: use 2 variables + window slide → O(1)</li>
+    <li>If 2D recurrence uses only the previous row: replace 2D table with 1 rolling array → O(n)</li>
+    <li>For LCS/Edit Distance (uses diagonal): save diagonal in a temp variable before overwriting</li>
+    <li>For 0/1 Knapsack: fill weight RIGHT-TO-LEFT to avoid reusing items</li>
+    <li>For Unbounded Knapsack: fill weight LEFT-TO-RIGHT to allow reusing items</li>
+    <li>Never optimize space before the solution is correct</li>
+    <li>Space optimization loses path reconstruction ability — mention this tradeoff in interviews</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section4.html" class="sfooter-btn">← Section 4: Tabulation</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section6.html" class="sfooter-btn primary">Section 6: Identify DP Problems →</a>
+</div>
+
+</div>
+</main>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const t=btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='Copied!';btn.style.color='#34d399';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);
+  });
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tocItems.forEach(t=>t.classList.remove('active'));
+      const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);
+      if(l)l.classList.add('active');
+    }
+  });
+},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400);
+});
+function markDone(){
+  let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(!d.includes(5)){d.push(5);localStorage.setItem('dp_completed',JSON.stringify(d));}
+  const b=document.getElementById('markDoneBtn');
+  b.textContent='✅ Section Complete!';b.classList.add('done');
+}
+(function(){
+  const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(d.includes(5)){
+    const b=document.getElementById('markDoneBtn');
+    if(b){b.textContent='✅ Section Complete!';b.classList.add('done');}
+  }
+})();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

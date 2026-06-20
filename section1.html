@@ -1,0 +1,1577 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 1 — Introduction to Dynamic Programming | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-3:#1a1a2e;
+  --bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;
+  --accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;
+  --cm:#64748b;--cls:#f9a8d4;--op:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.7;overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(7,7,13,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 1.5rem;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;gap:0.5rem;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{
+  background:var(--bg-2);border:1px solid var(--border-hi);
+  color:var(--text-2);border-radius:8px;
+  padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;
+  cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;
+}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+
+/* sidebar */
+.sidebar{
+  width:280px;flex-shrink:0;
+  position:sticky;top:60px;height:calc(100vh - 60px);
+  overflow-y:auto;
+  background:var(--bg-1);
+  border-right:1px solid var(--border);
+  padding:1.5rem 1rem;
+  scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;
+}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-track{background:transparent;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.45rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;color:var(--text-3);padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+/* main */
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+/* ── HERO ── */
+.section-hero{
+  background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(52,211,153,0.04));
+  border:1px solid var(--border-hi);border-radius:16px;
+  padding:2rem 2rem 1.8rem;margin-bottom:2.5rem;
+  position:relative;overflow:hidden;
+}
+.section-hero::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,106,245,0.15),transparent 70%);
+}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.7;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.2rem;}
+.hero-chip{
+  display:flex;align-items:center;gap:0.4rem;
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:8px;padding:0.35rem 0.75rem;
+  font-size:0.78rem;color:var(--text-2);
+}
+
+/* ── TYPOGRAPHY ── */
+.content h2{font-size:1.5rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;
+  background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.15rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.98rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.85rem;font-size:0.92rem;line-height:1.75;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.75;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.3rem;}
+.content li strong{color:var(--text-1);}
+
+/* ── CALLOUT BOXES ── */
+.callout{border-radius:12px;padding:1.1rem 1.2rem;margin:1.2rem 0;border-left:4px solid;font-size:0.88rem;line-height:1.65;}
+.callout-title{font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+.callout p{margin-bottom:0.3rem;color:var(--text-2);}
+.callout ul{margin-bottom:0;color:var(--text-2);}
+
+/* ── CODE ── */
+.code-block{
+  background:var(--bg-code);border:1px solid var(--border);
+  border-radius:12px;margin:1rem 0;overflow:hidden;
+}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.6rem 1rem;background:rgba(30,30,53,0.6);
+  border-bottom:1px solid var(--border);
+}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{
+  background:transparent;border:1px solid var(--border-hi);
+  color:var(--text-3);border-radius:6px;
+  padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;
+  transition:all 0.2s;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.7;tab-size:4;
+  font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:var(--kw);}
+.fn{color:var(--fn);}
+.str{color:var(--str);}
+.num{color:var(--num);}
+.cm{color:var(--cm);font-style:italic;}
+.cls{color:var(--cls);}
+.op{color:var(--op);}
+.ann{color:#fb923c;}
+
+/* ── OUTPUT BLOCK ── */
+.output-block{
+  background:#050510;border:1px solid var(--border);
+  border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;
+}
+.output-header{
+  padding:0.5rem 1rem;background:rgba(52,211,153,0.08);
+  border-bottom:1px solid rgba(52,211,153,0.15);
+  font-size:0.72rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.1em;color:var(--accent3);
+  display:flex;align-items:center;gap:0.5rem;
+}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.7;color:#86efac;
+  font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}
+.red{color:var(--accent5)!important;}
+.yellow{color:var(--accent4)!important;}
+
+/* ── COLLAPSIBLE ── */
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.9rem 1.1rem;cursor:pointer;
+  background:var(--bg-card);transition:background 0.2s;
+  user-select:none;
+}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+/* ── SVG DIAGRAMS ── */
+.diagram{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem;margin:1.2rem 0;
+  overflow-x:auto;text-align:center;
+}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+/* ── APPROACH TABS ── */
+.tabs{display:flex;gap:0.4rem;flex-wrap:wrap;margin:1rem 0 0;}
+.tab-btn{
+  background:var(--bg-2);border:1px solid var(--border);
+  color:var(--text-3);border-radius:8px;
+  padding:0.4rem 0.85rem;font-size:0.78rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.tab-btn.active{background:rgba(124,106,245,0.15);border-color:var(--accent);color:var(--accent2);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ── COMPLEXITY BADGE ── */
+.complexity{display:inline-flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;}
+.cx-item{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.75rem;font-size:0.78rem;}
+.cx-label{color:var(--text-3);margin-right:0.3rem;}
+.cx-val{color:var(--accent4);font-weight:700;font-family:monospace;}
+
+/* ── STEP BOX ── */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{
+  display:flex;gap:1rem;align-items:flex-start;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:0.85rem 1rem;
+}
+.step::before{
+  counter-increment:step;content:counter(step);
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:0.75rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-text{font-size:0.85rem;color:var(--text-2);line-height:1.6;}
+.step-text strong{color:var(--text-1);}
+
+/* ── GRID 2 ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.85rem;font-weight:700;margin-bottom:0.4rem;}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight-box{
+  background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(167,139,250,0.04));
+  border:1px solid rgba(124,106,245,0.25);border-radius:12px;
+  padding:1.2rem 1.4rem;margin:1rem 0;
+}
+.highlight-box h4{color:var(--accent2);font-size:0.9rem;margin-bottom:0.5rem;}
+
+/* ── CHECKLIST ── */
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);align-items:flex-start;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;margin-top:0.05rem;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+.checklist li.maybe::before{content:'?';color:var(--accent4);}
+
+/* ── PROGRESS FOOTER ── */
+.section-footer{
+  margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.sfooter-nav{display:flex;gap:0.5rem;}
+.sfooter-btn{
+  background:var(--bg-2);border:1px solid var(--border-hi);
+  color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;
+  text-decoration:none;font-size:0.85rem;font-weight:600;
+  transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;
+}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{
+  background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);
+  color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;
+  font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;
+}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+
+/* scroll to top */
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.scroll-top:hover{transform:translateY(-3px);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .sidebar{display:none;}
+  .main{padding:1.5rem 1.2rem 3rem;}
+}
+@media(max-width:768px){
+  .hamburger{display:flex;}
+  .nav-center{display:none;}
+  .breadcrumb{display:none;}
+  .nav-pill{display:none;}
+  .nav-pill.primary{display:flex;}
+  .grid2{grid-template-columns:1fr;}
+  .hero-meta{gap:0.5rem;}
+}
+@media(max-width:480px){
+  .section-hero{padding:1.2rem;}
+  .section-hero h1{font-size:1.3rem;}
+  .main{padding:1rem 0.8rem 3rem;}
+  pre{font-size:0.75rem;}
+  .tabs{gap:0.3rem;}
+  .tab-btn{padding:0.35rem 0.7rem;font-size:0.73rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span>
+      <span>Section 1</span><span>›</span>
+      <span>Introduction to DP</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="index.html" class="nav-pill">← All Sections</a>
+    <a href="section2.html" class="nav-pill primary">Next →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()" id="hb"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section2.html">📌 Section 2: Recursion Foundation →</a>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+
+  <a class="toc-item" href="#what-is-dp">1. What is Dynamic Programming?</a>
+  <a class="toc-item toc-sub" href="#history">History of DP</a>
+  <a class="toc-item toc-sub" href="#why-invented">Why DP was Invented</a>
+
+  <a class="toc-item" href="#problems-dp-solves">2. Problems DP Solves</a>
+
+  <a class="toc-item" href="#four-approaches">3. The 4 Approaches</a>
+  <a class="toc-item toc-sub" href="#brute-force">Brute Force</a>
+  <a class="toc-item toc-sub" href="#recursion-approach">Recursion</a>
+  <a class="toc-item toc-sub" href="#memoization-intro">Memoization</a>
+  <a class="toc-item toc-sub" href="#tabulation-intro">Tabulation</a>
+
+  <a class="toc-item" href="#overlapping">4. Overlapping Subproblems</a>
+  <a class="toc-item" href="#optimal">5. Optimal Substructure</a>
+  <a class="toc-item" href="#when-dp">6. When to Use DP</a>
+  <a class="toc-item" href="#when-not">7. When NOT to Use DP</a>
+  <a class="toc-item" href="#real-world">8. Real-World Applications</a>
+  <a class="toc-item" href="#state-def">9. State Definition Basics</a>
+  <a class="toc-item" href="#why-companies">10. Why Companies Ask DP</a>
+  <a class="toc-item" href="#interview-tips">11. Interview Tips</a>
+  <a class="toc-item" href="#glossary">12. DP Glossary</a>
+
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="index.html">🏠 Landing Page</a>
+  <a class="toc-item active" href="section1.html">1 · Introduction</a>
+  <a class="toc-item" href="section2.html">2 · Recursion</a>
+  <a class="toc-item" href="section3.html">3 · Memoization</a>
+  <a class="toc-item" href="section4.html">4 · Tabulation</a>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+
+<!-- HERO -->
+<div class="section-hero">
+  <div class="section-tag">Section 1 of 24 · Beginner Friendly</div>
+  <h1>Introduction to Dynamic Programming</h1>
+  <p>Start from absolute zero. Learn what DP is, why it exists, how it works, and build the mental model that every top programmer uses to crack interview problems.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~90 min read</div>
+    <div class="hero-chip">💻 4 complete Java programs</div>
+    <div class="hero-chip">📊 8 visual diagrams</div>
+    <div class="hero-chip">🎯 Interview ready</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — WHAT IS DP
+════════════════════════════════════════════════ -->
+<h2 id="what-is-dp">1. What is Dynamic Programming?</h2>
+
+<p>Dynamic Programming — usually called <strong>DP</strong> — is a method to solve problems by <strong>breaking them into smaller subproblems</strong>, solving each subproblem <strong>only once</strong>, and <strong>storing the results</strong> so they can be reused.</p>
+
+<div class="callout info">
+  <div class="callout-title">🧠 Simple Definition</div>
+  <p><strong>Dynamic Programming = Smart Recursion + Caching</strong></p>
+  <p>Instead of computing the same answer again and again, we save it the first time and look it up later.</p>
+</div>
+
+<h3>Real-World Analogy — The Calculator Memory Button</h3>
+<p>Imagine you are doing tax calculations and you keep needing the result of <code>2345 × 678</code>. Instead of multiplying every time, you press <strong>Memory Store (M+)</strong> the first time. Later, you just press <strong>Memory Recall (MR)</strong> to get it instantly. DP does exactly this — store results, recall when needed.</p>
+
+<h3 id="history">📜 History of Dynamic Programming</h3>
+
+<div class="callout purple">
+  <div class="callout-title">Who invented DP?</div>
+  <p><strong>Richard Bellman</strong>, an American mathematician, invented Dynamic Programming in the <strong>1950s</strong> while working at RAND Corporation.</p>
+  <p>Interestingly, the word "programming" here does NOT mean computer programming. It meant <em>"planning"</em> or <em>"scheduling"</em> (like in "linear programming"). Bellman chose a name that sounded impressive so that his research wouldn't get defunded by politicians who disliked mathematical research!</p>
+</div>
+
+<p>The word <strong>"Dynamic"</strong> was chosen because the problems he was solving involved <em>stages over time</em> (like multi-stage decision processes). The name stuck, and today it is one of the most important programming techniques in computer science.</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Year</th><th>Milestone</th></tr></thead>
+  <tbody>
+    <tr><td>1950s</td><td>Richard Bellman invents DP at RAND Corporation</td></tr>
+    <tr><td>1953</td><td>Bellman publishes the principle of optimality</td></tr>
+    <tr><td>1960s</td><td>DP applied to operations research and economics</td></tr>
+    <tr><td>1970s</td><td>DP used in bioinformatics (sequence alignment)</td></tr>
+    <tr><td>1980s+</td><td>DP becomes fundamental in computer science curricula</td></tr>
+    <tr><td>Today</td><td>DP is a #1 topic in software engineering interviews</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="why-invented">🎯 Why was Dynamic Programming Invented?</h3>
+
+<p>Before DP, many real-world optimization problems were being solved with <strong>brute force</strong> — trying every possible option. This was incredibly slow. Consider a courier company with 20 cities needing to plan an optimal delivery route. Brute force would check <strong>20! = 2,432,902,008,176,640,000</strong> routes — impossible even on modern computers.</p>
+
+<p>Bellman realized that many of these problems had a key property: <em>the optimal solution could be built from optimal solutions to smaller subproblems</em>. By saving and reusing those smaller solutions, you could solve huge problems in a fraction of the time.</p>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — PROBLEMS DP SOLVES
+════════════════════════════════════════════════ -->
+<h2 id="problems-dp-solves">2. Problems Dynamic Programming Solves</h2>
+
+<p>DP shines when a problem asks you to:</p>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4>🏆 Optimization</h4>
+    <ul>
+      <li>Find the minimum cost</li>
+      <li>Find the maximum profit</li>
+      <li>Find the shortest path</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>🔢 Counting</h4>
+    <ul>
+      <li>How many ways to do X?</li>
+      <li>Count distinct paths</li>
+      <li>Count valid arrangements</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>✅ Feasibility</h4>
+    <ul>
+      <li>Is it possible to achieve X?</li>
+      <li>Can we partition into Y?</li>
+      <li>Exists a sequence with Z?</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>📏 Subsequence / Substring</h4>
+    <ul>
+      <li>Longest common subsequence</li>
+      <li>Longest increasing subsequence</li>
+      <li>Edit distance between strings</li>
+    </ul>
+  </div>
+</div>
+
+<p>Classic examples where DP saves us:</p>
+<ul>
+  <li><strong>Fibonacci sequence</strong> — computing F(50) without DP takes exponential time</li>
+  <li><strong>Shortest path in a graph</strong> — used in Google Maps navigation</li>
+  <li><strong>Text autocorrect</strong> — finding minimum edits between two words</li>
+  <li><strong>Resource allocation</strong> — which items to pack in a bag for maximum value</li>
+  <li><strong>Stock market trading</strong> — when to buy and sell for maximum profit</li>
+</ul>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — THE 4 APPROACHES (FIBONACCI)
+════════════════════════════════════════════════ -->
+<h2 id="four-approaches">3. The 4 Approaches — A Side-by-Side Comparison</h2>
+
+<p>To really understand DP, let's solve one simple problem — <strong>Fibonacci numbers</strong> — using all four approaches, going from the worst to the best.</p>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem: Fibonacci Number</div>
+  <p>The Fibonacci sequence is: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, ...</p>
+  <p>Each number is the sum of the two before it: <code>F(n) = F(n-1) + F(n-2)</code></p>
+  <p><strong>Input:</strong> n = 10 &nbsp; <strong>Output:</strong> 55</p>
+</div>
+
+<!-- ─── APPROACH 1: BRUTE FORCE / NAIVE RECURSION ─── -->
+<h3 id="brute-force">Approach 1: Brute Force Recursion (Naive)</h3>
+
+<p>The most natural idea: translate the math formula directly into code. <code>F(n) = F(n-1) + F(n-2)</code>. No optimization — just pure recursion.</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-lang">Java</span>
+    <span class="code-label">Approach 1 — Brute Force Recursion</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+<pre><span class="kw">public class</span> <span class="cls">FibonacciBruteForce</span> {
+
+    <span class="cm">// Simple recursive approach — mathematically correct but SLOW</span>
+    <span class="kw">static int</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="cm">// Base cases</span>
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cm">// Recursive case: each call spawns TWO more calls</span>
+        <span class="kw">return</span> <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(0)  = "</span> + <span class="fn">fib</span>(<span class="num">0</span>));  <span class="cm">// 0</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(1)  = "</span> + <span class="fn">fib</span>(<span class="num">1</span>));  <span class="cm">// 1</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(5)  = "</span> + <span class="fn">fib</span>(<span class="num">5</span>));  <span class="cm">// 5</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(10) = "</span> + <span class="fn">fib</span>(<span class="num">10</span>)); <span class="cm">// 55</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(40) = "</span> + <span class="fn">fib</span>(<span class="num">40</span>)); <span class="cm">// 102334155 — takes seconds!</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Sample Output</div>
+<pre class="output">F(0)  = 0
+F(1)  = 1
+F(5)  = 5
+F(10) = 55
+F(40) = 102334155</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(2ⁿ)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n) stack</span></div>
+</div>
+
+<div class="callout danger">
+  <div class="callout-title">⚠️ Why this is TERRIBLE</div>
+  <p>To compute F(5), this calls F(3) and F(4). F(4) calls F(3) again. F(3) is computed <strong>TWICE</strong>! For F(50), F(2) is computed over a <strong>billion times</strong>. This is the core problem DP solves.</p>
+</div>
+
+<!-- Recursive Tree Diagram -->
+<div class="diagram" id="overlapping">
+  <div class="diagram-title">📊 Recursive Call Tree for fib(5) — Notice the REPEATED work</div>
+  <svg viewBox="0 0 700 320" width="100%" style="max-width:700px;">
+    <defs>
+      <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#4a4a80"/>
+      </marker>
+    </defs>
+    <!-- Level 0 -->
+    <rect x="295" y="10" width="110" height="36" rx="8" fill="rgba(124,106,245,0.2)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="350" y="33" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700" font-family="monospace">fib(5)</text>
+    <!-- Level 1 -->
+    <rect x="110" y="80" width="110" height="36" rx="8" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="165" y="103" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700" font-family="monospace">fib(4)</text>
+    <rect x="480" y="80" width="110" height="36" rx="8" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="535" y="103" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700" font-family="monospace">fib(3)</text>
+    <!-- Level 2 -->
+    <rect x="20" y="155" width="100" height="34" rx="8" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="70" y="177" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" font-family="monospace">fib(3)</text>
+    <rect x="195" y="155" width="100" height="34" rx="8" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="245" y="177" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" font-family="monospace">fib(2)</text>
+    <rect x="395" y="155" width="100" height="34" rx="8" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="445" y="177" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" font-family="monospace">fib(2)</text>
+    <rect x="565" y="155" width="100" height="34" rx="8" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="615" y="177" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700" font-family="monospace">fib(1)</text>
+    <!-- Level 3 -->
+    <rect x="0" y="228" width="80" height="30" rx="7" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+    <text x="40" y="248" text-anchor="middle" fill="#34d399" font-size="12" font-family="monospace">fib(2)</text>
+    <rect x="95" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="135" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)</text>
+    <rect x="175" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="215" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)</text>
+    <rect x="270" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="310" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(0)</text>
+    <rect x="373" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="413" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)</text>
+    <rect x="465" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="505" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(0)</text>
+    <!-- Edges level 0→1 -->
+    <line x1="320" y1="46" x2="220" y2="80" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="380" y1="46" x2="480" y2="80" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <!-- Edges level 1→2 -->
+    <line x1="140" y1="116" x2="80" y2="155" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="190" y1="116" x2="235" y2="155" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="510" y1="116" x2="440" y2="155" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="560" y1="116" x2="605" y2="155" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <!-- Edges level 2→3 (left fib3) -->
+    <line x1="50" y1="189" x2="40" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="90" y1="189" x2="125" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="225" y1="189" x2="210" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="265" y1="189" x2="295" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="425" y1="189" x2="408" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="460" y1="189" x2="500" y2="228" stroke="#4a4a80" stroke-width="1" marker-end="url(#arr)"/>
+    <!-- Duplicate label -->
+    <rect x="130" y="285" width="440" height="28" rx="6" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.3)" stroke-width="1"/>
+    <text x="350" y="304" text-anchor="middle" fill="#f87171" font-size="12">🔴 Red nodes are DUPLICATE computations — wasted work!</text>
+  </svg>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">🔍 Count the Duplicates</div>
+  <p>For fib(5): fib(3) is computed <strong>2 times</strong>, fib(2) is computed <strong>3 times</strong>, fib(1) is computed <strong>5 times</strong>.</p>
+  <p>For fib(50): the total number of calls exceeds <strong>2,251,799,813,685,248</strong> — that's 2 quadrillion calls!</p>
+</div>
+
+<!-- ─── APPROACH 2: MEMOIZATION ─── -->
+<h3 id="memoization-intro">Approach 2: Memoization (Top-Down DP)</h3>
+
+<p>The fix is simple: add a <strong>memo table</strong> (a cache). Before computing fib(n), check if we already computed it. If yes, return the stored value directly.</p>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The Memo Insight</div>
+  <p>"If I'm being asked to compute something I've already computed before, why do the work again? Just look up the answer!"</p>
+</div>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-lang">Java</span>
+    <span class="code-label">Approach 2 — Memoization (Top-Down DP)</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">FibonacciMemoization</span> {
+
+    <span class="cm">// memo array — memo[i] stores the result of fib(i)</span>
+    <span class="cm">// Initialize with -1 meaning "not computed yet"</span>
+    <span class="kw">static int</span>[] memo;
+
+    <span class="kw">static int</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="cm">// Base cases</span>
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cm">// KEY CHECK: Did we already compute fib(n)?</span>
+        <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) {
+            <span class="kw">return</span> memo[n];  <span class="cm">// Return cached answer — O(1)!</span>
+        }
+
+        <span class="cm">// Not computed yet — compute, STORE, and return</span>
+        memo[n] = <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);
+        <span class="kw">return</span> memo[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> n = <span class="num">10</span>;
+        memo = <span class="kw">new int</span>[n + <span class="num">1</span>];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>); <span class="cm">// -1 = not yet computed</span>
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(10) = "</span> + <span class="fn">fib</span>(n)); <span class="cm">// 55</span>
+
+        <span class="cm">// Let's also see all Fibonacci numbers from 0 to 10</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\nFibonacci sequence:"</span>);
+        memo = <span class="kw">new int</span>[<span class="num">11</span>];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">10</span>; i++) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"F(%2d) = %d\n"</span>, i, <span class="fn">fib</span>(i));
+        }
+
+        <span class="cm">// Even F(50) is instant now!</span>
+        memo = <span class="kw">new int</span>[<span class="num">51</span>];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\nF(50) = "</span> + <span class="fn">fib</span>(<span class="num">50</span>)); <span class="cm">// Instant!</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Sample Output</div>
+<pre class="output">F(10) = 55
+
+Fibonacci sequence:
+F( 0) = 0
+F( 1) = 1
+F( 2) = 1
+F( 3) = 2
+F( 4) = 3
+F( 5) = 5
+F( 6) = 8
+F( 7) = 13
+F( 8) = 21
+F( 9) = 34
+F(10) = 55
+
+F(50) = 12586269025</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- Memoization tree diagram -->
+<div class="diagram">
+  <div class="diagram-title">📊 fib(5) with Memoization — Each subproblem solved ONCE</div>
+  <svg viewBox="0 0 700 280" width="100%" style="max-width:700px;">
+    <!-- fib(5) at top -->
+    <rect x="290" y="10" width="120" height="36" rx="8" fill="rgba(124,106,245,0.2)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="350" y="33" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700" font-family="monospace">fib(5)</text>
+    <!-- fib(4) -->
+    <rect x="100" y="80" width="120" height="36" rx="8" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="160" y="103" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700" font-family="monospace">fib(4)</text>
+    <!-- fib(3) — cached -->
+    <rect x="480" y="80" width="120" height="36" rx="8" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="540" y="98" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" font-family="monospace">fib(3)</text>
+    <text x="540" y="112" text-anchor="middle" fill="#34d399" font-size="10">📦 from cache!</text>
+    <!-- fib(3) -->
+    <rect x="30" y="155" width="120" height="36" rx="8" fill="rgba(124,106,245,0.12)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="90" y="178" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700" font-family="monospace">fib(3)</text>
+    <!-- fib(2) cached -->
+    <rect x="200" y="155" width="120" height="36" rx="8" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="260" y="173" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" font-family="monospace">fib(2)</text>
+    <text x="260" y="186" text-anchor="middle" fill="#34d399" font-size="10">📦 from cache!</text>
+    <!-- fib(2) -->
+    <rect x="10" y="228" width="90" height="30" rx="7" fill="rgba(124,106,245,0.1)" stroke="#7c6af5" stroke-width="1"/>
+    <text x="55" y="248" text-anchor="middle" fill="#a78bfa" font-size="12" font-family="monospace">fib(2)</text>
+    <!-- fib(1) -->
+    <rect x="115" y="228" width="80" height="30" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="155" y="248" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(1)=1</text>
+    <!-- Edges -->
+    <line x1="320" y1="46" x2="210" y2="80" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="380" y1="46" x2="490" y2="80" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="130" y1="116" x2="100" y2="155" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="190" y1="116" x2="250" y2="155" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="65" y1="191" x2="48" y2="228" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="105" y1="191" x2="150" y2="228" stroke="#4a4a80" stroke-width="1"/>
+    <!-- Legend -->
+    <rect x="10" y="264" width="690" height="14" rx="3" fill="rgba(52,211,153,0.06)" stroke="rgba(52,211,153,0.2)" stroke-width="1"/>
+    <text x="350" y="275" text-anchor="middle" fill="#34d399" font-size="11">✅ Green = Retrieved from cache (O(1)). Each value computed at most ONCE!</text>
+  </svg>
+</div>
+
+<!-- ─── APPROACH 3: TABULATION ─── -->
+<h3 id="tabulation-intro">Approach 3: Tabulation (Bottom-Up DP)</h3>
+
+<p>Instead of starting at fib(n) and going down recursively, we <strong>start from the smallest values and build up</strong>. We fill a table iteratively — no recursion needed!</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-lang">Java</span>
+    <span class="code-label">Approach 3 — Tabulation (Bottom-Up DP)</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+<pre><span class="kw">public class</span> <span class="cls">FibonacciTabulation</span> {
+
+    <span class="kw">static int</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cm">// Create DP table</span>
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+
+        <span class="cm">// Fill base cases</span>
+        dp[<span class="num">0</span>] = <span class="num">0</span>;
+        dp[<span class="num">1</span>] = <span class="num">1</span>;
+
+        <span class="cm">// Fill the table bottom-up</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+            dp[i] = dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>]; <span class="cm">// Each cell uses previous cells</span>
+        }
+
+        <span class="kw">return</span> dp[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> n = <span class="num">10</span>;
+
+        <span class="cm">// Show the dp table being filled</span>
+        <span class="kw">int</span>[] dp = <span class="kw">new int</span>[n + <span class="num">1</span>];
+        dp[<span class="num">0</span>] = <span class="num">0</span>; dp[<span class="num">1</span>] = <span class="num">1</span>;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Building DP table for F(10):\n"</span>);
+        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"dp[0] = 0  (base)\ndp[1] = 1  (base)\n"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+            dp[i] = dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>];
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"dp[%d] = dp[%d] + dp[%d] = %d + %d = %d\n"</span>,
+                i, i-<span class="num">1</span>, i-<span class="num">2</span>, dp[i-<span class="num">1</span>], dp[i-<span class="num">2</span>], dp[i]);
+        }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\nAnswer: F(10) = "</span> + dp[n]);
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Sample Output</div>
+<pre class="output">Building DP table for F(10):
+
+dp[0] = 0  (base)
+dp[1] = 1  (base)
+dp[2] = dp[1] + dp[0] = 1 + 0 = 1
+dp[3] = dp[2] + dp[1] = 1 + 1 = 2
+dp[4] = dp[3] + dp[2] = 2 + 1 = 3
+dp[5] = dp[4] + dp[3] = 3 + 2 = 5
+dp[6] = dp[5] + dp[4] = 5 + 3 = 8
+dp[7] = dp[6] + dp[5] = 8 + 5 = 13
+dp[8] = dp[7] + dp[6] = 13 + 8 = 21
+dp[9] = dp[8] + dp[7] = 21 + 13 = 34
+dp[10] = dp[9] + dp[8] = 34 + 21 = 55
+
+Answer: F(10) = 55</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- DP Table Visualization -->
+<div class="diagram">
+  <div class="diagram-title">📊 DP Table for fib(10) — Filled Left to Right</div>
+  <svg viewBox="0 0 720 120" width="100%" style="max-width:720px;">
+    <defs>
+      <linearGradient id="cellGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(124,106,245,0.3)"/>
+        <stop offset="100%" style="stop-color:rgba(52,211,153,0.3)"/>
+      </linearGradient>
+    </defs>
+    <!-- Index row -->
+    <text x="10" y="22" fill="#5a5a80" font-size="11" font-family="monospace">Index:</text>
+    <!-- Cells -->
+    <g id="cells">
+      <!-- 0 -->
+      <rect x="70" y="8" width="58" height="50" rx="6" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1.5"/>
+      <text x="99" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=0</text>
+      <text x="99" y="47" text-anchor="middle" fill="#a78bfa" font-size="18" font-weight="800" font-family="monospace">0</text>
+      <!-- 1 -->
+      <rect x="134" y="8" width="58" height="50" rx="6" fill="rgba(124,106,245,0.15)" stroke="#7c6af5" stroke-width="1.5"/>
+      <text x="163" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=1</text>
+      <text x="163" y="47" text-anchor="middle" fill="#a78bfa" font-size="18" font-weight="800" font-family="monospace">1</text>
+      <!-- 2 -->
+      <rect x="198" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="227" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=2</text>
+      <text x="227" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">1</text>
+      <!-- 3 -->
+      <rect x="262" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="291" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=3</text>
+      <text x="291" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">2</text>
+      <!-- 4 -->
+      <rect x="326" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="355" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=4</text>
+      <text x="355" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">3</text>
+      <!-- 5 -->
+      <rect x="390" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="419" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=5</text>
+      <text x="419" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">5</text>
+      <!-- 6 -->
+      <rect x="454" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="483" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=6</text>
+      <text x="483" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">8</text>
+      <!-- 7 -->
+      <rect x="518" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="547" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=7</text>
+      <text x="547" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">13</text>
+      <!-- 8 -->
+      <rect x="582" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="611" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=8</text>
+      <text x="611" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">21</text>
+      <!-- 9 -->
+      <rect x="646" y="8" width="58" height="50" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+      <text x="675" y="26" text-anchor="middle" fill="#5a5a80" font-size="11" font-family="monospace">i=9</text>
+      <text x="675" y="47" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">34</text>
+    </g>
+    <!-- Arrow for direction -->
+    <text x="10" y="80" fill="#5a5a80" font-size="11">Fill direction:</text>
+    <line x1="100" y1="75" x2="660" y2="75" stroke="#4a4a80" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="350" y="70" text-anchor="middle" fill="#7c6af5" font-size="11">→→→ Left to Right (small to large) →→→</text>
+    <text x="10" y="100" fill="#7c6af5" font-size="11">Base:  dp[0]=0, dp[1]=1 (purple)</text>
+    <text x="290" y="100" fill="#34d399" font-size="11">Computed: dp[i] = dp[i-1] + dp[i-2] (green)</text>
+  </svg>
+</div>
+
+<!-- ─── APPROACH 4: SPACE OPTIMIZED ─── -->
+<h3>Approach 4: Space Optimized DP</h3>
+
+<p>Notice that to compute dp[i], we only need dp[i-1] and dp[i-2]. We don't need the entire array! So we can use just <strong>two variables</strong> instead.</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-lang">Java</span>
+    <span class="code-label">Approach 4 — Space Optimized (Best Interview Version)</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+<pre><span class="kw">public class</span> <span class="cls">FibonacciOptimized</span> {
+
+    <span class="kw">static long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0L</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1L</span>;
+
+        <span class="kw">long</span> prev2 = <span class="num">0</span>; <span class="cm">// represents dp[i-2]</span>
+        <span class="kw">long</span> prev1 = <span class="num">1</span>; <span class="cm">// represents dp[i-1]</span>
+        <span class="kw">long</span> curr  = <span class="num">0</span>;
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= n; i++) {
+            curr  = prev1 + prev2;  <span class="cm">// fib(i) = fib(i-1) + fib(i-2)</span>
+            prev2 = prev1;          <span class="cm">// shift window forward</span>
+            prev1 = curr;
+        }
+        <span class="kw">return</span> curr;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">15</span>; i++) {
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"F(%2d) = %d\n"</span>, i, <span class="fn">fib</span>(i));
+        }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\nF(70) = "</span> + <span class="fn">fib</span>(<span class="num">70</span>));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"F(90) = "</span> + <span class="fn">fib</span>(<span class="num">90</span>));
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Sample Output</div>
+<pre class="output">F( 0) = 0
+F( 1) = 1
+F( 2) = 1
+F( 3) = 2
+F( 4) = 3
+F( 5) = 5
+F( 6) = 8
+F( 7) = 13
+F( 8) = 21
+F( 9) = 34
+F(10) = 55
+F(11) = 89
+F(12) = 144
+F(13) = 233
+F(14) = 377
+F(15) = 610
+
+F(70) = 190392490709135
+F(90) = 2880067194370816120</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(1) ← Best!</span></div>
+</div>
+
+<!-- ─── COMPARISON TABLE ─── -->
+<h3>Approach Comparison Summary</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th><th>Time</th><th>Space</th><th>Recursion?</th><th>When to Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Brute Force Recursion</td>
+      <td class="red">O(2ⁿ)</td>
+      <td class="yellow">O(n)</td>
+      <td>✅ Yes</td>
+      <td>Understanding the problem</td>
+    </tr>
+    <tr>
+      <td>Memoization (Top-Down)</td>
+      <td class="green">O(n)</td>
+      <td class="yellow">O(n)</td>
+      <td>✅ Yes</td>
+      <td>Easy to implement from recursion</td>
+    </tr>
+    <tr>
+      <td>Tabulation (Bottom-Up)</td>
+      <td class="green">O(n)</td>
+      <td class="yellow">O(n)</td>
+      <td>❌ No</td>
+      <td>Cleaner code, avoids stack overflow</td>
+    </tr>
+    <tr>
+      <td>Space Optimized</td>
+      <td class="green">O(n)</td>
+      <td class="green">O(1)</td>
+      <td>❌ No</td>
+      <td>Best for interviews, production</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     OVERLAPPING SUBPROBLEMS
+════════════════════════════════════════════════ -->
+<h2 id="overlapping">4. Overlapping Subproblems — The First Pillar of DP</h2>
+
+<p>A problem has <strong>overlapping subproblems</strong> if it can be broken down into smaller subproblems which are <strong>reused multiple times</strong> during the computation.</p>
+
+<div class="callout purple">
+  <div class="callout-title">📌 Formal Definition</div>
+  <p>When the same subproblem is solved multiple times in a recursive solution, the problem is said to have <strong>overlapping subproblems</strong>.</p>
+  <p>DP is beneficial ONLY when a problem has this property. If every subproblem is unique (appears only once), DP provides no advantage over divide-and-conquer.</p>
+</div>
+
+<h4>Analogy: The Forgotten Calculator</h4>
+<p>Imagine asking your friend to calculate <code>15 × 27</code> ten times in a row (without writing it down). They do the full multiplication ten times. That's brute force. If they wrote the answer on a sticky note after the first calculation, they'd just read it 9 more times. That's memoization — storing overlapping results.</p>
+
+<h3>Example: Does Merge Sort have Overlapping Subproblems?</h3>
+<p>No! In Merge Sort, when you split an array into two halves, those halves are <em>always different</em> — the subproblems never repeat. That's why Merge Sort is Divide and Conquer, not DP.</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Algorithm</th><th>Overlapping Subproblems?</th><th>Uses DP?</th></tr></thead>
+  <tbody>
+    <tr><td>Fibonacci</td><td class="green">✅ Yes</td><td class="green">Yes</td></tr>
+    <tr><td>Merge Sort</td><td class="red">❌ No</td><td class="red">No (Divide & Conquer)</td></tr>
+    <tr><td>Binary Search</td><td class="red">❌ No</td><td class="red">No</td></tr>
+    <tr><td>Coin Change</td><td class="green">✅ Yes</td><td class="green">Yes</td></tr>
+    <tr><td>Knapsack Problem</td><td class="green">✅ Yes</td><td class="green">Yes</td></tr>
+    <tr><td>Matrix Multiplication</td><td class="green">✅ Yes</td><td class="green">Yes</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     OPTIMAL SUBSTRUCTURE
+════════════════════════════════════════════════ -->
+<h2 id="optimal">5. Optimal Substructure — The Second Pillar of DP</h2>
+
+<p>A problem has <strong>optimal substructure</strong> if the optimal solution to the problem can be constructed from <strong>optimal solutions of its subproblems</strong>.</p>
+
+<div class="callout tip">
+  <div class="callout-title">💡 Simple Explanation</div>
+  <p>If the best answer to a big problem can be built from the best answers of smaller pieces, the problem has optimal substructure.</p>
+</div>
+
+<h4>Real-World Analogy: Best Route</h4>
+<p>If the shortest path from <strong>City A to City C</strong> goes through City B, then:</p>
+<ul>
+  <li>The path from A to B must be the shortest path from A to B</li>
+  <li>The path from B to C must be the shortest path from B to C</li>
+</ul>
+<p>You can't have the "globally optimal" A→C path using a "suboptimal" A→B or B→C segment. This is optimal substructure!</p>
+
+<div class="diagram">
+  <div class="diagram-title">📊 Optimal Substructure — Shortest Path Example</div>
+  <svg viewBox="0 0 600 160" width="100%" style="max-width:600px;">
+    <!-- Cities -->
+    <circle cx="80" cy="80" r="30" fill="rgba(124,106,245,0.2)" stroke="#7c6af5" stroke-width="2"/>
+    <text x="80" y="85" text-anchor="middle" fill="#a78bfa" font-weight="700" font-size="16">A</text>
+    <circle cx="300" cy="80" r="30" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="300" y="85" text-anchor="middle" fill="#f59e0b" font-weight="700" font-size="16">B</text>
+    <circle cx="520" cy="80" r="30" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="2"/>
+    <text x="520" y="85" text-anchor="middle" fill="#34d399" font-weight="700" font-size="16">C</text>
+    <!-- Arrows -->
+    <line x1="110" y1="80" x2="270" y2="80" stroke="#7c6af5" stroke-width="2.5" marker-end="url(#arr)"/>
+    <line x1="330" y1="80" x2="490" y2="80" stroke="#34d399" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="190" y="68" text-anchor="middle" fill="#7c6af5" font-size="13" font-weight="700">Optimal A→B</text>
+    <text x="410" y="68" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Optimal B→C</text>
+    <!-- Bracket below -->
+    <line x1="80" y1="125" x2="520" y2="125" stroke="#a78bfa" stroke-width="1.5"/>
+    <line x1="80" y1="118" x2="80" y2="132" stroke="#a78bfa" stroke-width="1.5"/>
+    <line x1="520" y1="118" x2="520" y2="132" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="300" y="148" text-anchor="middle" fill="#a78bfa" font-size="13">= Optimal A→C (by Optimal Substructure)</text>
+  </svg>
+</div>
+
+<h3>Counter-Example: Problems WITHOUT Optimal Substructure</h3>
+
+<div class="callout danger">
+  <div class="callout-title">⚠️ Longest Path Problem</div>
+  <p>The <strong>Longest Simple Path</strong> in a graph does NOT have optimal substructure.</p>
+  <p>The longest path from A to C may go through B. But the longest path from A to B might pass through C — creating a cycle. The subproblems interfere with each other!</p>
+  <p>This is why we cannot use DP for the Longest Simple Path problem in a general graph.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>Optimal Substructure?</th></tr></thead>
+  <tbody>
+    <tr><td>Shortest Path (Dijkstra, DP on DAG)</td><td class="green">✅ Yes</td></tr>
+    <tr><td>Longest Simple Path (general graph)</td><td class="red">❌ No</td></tr>
+    <tr><td>0/1 Knapsack</td><td class="green">✅ Yes</td></tr>
+    <tr><td>Matrix Chain Multiplication</td><td class="green">✅ Yes</td></tr>
+    <tr><td>Edit Distance</td><td class="green">✅ Yes</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="highlight-box">
+  <h4>🏆 The Two Pillars of DP — Summary</h4>
+  <p>A problem can be solved with Dynamic Programming if and only if it has <strong>both</strong>:</p>
+  <ol>
+    <li><strong>Overlapping Subproblems</strong> — Same subproblems appear multiple times</li>
+    <li><strong>Optimal Substructure</strong> — Optimal solution built from optimal sub-solutions</li>
+  </ol>
+  <p>If both exist → Use DP. If only one or neither → Consider Divide & Conquer or Greedy.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     WHEN TO USE DP
+════════════════════════════════════════════════ -->
+<h2 id="when-dp">6. When Should You Use Dynamic Programming?</h2>
+
+<p>Use DP when you see these <strong>signals</strong> in a problem:</p>
+
+<div class="callout tip">
+  <div class="callout-title">✅ DP Recognition Checklist</div>
+  <ul class="checklist">
+    <li>The problem asks for a <strong>minimum</strong>, <strong>maximum</strong>, or <strong>count</strong></li>
+    <li>The problem asks "how many ways" or "is it possible"</li>
+    <li>The problem involves <strong>sequences, paths, or selections</strong> with constraints</li>
+    <li>The problem has a recursive structure where <strong>subproblems repeat</strong></li>
+    <li>Making a <strong>choice at each step</strong> that affects future choices</li>
+    <li>Keywords: "optimal", "maximum profit", "minimum cost", "number of ways", "longest", "shortest"</li>
+  </ul>
+</div>
+
+<h3>Keyword Signals That Scream "DP!"</h3>
+<div class="grid2">
+  <div class="mini-card">
+    <h4>🎯 Optimization Keywords</h4>
+    <ul>
+      <li>Maximum / Minimum</li>
+      <li>Largest / Smallest</li>
+      <li>Best / Optimal</li>
+      <li>Fewest / Most</li>
+      <li>Longest / Shortest</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>🔢 Counting Keywords</h4>
+    <ul>
+      <li>Number of ways</li>
+      <li>Count of paths</li>
+      <li>How many possibilities</li>
+      <li>In how many distinct ways</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>✅ Feasibility Keywords</h4>
+    <ul>
+      <li>Is it possible</li>
+      <li>Can we achieve</li>
+      <li>Does there exist</li>
+      <li>Can the sum be reached</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>🔄 Structure Keywords</h4>
+    <ul>
+      <li>Subsequence / Substring</li>
+      <li>Partition / Subset</li>
+      <li>Select / Include / Exclude</li>
+      <li>Stages / Decisions</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     WHEN NOT TO USE DP
+════════════════════════════════════════════════ -->
+<h2 id="when-not">7. When Should You NOT Use DP?</h2>
+
+<div class="callout danger">
+  <div class="callout-title">❌ Avoid DP When:</div>
+  <ul class="checklist">
+    <li class="no">Subproblems are completely <strong>independent</strong> (use Divide &amp; Conquer)</li>
+    <li class="no">A <strong>greedy</strong> approach gives the optimal answer (simpler &amp; faster)</li>
+    <li class="no">The problem has <strong>no repeated structure</strong> (just one call per subproblem)</li>
+    <li class="no">Problem requires exploring <strong>ALL solutions</strong> explicitly (use Backtracking)</li>
+    <li class="no">Subproblems are <strong>not self-similar</strong> (not reducible to smaller same-type problems)</li>
+  </ul>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem Type</th><th>Better Approach</th><th>Why not DP?</th></tr></thead>
+  <tbody>
+    <tr><td>Sorting an array</td><td>Merge Sort / Quick Sort</td><td>No overlapping subproblems</td></tr>
+    <tr><td>Finding MST (Kruskal)</td><td>Greedy</td><td>Greedy works optimally</td></tr>
+    <tr><td>Activity Selection</td><td>Greedy</td><td>Local optimal = global optimal</td></tr>
+    <tr><td>Binary Search</td><td>Divide &amp; Conquer</td><td>Subproblems are independent</td></tr>
+    <tr><td>Generate all permutations</td><td>Backtracking</td><td>Need to enumerate all, not just optimal</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     REAL WORLD APPLICATIONS
+════════════════════════════════════════════════ -->
+<h2 id="real-world">8. Real-World Applications of Dynamic Programming</h2>
+
+<p>DP isn't just for coding interviews — it powers systems used by billions of people every day:</p>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4>🗺️ Google Maps / Navigation</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Shortest path algorithms (Bellman-Ford, DP on DAG) find optimal routes considering traffic, distance, and time.</p>
+  </div>
+  <div class="mini-card">
+    <h4>🧬 Bioinformatics</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">DNA sequence alignment, protein folding, gene comparison — all use LCS and Edit Distance (DP).</p>
+  </div>
+  <div class="mini-card">
+    <h4>📝 Spell Checkers / Autocorrect</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Your phone's autocorrect uses Edit Distance (Levenshtein Distance) — a DP algorithm — to find the closest word.</p>
+  </div>
+  <div class="mini-card">
+    <h4>📦 Resource Allocation</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Knapsack DP is used in investment portfolio optimization, job scheduling, and cloud resource allocation.</p>
+  </div>
+  <div class="mini-card">
+    <h4>📈 Stock Trading Algorithms</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">High-frequency trading systems use DP to find optimal buy/sell strategies with constraints.</p>
+  </div>
+  <div class="mini-card">
+    <h4>🎮 Game AI</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Chess engines, Go AI (AlphaGo), and puzzle solvers use DP with minimax to determine optimal moves.</p>
+  </div>
+  <div class="mini-card">
+    <h4>📡 Data Compression</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Huffman coding and LZW compression use DP-like optimal substructure to minimize encoded data size.</p>
+  </div>
+  <div class="mini-card">
+    <h4>🛒 E-Commerce Recommendations</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Amazon/Netflix recommendation systems use DP in collaborative filtering and sequence modeling.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     STATE DEFINITION BASICS
+════════════════════════════════════════════════ -->
+<h2 id="state-def">9. State Definition — The Heart of DP</h2>
+
+<p>The most important skill in DP is defining the <strong>"state"</strong>. A state tells you: <em>What information do I need to know to solve this sub-problem?</em></p>
+
+<div class="callout info">
+  <div class="callout-title">📌 What is a DP State?</div>
+  <p>A <strong>DP state</strong> is a set of parameters that uniquely describes a sub-problem. When you define dp[i], dp[i][j], or dp[i][j][k], you're defining the state.</p>
+  <p><strong>dp[i]</strong> means: <em>"the answer to the problem when we are at position/index i"</em></p>
+</div>
+
+<h3>Examples of State Definitions</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>Problem</th><th>State</th><th>Meaning of dp[state]</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fibonacci</td>
+      <td><code>dp[n]</code></td>
+      <td>The nth Fibonacci number</td>
+    </tr>
+    <tr>
+      <td>Climbing Stairs</td>
+      <td><code>dp[n]</code></td>
+      <td>Number of ways to reach step n</td>
+    </tr>
+    <tr>
+      <td>Coin Change</td>
+      <td><code>dp[amount]</code></td>
+      <td>Min coins needed to make 'amount'</td>
+    </tr>
+    <tr>
+      <td>Knapsack</td>
+      <td><code>dp[i][w]</code></td>
+      <td>Max value using first i items, capacity w</td>
+    </tr>
+    <tr>
+      <td>LCS</td>
+      <td><code>dp[i][j]</code></td>
+      <td>LCS length of first i chars of s1 and j chars of s2</td>
+    </tr>
+    <tr>
+      <td>Edit Distance</td>
+      <td><code>dp[i][j]</code></td>
+      <td>Min operations to convert s1[0..i] to s2[0..j]</td>
+    </tr>
+    <tr>
+      <td>Stock Buy/Sell</td>
+      <td><code>dp[day][holding]</code></td>
+      <td>Max profit on 'day', 'holding'=1 if holding stock</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>State Transition — Moving Between States</h3>
+
+<p>Once you define the state, you define how to move from one state to another. This is called the <strong>recurrence relation</strong> or <strong>state transition</strong>.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Pattern</span><span class="code-label">Generic State Transition Template</span></div>
+<pre><span class="cm">// Pattern 1: 1D DP</span>
+dp[i] = f(dp[i-1], dp[i-2], ...) <span class="cm">// depends on previous states</span>
+
+<span class="cm">// Pattern 2: 2D DP</span>
+dp[i][j] = f(dp[i-1][j], dp[i][j-1], dp[i-1][j-1], ...)
+
+<span class="cm">// Pattern 3: Choice DP (take or skip)</span>
+dp[i] = max(
+    dp[i-1],        <span class="cm">// SKIP item i</span>
+    value[i] + dp[i-k] <span class="cm">// TAKE item i</span>
+)
+
+<span class="cm">// Pattern 4: Unbounded (can use same item again)</span>
+dp[amount] = min over all coins c:
+    1 + dp[amount - c]</pre>
+</div>
+
+<h3>Step-by-Step: How to Define a DP State</h3>
+<div class="steps">
+  <div class="step"><div class="step-text"><strong>Understand the problem:</strong> What exactly is being asked? Minimum? Maximum? Count? Boolean?</div></div>
+  <div class="step"><div class="step-text"><strong>Identify what changes:</strong> What parameters change as you go through the input? (Index? Remaining capacity? Current sum?)</div></div>
+  <div class="step"><div class="step-text"><strong>Define dp[state]:</strong> What does dp[state] <em>mean</em>? Write it in plain English first, then formalize it.</div></div>
+  <div class="step"><div class="step-text"><strong>Write the recurrence:</strong> How can dp[state] be computed from previously computed states?</div></div>
+  <div class="step"><div class="step-text"><strong>Identify base cases:</strong> What are the smallest inputs whose answers you know directly?</div></div>
+  <div class="step"><div class="step-text"><strong>Code it up:</strong> Use either memoization (top-down) or tabulation (bottom-up).</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     WHY COMPANIES ASK DP
+════════════════════════════════════════════════ -->
+<h2 id="why-companies">10. Why Do Companies Ask DP in Interviews?</h2>
+
+<p>DP is the #1 most asked topic in technical interviews at Google, Amazon, Microsoft, Meta, Adobe, and most product-based companies. Why?</p>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4>🧠 Tests Problem-Solving Ability</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">DP requires you to think about a problem from multiple angles and break it down systematically — skills that matter in real engineering.</p>
+  </div>
+  <div class="mini-card">
+    <h4>📊 Tests Optimization Thinking</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Companies want engineers who think about efficiency. DP shows you can go from O(2ⁿ) to O(n) — that's the difference between shipping and crashing.</p>
+  </div>
+  <div class="mini-card">
+    <h4>🔍 Difficult to "Fake"</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">DP can't be memorized without understanding. You need to genuinely understand recurrence, state, and transitions to solve new DP problems.</p>
+  </div>
+  <div class="mini-card">
+    <h4>🏆 Differentiator</h4>
+    <p style="font-size:0.8rem;color:var(--text-2);">Most candidates struggle with DP. Knowing it well puts you in the top 10% of interviewees immediately.</p>
+  </div>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">📊 DP in Interview Statistics</div>
+  <ul>
+    <li><strong>Google:</strong> ~25-30% of coding rounds involve DP</li>
+    <li><strong>Amazon:</strong> DP appears in almost every SDE-2+ interview loop</li>
+    <li><strong>Microsoft:</strong> DP is a frequent topic in online assessments and interviews</li>
+    <li><strong>Meta/Facebook:</strong> DP on arrays and strings is standard</li>
+    <li><strong>LeetCode:</strong> DP is the largest problem category with 500+ problems</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     INTERVIEW TIPS
+════════════════════════════════════════════════ -->
+<h2 id="interview-tips">11. Interview Tips — DP Edition</h2>
+
+<div class="callout tip">
+  <div class="callout-title">🎯 Interviewer's Expected Thought Process</div>
+  <ol>
+    <li><strong>Identify</strong> if the problem can be broken into sub-problems</li>
+    <li><strong>Check</strong> for overlapping subproblems (draw a small recursive tree)</li>
+    <li><strong>Define</strong> the DP state — say it out loud in plain English</li>
+    <li><strong>Write</strong> the recurrence relation (transition equation)</li>
+    <li><strong>Code</strong> a recursive + memoization solution first (easier to reason about)</li>
+    <li><strong>Convert</strong> to tabulation if asked</li>
+    <li><strong>Optimize</strong> space if possible</li>
+    <li><strong>Test</strong> with edge cases</li>
+  </ol>
+</div>
+
+<div class="collapsible" id="c1">
+  <div class="collapsible-header" onclick="toggleCollapse('c1')">
+    <h4>🚨 Common Mistakes Beginners Make in DP</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li class="no">Not defining the state clearly before coding</li>
+      <li class="no">Confusing memoization and tabulation (they're equivalent but different in implementation)</li>
+      <li class="no">Forgetting base cases — the code will loop forever or return wrong values</li>
+      <li class="no">Using wrong array size (off-by-one errors are very common)</li>
+      <li class="no">Trying to optimize space before getting the solution correct first</li>
+      <li class="no">Not handling negative numbers or zero in base cases</li>
+      <li class="no">Assuming DP always solves the problem — checking the two pillars first is essential</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c2">
+  <div class="collapsible-header" onclick="toggleCollapse('c2')">
+    <h4>💬 How to Communicate DP Solutions in an Interview</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <div class="steps">
+      <div class="step"><div class="step-text">Say: <strong>"I notice this problem has overlapping subproblems because..."</strong> — Show you identified DP is applicable</div></div>
+      <div class="step"><div class="step-text">Say: <strong>"Let me define my DP state: dp[i] represents..."</strong> — Define in plain English first</div></div>
+      <div class="step"><div class="step-text">Say: <strong>"My recurrence is: dp[i] = ..."</strong> — Write the transition clearly</div></div>
+      <div class="step"><div class="step-text">Say: <strong>"My base cases are..."</strong> — Always mention them explicitly</div></div>
+      <div class="step"><div class="step-text">Say: <strong>"Time complexity is O(n) because we compute each state once..."</strong> — Always analyze complexity</div></div>
+      <div class="step"><div class="step-text">Say: <strong>"We can optimize space from O(n) to O(1) by..."</strong> — Shows advanced thinking</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="collapsible" id="c3">
+  <div class="collapsible-header" onclick="toggleCollapse('c3')">
+    <h4>🧪 Edge Cases to Always Test</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>n = 0 (empty input)</li>
+      <li>n = 1 (single element)</li>
+      <li>All elements are the same</li>
+      <li>Negative numbers (if applicable)</li>
+      <li>Very large inputs (check for int overflow — use long)</li>
+      <li>Impossible cases (e.g., can't make change for amount = 3 with coins = [2])</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c4">
+  <div class="collapsible-header" onclick="toggleCollapse('c4')">
+    <h4>🔁 Follow-Up Questions Interviewers Ask</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>"Can you reduce the space complexity?"</li>
+      <li>"Can you print the actual solution (not just the value)?" (path reconstruction)</li>
+      <li>"What if the input could be negative?"</li>
+      <li>"Can you make it work for very large n (up to 10⁹)?" (Matrix Exponentiation)</li>
+      <li>"What's the difference between memoization and tabulation? When do you prefer one over the other?"</li>
+      <li>"Can you convert this bottom-up DP into a top-down one?"</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     GLOSSARY
+════════════════════════════════════════════════ -->
+<h2 id="glossary">12. DP Glossary — Key Terms You Must Know</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>Dynamic Programming (DP)</td><td>Optimization technique using memoization to avoid recomputing overlapping subproblems</td></tr>
+    <tr><td>State</td><td>A set of parameters that uniquely identify a subproblem (e.g., dp[i], dp[i][j])</td></tr>
+    <tr><td>Transition / Recurrence</td><td>The rule defining how to compute dp[state] from previous states</td></tr>
+    <tr><td>Base Case</td><td>Smallest subproblem(s) whose answer is known without further computation</td></tr>
+    <tr><td>Memoization</td><td>Top-Down DP: recursion + caching previously computed results</td></tr>
+    <tr><td>Tabulation</td><td>Bottom-Up DP: iteratively filling a table from base cases upward</td></tr>
+    <tr><td>Overlapping Subproblems</td><td>When the same subproblem appears multiple times in the recursive breakdown</td></tr>
+    <tr><td>Optimal Substructure</td><td>When optimal solution to a problem is composed of optimal solutions to subproblems</td></tr>
+    <tr><td>Space Optimization</td><td>Reducing memory from O(n) to O(1) by keeping only necessary previous states</td></tr>
+    <tr><td>DP Table</td><td>An array (1D, 2D, etc.) that stores computed subproblem solutions</td></tr>
+    <tr><td>Rolling Array</td><td>Using a fixed-size array (e.g., size 2) instead of the full DP array</td></tr>
+    <tr><td>State Space</td><td>All possible states (combinations of parameters) in a DP problem</td></tr>
+    <tr><td>Top-Down</td><td>Solving DP by starting at the target and recursing down to base cases</td></tr>
+    <tr><td>Bottom-Up</td><td>Solving DP by starting at base cases and building up to the target</td></tr>
+    <tr><td>Knapsack</td><td>Classic DP problem class: select items with constraints to maximize value</td></tr>
+    <tr><td>LCS</td><td>Longest Common Subsequence — classic 2D DP string problem</td></tr>
+    <tr><td>LIS</td><td>Longest Increasing Subsequence — classic 1D DP problem</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION SUMMARY
+════════════════════════════════════════════════ -->
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 1 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>DP = Smart Recursion + Caching. Avoid recomputing the same subproblem twice.</li>
+    <li>The two pillars: <strong>Overlapping Subproblems</strong> + <strong>Optimal Substructure</strong></li>
+    <li>4 approaches: Brute Force → Memoization (Top-Down) → Tabulation (Bottom-Up) → Space Optimized</li>
+    <li>A DP state defines what information you need to uniquely identify a subproblem</li>
+    <li>The recurrence relation tells you how to move between states</li>
+    <li>DP is used in navigation, bioinformatics, autocorrect, trading, and game AI</li>
+    <li>In interviews: define state → write recurrence → code → analyze complexity → optimize</li>
+  </ul>
+</div>
+
+<!-- SECTION FOOTER -->
+<div class="section-footer">
+  <div class="sfooter-nav">
+    <a href="index.html" class="sfooter-btn">← Home</a>
+  </div>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section2.html" class="sfooter-btn primary">Section 2: Recursion Foundation →</a>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /layout -->
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ── Mobile Nav ──
+function toggleMob() {
+  document.getElementById('mobNav').classList.toggle('open');
+}
+
+// ── Collapsible ──
+function toggleCollapse(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── Copy Code ──
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.style.color = '#34d399';
+    setTimeout(() => { btn.textContent = 'Copy'; btn.style.color = ''; }, 2000);
+  });
+}
+
+// ── TOC Highlight ──
+const tocItems = document.querySelectorAll('.toc-item');
+const sections = document.querySelectorAll('[id]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocItems.forEach(t => t.classList.remove('active'));
+      const link = document.querySelector(`.toc-item[href="#${entry.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-60px 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+
+// ── Scroll to Top ──
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+});
+
+// ── Mark Done ──
+function markDone() {
+  let completed = JSON.parse(localStorage.getItem('dp_completed') || '[]');
+  if (!completed.includes(1)) {
+    completed.push(1);
+    localStorage.setItem('dp_completed', JSON.stringify(completed));
+  }
+  const btn = document.getElementById('markDoneBtn');
+  btn.textContent = '✅ Section Complete!';
+  btn.classList.add('done');
+}
+// Check if already done
+(function() {
+  const completed = JSON.parse(localStorage.getItem('dp_completed') || '[]');
+  if (completed.includes(1)) {
+    const btn = document.getElementById('markDoneBtn');
+    if (btn) { btn.textContent = '✅ Section Complete!'; btn.classList.add('done'); }
+  }
+})();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

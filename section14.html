@@ -1,0 +1,1192 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 14 — Stock Market DP | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(248,113,113,0.07),rgba(245,158,11,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(248,113,113,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent5);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* state machine diagram */
+.state-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:2rem;}
+.state-box h3{font-size:1rem;font-weight:800;color:var(--accent5);margin-bottom:0.75rem;}
+.state-box p{font-size:0.87rem;color:var(--text-2);line-height:1.75;margin-bottom:0.6rem;}
+.state-box strong{color:var(--text-1);}
+.state-box code{background:rgba(248,113,113,0.1);color:var(--accent5);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.85em;}
+.states-row{display:flex;flex-wrap:wrap;gap:0.75rem;margin:0.75rem 0;}
+.state-card{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.85rem 1rem;flex:1;min-width:180px;}
+.state-card h4{font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;}
+.state-card.hold h4{color:var(--accent5);}
+.state-card.rest h4{color:var(--accent3);}
+.state-card.cool h4{color:var(--accent4);}
+.state-card p{font-size:0.77rem;color:var(--text-2);margin:0;line-height:1.55;}
+/* prob card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(248,113,113,0.05),rgba(245,158,11,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(248,113,113,0.1);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);}
+.badge-rec{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(248,113,113,0.12);border-color:var(--accent5);color:var(--accent5);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent5);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent5);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent5);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(248,113,113,0.1);color:var(--accent5);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(248,113,113,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(248,113,113,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(248,113,113,0.1);color:var(--accent5);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+/* state diagram SVG */
+.state-diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin:0.75rem 0;overflow-x:auto;text-align:center;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.state-diagram::-webkit-scrollbar{height:4px;}
+.state-diagram::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent5);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(248,113,113,0.1);color:var(--accent5);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(248,113,113,0.07),rgba(245,158,11,0.04));border:1px solid rgba(248,113,113,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent5);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}.states-row{flex-direction:column;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 14</span><span>›</span><span>Stock Market DP</span></div></div>
+  <div class="nav-right">
+    <a href="section13.html" class="nav-pill">← Section 13</a>
+    <a href="section15.html" class="nav-pill primary">Section 15 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section13.html">← Section 13: Grid DP</a>
+  <a href="section15.html">Section 15: LIS Pattern →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Problems</div>
+  <a class="toc-item" href="#concept">State Machine Concept</a>
+  <a class="toc-item" href="#p1">1. Stock I — One Transaction</a>
+  <a class="toc-item" href="#p2">2. Stock II — Unlimited Transactions</a>
+  <a class="toc-item" href="#p3">3. Stock III — At Most 2</a>
+  <a class="toc-item" href="#p4">4. Stock IV — At Most k</a>
+  <a class="toc-item" href="#p5">5. Stock with Cooldown</a>
+  <a class="toc-item" href="#p6">6. Stock with Transaction Fee</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section13.html">13 · Grid DP</a>
+  <a class="toc-item active" href="section14.html">14 · Stock Market DP</a>
+  <a class="toc-item" href="section15.html">15 · LIS Pattern</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 14 of 24 · State Machine DP · 6 Problems · 5 Approaches Each</div>
+  <h1>Stock Market Dynamic Programming</h1>
+  <p>All six stock problems share one DP framework: a <strong>State Machine</strong> with two states — <em>holding a stock</em> and <em>not holding a stock</em>. What changes across problems is the constraint (one transaction, unlimited, at most k, cooldown, fee). Master the state machine once, and all six problems unlock.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 6 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">⚙️ State machine DP</div>
+    <div class="hero-chip">🎯 Google/Amazon favourite</div>
+  </div>
+</div>
+
+<!-- State Machine Concept -->
+<div class="state-box" id="concept">
+  <h3>⚙️ The Universal Stock State Machine</h3>
+  <p>Every stock problem can be modelled as a state machine where at any given day you are in one of these states:</p>
+  <div class="states-row">
+    <div class="state-card rest">
+      <h4>🟢 State 0: NOT Holding</h4>
+      <p>You do not currently own a stock. You can either <strong>rest</strong> (do nothing) or <strong>buy</strong> today's stock (transition to State 1).</p>
+    </div>
+    <div class="state-card hold">
+      <h4>🔴 State 1: HOLDING</h4>
+      <p>You currently own a stock. You can either <strong>rest</strong> (keep holding) or <strong>sell</strong> today (transition to State 0).</p>
+    </div>
+    <div class="state-card cool">
+      <h4>🟡 State 2: COOLDOWN (variant)</h4>
+      <p>For the cooldown problem only: after selling, you must wait one day before buying again.</p>
+    </div>
+  </div>
+
+  <div class="state-diagram">
+    <svg viewBox="0 0 680 200" width="100%" style="max-width:680px;">
+      <defs>
+        <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#34d399"/></marker>
+        <marker id="b" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f87171"/></marker>
+        <marker id="c" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b"/></marker>
+      </defs>
+      <!-- State 0: Not Holding -->
+      <circle cx="160" cy="100" r="60" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="2"/>
+      <text x="160" y="90" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">State 0</text>
+      <text x="160" y="108" text-anchor="middle" fill="#34d399" font-size="11">NOT Holding</text>
+      <text x="160" y="124" text-anchor="middle" fill="#5a5a80" font-size="10">dp[i][0]</text>
+      <!-- Self-loop State 0 -->
+      <path d="M130,45 Q80,10 110,48" fill="none" stroke="#34d399" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="3"/>
+      <text x="88" y="22" fill="#34d399" font-size="10">rest</text>
+      <!-- State 1: Holding -->
+      <circle cx="520" cy="100" r="60" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-width="2"/>
+      <text x="520" y="90" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">State 1</text>
+      <text x="520" y="108" text-anchor="middle" fill="#f87171" font-size="11">HOLDING</text>
+      <text x="520" y="124" text-anchor="middle" fill="#5a5a80" font-size="10">dp[i][1]</text>
+      <!-- Self-loop State 1 -->
+      <path d="M550,45 Q600,10 570,48" fill="none" stroke="#f87171" stroke-width="1.5" marker-end="url(#b)" stroke-dasharray="3"/>
+      <text x="575" y="22" fill="#f87171" font-size="10">rest</text>
+      <!-- 0→1: BUY -->
+      <path d="M218,80 Q340,30 462,80" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#a)"/>
+      <text x="340" y="38" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">BUY: −prices[i]</text>
+      <!-- 1→0: SELL -->
+      <path d="M462,120 Q340,170 218,120" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#b)"/>
+      <text x="340" y="165" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700">SELL: +prices[i]</text>
+      <!-- Recurrences -->
+      <rect x="10" y="165" width="660" height="30" rx="6" fill="rgba(30,30,53,0.6)" stroke="var(--border)" stroke-width="1"/>
+      <text x="340" y="186" text-anchor="middle" fill="#a0a0c0" font-size="11">dp[i][0] = max(dp[i-1][0],  dp[i-1][1]+prices[i])  &nbsp;|&nbsp;  dp[i][1] = max(dp[i-1][1],  dp[i-1][0]−prices[i])</text>
+    </svg>
+  </div>
+  <p>The key insight: <strong>dp[i][0]</strong> = max profit on day i while NOT holding a stock. <strong>dp[i][1]</strong> = max profit on day i while HOLDING a stock (so it's typically negative initially). The final answer is always <code>dp[n-1][0]</code> — you never want to hold at the end.</p>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 14 — Key Takeaways</h4>
+  <ul>
+    <li>All stock problems use a 2-state machine: holding (State 1) and not-holding (State 0)</li>
+    <li>State 0: max(rest, sell) = max(dp[i-1][0], dp[i-1][1]+price). State 1: max(rest, buy) = max(dp[i-1][1], dp[i-1][0]-price)</li>
+    <li>Stock I: only 1 buy allowed → State 1 always buys fresh: dp[i][1] = max(dp[i-1][1], -prices[i])</li>
+    <li>Stock II: unlimited → standard state machine. Greedy (sum positive diffs) also works O(n) O(1)</li>
+    <li>Stock III (2 tx): 4 variables — buy1, sell1, buy2, sell2. Process in one pass!</li>
+    <li>Stock IV (k tx): dp[k][2] table. When k >= n/2, it becomes unlimited (Stock II)</li>
+    <li>Cooldown: 3rd state (cooldown). After sell → must wait. Sell→cooldown→rest→buy</li>
+    <li>Transaction Fee: subtract fee on sell: dp[i][0] = max(dp[i-1][0], dp[i-1][1]+price-fee)</li>
+    <li>Final answer is always dp[n-1][0] — you never benefit from holding on the last day</li>
+    <li>Space optimization: all stock problems reduce from O(n) to O(1) since each day only uses previous day</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section13.html" class="sfooter-btn">← Section 13: Grid DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section15.html" class="sfooter-btn primary">Section 15: LIS →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(14)){d.push(14);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(14)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. STOCK I — ONE TRANSACTION
+// ══════════════════════════════════════
+{id:'p1',title:'Best Time to Buy and Sell Stock I',lc:'LeetCode #121',
+ desc:'You can complete at most ONE transaction (buy once, sell once). Find the maximum profit. You must buy before you sell.',
+ state:'dp[i][0]=max profit on day i NOT holding. dp[i][1]=max profit on day i HOLDING',
+ rec:'dp[i][0]=max(dp[i-1][0], dp[i-1][1]+prices[i]).  dp[i][1]=max(dp[i-1][1], -prices[i])  ← can only buy fresh (no previous profit)',
+ base:'dp[0][0]=0  (no stock, no profit). dp[0][1]=-prices[0]  (bought on day 0)',
+ extra:`<div class="ibox key"><p><strong>The "one transaction" constraint in the state machine:</strong><br>
+When buying, we use <code>-prices[i]</code> (not <code>dp[i-1][0]-prices[i]</code>). This means we ALWAYS buy fresh — we cannot add a previous sale's profit to our buy. This enforces the one-transaction limit.</p>
+<p>Alternatively: <strong>track minimum price seen so far</strong>. Answer = max(prices[i] - minSoFar). O(n) time, O(1) space — even simpler.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(n²)',space:'O(1)',
+   code:`public class StockIBrute {
+    static int maxProfit(int[] prices) {
+        int maxProfit=0;
+        for (int i=0;i<prices.length;i++)
+            for (int j=i+1;j<prices.length;j++)
+                maxProfit=Math.max(maxProfit, prices[j]-prices[i]);
+        return maxProfit;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 5
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));   // 0
+        System.out.println(maxProfit(new int[]{1,2}));           // 1
+    }
+}`,out:`5
+0
+1`},
+  {label:'Greedy O(n) O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class StockIGreedy {
+    // Track min price so far; profit = today's price - min
+    static int maxProfit(int[] prices) {
+        int minPrice=Integer.MAX_VALUE, maxProfit=0;
+        for (int price:prices) {
+            minPrice=Math.min(minPrice, price);       // update min
+            maxProfit=Math.max(maxProfit, price-minPrice); // update profit
+        }
+        return maxProfit;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 5 (buy@1,sell@6)
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));   // 0 (prices always fall)
+        System.out.println(maxProfit(new int[]{2,4,1}));        // 2
+    }
+}`,out:`5
+0
+2`},
+  {label:'State Machine DP',time:'O(n)',space:'O(n)',
+   code:`public class StockIDP {
+    static int maxProfit(int[] prices) {
+        int n=prices.length;
+        int[][] dp=new int[n][2];
+        dp[0][0]=0;           // day 0, not holding: 0 profit
+        dp[0][1]=-prices[0];  // day 0, holding: paid prices[0]
+        for (int i=1;i<n;i++) {
+            dp[i][0]=Math.max(dp[i-1][0], dp[i-1][1]+prices[i]); // rest or sell
+            dp[i][1]=Math.max(dp[i-1][1], -prices[i]); // rest or buy FRESH (not dp[i-1][0]-prices[i]!)
+        }
+        return dp[n-1][0]; // never hold at end
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 5
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));   // 0
+        System.out.println(maxProfit(new int[]{1}));             // 0
+    }
+}`,out:`5
+0
+0`},
+  {label:'Space O(1) DP',time:'O(n)',space:'O(1)',
+   code:`public class StockIDPOpt {
+    static int maxProfit(int[] prices) {
+        int hold=-prices[0]; // max profit while HOLDING
+        int rest=0;          // max profit while NOT holding
+        for (int i=1;i<prices.length;i++) {
+            rest=Math.max(rest, hold+prices[i]); // rest or sell
+            hold=Math.max(hold, -prices[i]);      // rest or buy fresh
+        }
+        return rest;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 5
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));   // 0
+        System.out.println(maxProfit(new int[]{2,1,2,1,0,1,2}));// 2
+    }
+}`,out:`5
+0
+2`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION: Stock I ═══
+// Two approaches shown: greedy (simpler) + state machine (generalizable)
+public class StockIInterview {
+    // Approach 1: Greedy — track min price
+    static int greedy(int[] prices) {
+        int minPrice=prices[0], profit=0;
+        for (int p:prices) {
+            minPrice=Math.min(minPrice,p);
+            profit=Math.max(profit,p-minPrice);
+        }
+        return profit;
+    }
+    // Approach 2: State machine (same pattern as Stock II,III,IV)
+    static int stateMachine(int[] prices) {
+        int hold=-prices[0], rest=0;
+        for (int i=1;i<prices.length;i++) {
+            rest=Math.max(rest,hold+prices[i]);
+            hold=Math.max(hold,-prices[i]); // buy fresh only
+        }
+        return rest;
+    }
+    public static void main(String[] args) {
+        int[] p={7,1,5,3,6,4};
+        System.out.println("Greedy: "+greedy(p));        // 5
+        System.out.println("State Machine: "+stateMachine(p)); // 5
+        p=new int[]{7,6,4,3,1};
+        System.out.println("Greedy: "+greedy(p));        // 0
+        System.out.println("State Machine: "+stateMachine(p)); // 0
+    }
+}`,out:`Greedy: 5
+State Machine: 5
+Greedy: 0
+State Machine: 0`},
+ ],
+ mistakes:['Using dp[i-1][0]-prices[i] for buying in Stock I — that allows re-using profit from a previous sale (multiple transactions)','Not handling n==1 edge case: with one price, profit is always 0'],
+ tips:['In interviews, always present BOTH the greedy O(1) solution AND mention the state machine pattern for generalization','The greedy "minSoFar" approach is the most intuitive — start with this, then show the state machine']
+},
+
+// ══════════════════════════════════════
+// 2. STOCK II — UNLIMITED TRANSACTIONS
+// ══════════════════════════════════════
+{id:'p2',title:'Best Time to Buy and Sell Stock II',lc:'LeetCode #122',
+ desc:'You can complete as many transactions as you like (buy and sell on any day). You cannot hold more than one stock at a time. Find the maximum profit.',
+ state:'dp[i][0]=max profit day i not holding. dp[i][1]=max profit day i holding',
+ rec:'dp[i][0]=max(dp[i-1][0], dp[i-1][1]+prices[i]).  dp[i][1]=max(dp[i-1][1], dp[i-1][0]-prices[i])  ← can add previous profit!',
+ base:'dp[0][0]=0. dp[0][1]=-prices[0]',
+ extra:`<div class="ibox key"><p><strong>Stock II vs Stock I — ONE change:</strong><br>
+When buying: Stock I uses <code>-prices[i]</code> (fresh buy). Stock II uses <code>dp[i-1][0]-prices[i]</code> (add profit from previous sale). This one change enables unlimited transactions.</p>
+<p><strong>Greedy insight:</strong> Collect every upward "valley to peak" movement. If tomorrow is higher than today, buy today and sell tomorrow. Sum all positive differences.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class StockIIBrute {
+    static int maxProfit(int[] prices, int day, boolean holding) {
+        if (day==prices.length) return 0;
+        int doNothing=maxProfit(prices,day+1,holding);
+        int doAction=0;
+        if (holding)
+            doAction=prices[day]+maxProfit(prices,day+1,false); // sell
+        else
+            doAction=-prices[day]+maxProfit(prices,day+1,true); // buy
+        return Math.max(doNothing,doAction);
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4},0,false)); // 7
+        System.out.println(maxProfit(new int[]{1,2,3,4,5},0,false));    // 4
+    }
+}`,out:`7
+4`},
+  {label:'Greedy O(n) O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class StockIIGreedy {
+    // Collect every upward movement: buy today, sell tomorrow
+    static int maxProfit(int[] prices) {
+        int profit=0;
+        for (int i=1;i<prices.length;i++)
+            if (prices[i]>prices[i-1])
+                profit+=prices[i]-prices[i-1]; // take every gain
+        return profit;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 7 (1→5 + 3→6)
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));    // 4 (just hold 1→5)
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));    // 0 (never profitable)
+    }
+}`,out:`7
+4
+0`},
+  {label:'State Machine DP',time:'O(n)',space:'O(n)',
+   code:`public class StockIIDP {
+    static int maxProfit(int[] prices) {
+        int n=prices.length;
+        int[][] dp=new int[n][2];
+        dp[0][0]=0; dp[0][1]=-prices[0];
+        for (int i=1;i<n;i++) {
+            dp[i][0]=Math.max(dp[i-1][0], dp[i-1][1]+prices[i]);
+            // Key difference from Stock I: dp[i-1][0]-prices[i] (add prev profit)
+            dp[i][1]=Math.max(dp[i-1][1], dp[i-1][0]-prices[i]);
+        }
+        return dp[n-1][0];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 7
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));    // 4
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));    // 0
+    }
+}`,out:`7
+4
+0`},
+  {label:'Space O(1) DP',time:'O(n)',space:'O(1)',
+   code:`public class StockIIDPOpt {
+    static int maxProfit(int[] prices) {
+        int hold=-prices[0], rest=0;
+        for (int i=1;i<prices.length;i++) {
+            int newRest=Math.max(rest, hold+prices[i]);
+            int newHold=Math.max(hold, rest-prices[i]); // rest (prev) - price
+            rest=newRest; hold=newHold;
+        }
+        return rest;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{7,1,5,3,6,4})); // 7
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));    // 4
+        System.out.println(maxProfit(new int[]{1}));             // 0
+    }
+}`,out:`7
+4
+0`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION: Stock II ═══
+public class StockIIInterview {
+    static int maxProfit(int[] prices) {
+        // State machine: hold = holding, rest = not holding
+        int hold=-prices[0], rest=0;
+        for (int i=1;i<prices.length;i++) {
+            // Must use temp to avoid using updated values in same step
+            int prevRest=rest;
+            rest=Math.max(rest, hold+prices[i]);   // sell today
+            hold=Math.max(hold, prevRest-prices[i]); // buy today
+        }
+        return rest;
+    }
+    // Greedy alternative — even simpler
+    static int greedy(int[] prices) {
+        int profit=0;
+        for (int i=1;i<prices.length;i++)
+            profit+=Math.max(0, prices[i]-prices[i-1]);
+        return profit;
+    }
+    public static void main(String[] args) {
+        int[] p={7,1,5,3,6,4};
+        System.out.println(maxProfit(p)+" / "+greedy(p)); // 7 / 7
+        p=new int[]{1,2,3,4,5};
+        System.out.println(maxProfit(p)+" / "+greedy(p)); // 4 / 4
+    }
+}`,out:`7 / 7
+4 / 4`},
+ ],
+ mistakes:['Not using a temp variable for prevRest — if you update rest first, hold sees the new rest value (same day!)','Stock II greedy works but Stock III onwards does NOT — must use DP'],
+ tips:['Always store prevRest before updating in the O(1) version — a very common bug','Greedy works here because unlimited transactions means every "uphill" segment is worth taking']
+},
+
+// ══════════════════════════════════════
+// 3. STOCK III — AT MOST 2 TRANSACTIONS
+// ══════════════════════════════════════
+{id:'p3',title:'Best Time to Buy and Sell Stock III',lc:'LeetCode #123',
+ desc:'You can complete at most TWO transactions. You cannot engage in multiple transactions simultaneously (must sell before buying again). Find maximum profit.',
+ state:'4 variables: buy1, sell1, buy2, sell2 — tracks best state for each stage',
+ rec:'buy1=max(buy1,-price). sell1=max(sell1,buy1+price). buy2=max(buy2,sell1-price). sell2=max(sell2,buy2+price)',
+ base:'buy1=buy2=-∞. sell1=sell2=0 (no profit yet)',
+ extra:`<div class="ibox key"><p><strong>4 states for 2 transactions:</strong></p>
+<ul>
+<li><code>buy1</code>: best profit after first BUY (negative, paid money)</li>
+<li><code>sell1</code>: best profit after first SELL</li>
+<li><code>buy2</code>: best profit after second BUY (uses sell1 profits)</li>
+<li><code>sell2</code>: best profit after second SELL ← this is the answer</li>
+</ul>
+<p style="margin-top:0.4rem;">Process all 4 states in ONE pass through prices. This is the most elegant approach!</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(n³)',space:'O(1)',
+   code:`public class StockIIIBrute {
+    // Try every pair of buy-sell pairs
+    static int maxProfit(int[] prices) {
+        int n=prices.length, maxP=0;
+        for (int buy1=0;buy1<n;buy1++)
+            for (int sell1=buy1+1;sell1<n;sell1++)
+                for (int buy2=sell1+1;buy2<n;buy2++)
+                    for (int sell2=buy2+1;sell2<n;sell2++)
+                        maxP=Math.max(maxP,
+                            (prices[sell1]-prices[buy1])+(prices[sell2]-prices[buy2]));
+        // Also consider just 1 transaction
+        for (int i=0;i<n;i++)
+            for (int j=i+1;j<n;j++)
+                maxP=Math.max(maxP, prices[j]-prices[i]);
+        return maxP;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{3,3,5,0,0,3,1,4})); // 6
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));        // 4
+    }
+}`,out:`6
+4`},
+  {label:'DP O(n) space',time:'O(n)',space:'O(n)',
+   code:`public class StockIIIDP {
+    static int maxProfit(int[] prices) {
+        int n=prices.length;
+        // forward[i] = max profit from ONE transaction in prices[0..i]
+        int[] forward=new int[n];
+        int minPrice=prices[0];
+        for (int i=1;i<n;i++) {
+            minPrice=Math.min(minPrice,prices[i]);
+            forward[i]=Math.max(forward[i-1],prices[i]-minPrice);
+        }
+        // backward[i] = max profit from ONE transaction in prices[i..n-1]
+        int[] backward=new int[n];
+        int maxPrice=prices[n-1];
+        for (int i=n-2;i>=0;i--) {
+            maxPrice=Math.max(maxPrice,prices[i]);
+            backward[i]=Math.max(backward[i+1],maxPrice-prices[i]);
+        }
+        // Combine: best split point
+        int maxP=0;
+        for (int i=0;i<n;i++)
+            maxP=Math.max(maxP, forward[i]+(i+1<n?backward[i+1]:0));
+        return maxP;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{3,3,5,0,0,3,1,4})); // 6
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));        // 4
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));        // 0
+    }
+}`,out:`6
+4
+0`},
+  {label:'4-Variable O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class StockIII4Var {
+    static int maxProfit(int[] prices) {
+        int buy1=Integer.MIN_VALUE, sell1=0;
+        int buy2=Integer.MIN_VALUE, sell2=0;
+        for (int price:prices) {
+            buy1 =Math.max(buy1,  -price);        // best price to buy 1st time
+            sell1=Math.max(sell1,  buy1+price);   // best profit from 1st sell
+            buy2 =Math.max(buy2,   sell1-price);  // best price to buy 2nd time
+            sell2=Math.max(sell2,  buy2+price);   // best profit from 2nd sell
+        }
+        return sell2;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{3,3,5,0,0,3,1,4})); // 6
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));        // 4
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));        // 0
+        System.out.println(maxProfit(new int[]{1,2}));               // 1
+    }
+}`,out:`6
+4
+0
+1`},
+  {label:'Generalized DP',time:'O(k×n)',space:'O(k×n)',
+   code:`// Generalized to k=2 transactions using Stock IV approach
+public class StockIIIGeneralized {
+    static int maxProfit(int[] prices) {
+        int k=2, n=prices.length;
+        int[][] dp=new int[k+1][n];
+        for (int t=1;t<=k;t++) {
+            int maxSoFar=dp[t-1][0]-prices[0];
+            for (int i=1;i<n;i++) {
+                dp[t][i]=Math.max(dp[t][i-1], maxSoFar+prices[i]);
+                maxSoFar=Math.max(maxSoFar, dp[t-1][i]-prices[i]);
+            }
+        }
+        return dp[k][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{3,3,5,0,0,3,1,4})); // 6
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));        // 4
+    }
+}`,out:`6
+4`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION: Stock III ═══
+// 4 variables, one pass — the most elegant solution
+public class StockIIIInterview {
+    static int maxProfit(int[] prices) {
+        // buy1: max profit after buying stock for the first time  (starts at -inf)
+        // sell1: max profit after selling stock for the first time (starts at 0)
+        // buy2: max profit after buying stock for the second time (uses sell1 profit)
+        // sell2: max profit after selling stock for the second time ← ANSWER
+        int buy1=Integer.MIN_VALUE, sell1=0, buy2=Integer.MIN_VALUE, sell2=0;
+        for (int price:prices) {
+            buy1 =Math.max(buy1,  -price);       // first buy: pay price
+            sell1=Math.max(sell1,  buy1+price);  // first sell: gain price
+            buy2 =Math.max(buy2,   sell1-price); // second buy: spend from profit
+            sell2=Math.max(sell2,  buy2+price);  // second sell: gain price
+        }
+        return sell2; // maximum possible with 2 transactions
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{3,3,5,0,0,3,1,4})); // 6
+        System.out.println(maxProfit(new int[]{1,2,3,4,5}));        // 4
+        System.out.println(maxProfit(new int[]{7,6,4,3,1}));        // 0
+        System.out.println(maxProfit(new int[]{1}));                 // 0
+    }
+}`,out:`6
+4
+0
+0`},
+ ],
+ mistakes:['Initializing buy1 and buy2 to 0 instead of Integer.MIN_VALUE — they represent cost, which starts very negative','Thinking the two transactions cannot overlap in time — they naturally cannot since buy2 uses sell1 profit'],
+ tips:['The 4-variable approach works because each variable only uses the previous variable — sequential dependency','This elegant one-pass approach impresses interviewers — derive it from the state machine, not memorize it']
+},
+
+// ══════════════════════════════════════
+// 4. STOCK IV — AT MOST K TRANSACTIONS
+// ══════════════════════════════════════
+{id:'p4',title:'Best Time to Buy and Sell Stock IV',lc:'LeetCode #188',
+ desc:'You can complete at most K transactions. Find maximum profit. A transaction = one buy + one sell. You cannot hold more than one stock simultaneously.',
+ state:'dp[t][i]=max profit using at most t transactions up to day i',
+ rec:'dp[t][i]=max(dp[t][i-1], prices[i]+max over j<i of (dp[t-1][j]-prices[j]))',
+ base:'dp[0][i]=0 (0 transactions = 0 profit). dp[t][0]=0 (first day, no sell possible)',
+ extra:`<div class="ibox info"><p><strong>Key Optimization:</strong> If k ≥ n/2, then we have unlimited transactions (every pair of days can be a transaction). In this case, just solve Stock II (greedy sum of positive diffs) and return immediately. This avoids unnecessary work and prevents O(k×n) from being expensive when k is huge.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(nᵏ)',space:'O(n)',
+   code:`public class StockIVBrute {
+    static int maxProfit(int k, int[] prices) {
+        return helper(prices, 0, k, false);
+    }
+    static int helper(int[] p, int day, int txLeft, boolean holding) {
+        if (day==p.length||txLeft==0) return 0;
+        int doNothing=helper(p,day+1,txLeft,holding);
+        if (holding)
+            return Math.max(doNothing, p[day]+helper(p,day+1,txLeft-1,false));
+        else
+            return Math.max(doNothing, -p[day]+helper(p,day+1,txLeft,true));
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(2,new int[]{2,4,1}));          // 2
+        System.out.println(maxProfit(2,new int[]{3,2,6,5,0,3}));    // 7
+    }
+}`,out:`2
+7`},
+  {label:'Memoization',time:'O(k×n)',space:'O(k×n)',
+   code:`import java.util.Arrays;
+public class StockIVMemo {
+    static int[][][] memo;
+    static int[] prices;
+    static int dp(int day, int txLeft, int holding) {
+        if (day==prices.length||txLeft==0) return 0;
+        if (memo[day][txLeft][holding]!=-1) return memo[day][txLeft][holding];
+        int doNothing=dp(day+1,txLeft,holding);
+        int doAction= holding==1
+            ? prices[day]+dp(day+1,txLeft-1,0)  // sell: use one tx
+            : -prices[day]+dp(day+1,txLeft,1);   // buy: no tx used yet
+        return memo[day][txLeft][holding]=Math.max(doNothing,doAction);
+    }
+    public static void main(String[] args) {
+        prices=new int[]{3,2,6,5,0,3};
+        int k=2, n=prices.length;
+        memo=new int[n][k+1][2]; for(int[][]a:memo)for(int[]b:a)Arrays.fill(b,-1);
+        System.out.println(dp(0,k,0)); // 7
+    }
+}`,out:'7'},
+  {label:'Tabulation O(k×n)',time:'O(k×n)',space:'O(k×n)',
+   code:`public class StockIVTab {
+    static int maxProfit(int k, int[] prices) {
+        int n=prices.length;
+        if (n==0) return 0;
+        // Optimization: unlimited transactions if k >= n/2
+        if (k>=n/2) {
+            int profit=0;
+            for (int i=1;i<n;i++) profit+=Math.max(0,prices[i]-prices[i-1]);
+            return profit;
+        }
+        int[][] dp=new int[k+1][n];
+        for (int t=1;t<=k;t++) {
+            int maxSoFar=dp[t-1][0]-prices[0]; // max of (dp[t-1][j]-prices[j])
+            for (int i=1;i<n;i++) {
+                dp[t][i]=Math.max(dp[t][i-1], prices[i]+maxSoFar);
+                maxSoFar=Math.max(maxSoFar, dp[t-1][i]-prices[i]);
+            }
+        }
+        return dp[k][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(2,new int[]{2,4,1}));          // 2
+        System.out.println(maxProfit(2,new int[]{3,2,6,5,0,3}));    // 7
+        System.out.println(maxProfit(2,new int[]{1,2,3,4,5}));      // 4
+        System.out.println(maxProfit(100,new int[]{1,2,3,4,5}));    // 4
+    }
+}`,out:`2
+7
+4
+4`},
+  {label:'Space O(k)',time:'O(k×n)',space:'O(k)',
+   code:`public class StockIVOpt {
+    static int maxProfit(int k, int[] prices) {
+        int n=prices.length;
+        if (n==0) return 0;
+        if (k>=n/2) {
+            int p=0; for(int i=1;i<n;i++) p+=Math.max(0,prices[i]-prices[i-1]); return p;
+        }
+        int[] buy=new int[k+1], sell=new int[k+1];
+        java.util.Arrays.fill(buy,Integer.MIN_VALUE);
+        for (int price:prices)
+            for (int t=k;t>=1;t--) {
+                sell[t]=Math.max(sell[t], buy[t]+price);
+                buy[t] =Math.max(buy[t],  sell[t-1]-price);
+            }
+        return sell[k];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(2,new int[]{3,2,6,5,0,3})); // 7
+        System.out.println(maxProfit(3,new int[]{1,2,3,4,5}));   // 4
+    }
+}`,out:`7
+4`},
+  {label:'Best Interview ✅',time:'O(k×n)',space:'O(k)',
+   code:`// ═══ BEST INTERVIEW VERSION: Stock IV ═══
+public class StockIVInterview {
+    static int maxProfit(int k, int[] prices) {
+        int n=prices.length;
+        if (n==0||k==0) return 0;
+        // Key optimization: if k >= n/2, unlimited transactions
+        if (k>=n/2) {
+            int profit=0;
+            for (int i=1;i<n;i++) profit+=Math.max(0,prices[i]-prices[i-1]);
+            return profit;
+        }
+        // buy[t] = max profit when holding after at most t buys
+        // sell[t] = max profit when not holding after at most t sells
+        int[] buy=new int[k+1], sell=new int[k+1];
+        java.util.Arrays.fill(buy,Integer.MIN_VALUE);
+        for (int price:prices) {
+            // Iterate t in REVERSE to avoid using same day twice
+            for (int t=k;t>=1;t--) {
+                sell[t]=Math.max(sell[t], buy[t]+price);
+                buy[t] =Math.max(buy[t],  sell[t-1]-price);
+            }
+        }
+        return sell[k];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(2,new int[]{2,4,1}));          // 2
+        System.out.println(maxProfit(2,new int[]{3,2,6,5,0,3}));    // 7
+        System.out.println(maxProfit(2,new int[]{1,2,3,4,5}));      // 4
+        System.out.println(maxProfit(1000000,new int[]{1,2,3,4,5}));// 4
+    }
+}`,out:`2
+7
+4
+4`},
+ ],
+ mistakes:['Not adding the k>=n/2 optimization — leads to TLE on LeetCode for large k','Stock III is just Stock IV with k=2 — always generalize from IV to see how III is a special case'],
+ tips:['The k>=n/2 optimization is critical — mention it explicitly in interviews','iterating t in reverse inside the price loop avoids using same day\'s updated values for multiple transactions']
+},
+
+// ══════════════════════════════════════
+// 5. STOCK WITH COOLDOWN
+// ══════════════════════════════════════
+{id:'p5',title:'Best Time to Buy and Sell Stock with Cooldown',lc:'LeetCode #309',
+ desc:'Unlimited transactions, but after you sell a stock, you cannot buy the next day (1-day cooldown). Find maximum profit.',
+ state:'3 states: rest (can buy), hold (holding stock), cooldown (must wait after sell)',
+ rec:'rest=max(rest,cooldown). hold=max(hold,rest-price). cooldown=hold+price  ← sell transitions to cooldown',
+ base:'rest=0. hold=-prices[0]. cooldown=0',
+ extra:`<div class="p-sub">📊 State Transitions with Cooldown</div>
+<div class="state-diagram">
+<svg viewBox="0 0 700 200" width="100%" style="max-width:700px;">
+<defs>
+<marker id="g" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#34d399"/></marker>
+<marker id="r2" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#f87171"/></marker>
+<marker id="y2" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#f59e0b"/></marker>
+</defs>
+<!-- REST -->
+<circle cx="100" cy="100" r="55" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="2"/>
+<text x="100" y="95" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">REST</text>
+<text x="100" y="113" text-anchor="middle" fill="#5a5a80" font-size="10">can buy here</text>
+<!-- HOLD -->
+<circle cx="370" cy="100" r="55" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-width="2"/>
+<text x="370" y="95" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">HOLD</text>
+<text x="370" y="113" text-anchor="middle" fill="#5a5a80" font-size="10">holding stock</text>
+<!-- COOLDOWN -->
+<circle cx="620" cy="100" r="55" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+<text x="620" y="95" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">COOL</text>
+<text x="620" y="113" text-anchor="middle" fill="#5a5a80" font-size="10">wait 1 day</text>
+<!-- REST→HOLD: buy -->
+<path d="M155,80 L315,80" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#g)"/>
+<text x="235" y="70" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">BUY: −price</text>
+<!-- HOLD self-loop: rest -->
+<path d="M345,48 Q310,10 345,48" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="3"/>
+<text x="310" y="25" fill="#f87171" font-size="10">hold</text>
+<!-- HOLD→COOLDOWN: sell -->
+<path d="M425,80 L565,80" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#r2)"/>
+<text x="495" y="70" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">SELL: +price</text>
+<!-- COOLDOWN→REST: wait -->
+<path d="M575,130 Q370,185 145,130" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#y2)"/>
+<text x="370" y="185" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">wait 1 day (cooldown)</text>
+<!-- REST self-loop -->
+<path d="M75,48 Q40,10 75,48" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3"/>
+<text x="40" y="25" fill="#34d399" font-size="10">rest</text>
+</svg>
+</div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class CooldownBrute {
+    static int maxProfit(int[] prices, int i, boolean holding, boolean cooldown) {
+        if (i>=prices.length) return 0;
+        int skip=maxProfit(prices,i+1,holding,false);
+        if (cooldown) return skip;
+        if (holding) {
+            // Sell today (enters cooldown)
+            int sell=prices[i]+maxProfit(prices,i+1,false,true);
+            return Math.max(skip,sell);
+        } else {
+            // Buy today
+            int buy=-prices[i]+maxProfit(prices,i+1,true,false);
+            return Math.max(skip,buy);
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,2,3,0,2},0,false,false)); // 3
+        System.out.println(maxProfit(new int[]{1},0,false,false));          // 0
+    }
+}`,out:`3
+0`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class CooldownMemo {
+    static int[] prices;
+    static int[][] memo; // [day][state: 0=rest,1=hold,2=cool]
+    static int dp(int i, int state) {
+        if (i>=prices.length) return 0;
+        if (memo[i][state]!=-1) return memo[i][state];
+        if (state==0) // REST: can buy or skip
+            return memo[i][state]=Math.max(dp(i+1,0), -prices[i]+dp(i+1,1));
+        if (state==1) // HOLD: can sell or skip
+            return memo[i][state]=Math.max(dp(i+1,1), prices[i]+dp(i+1,2));
+        // COOLDOWN: must wait
+        return memo[i][state]=dp(i+1,0);
+    }
+    public static void main(String[] args) {
+        prices=new int[]{1,2,3,0,2};
+        memo=new int[prices.length][3]; for(int[]r:memo)Arrays.fill(r,-1);
+        System.out.println(dp(0,0)); // 3
+    }
+}`,out:'3'},
+  {label:'DP O(n) space',time:'O(n)',space:'O(n)',
+   code:`public class CooldownDP {
+    static int maxProfit(int[] prices) {
+        int n=prices.length; if(n<2) return 0;
+        int[] rest=new int[n], hold=new int[n], cool=new int[n];
+        hold[0]=-prices[0];
+        for (int i=1;i<n;i++) {
+            rest[i] =Math.max(rest[i-1], cool[i-1]); // was resting or came from cooldown
+            hold[i] =Math.max(hold[i-1], rest[i-1]-prices[i]); // keep holding or buy
+            cool[i] =hold[i-1]+prices[i]; // sell today → enter cooldown
+        }
+        return Math.max(rest[n-1], cool[n-1]);
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,2,3,0,2})); // 3
+        System.out.println(maxProfit(new int[]{1}));           // 0
+        System.out.println(maxProfit(new int[]{6,1,3,2,4,7}));// 6
+    }
+}`,out:`3
+0
+6`},
+  {label:'Space O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class CooldownOpt {
+    static int maxProfit(int[] prices) {
+        int rest=0, hold=Integer.MIN_VALUE, cool=0;
+        for (int price:prices) {
+            int prevRest=rest, prevHold=hold, prevCool=cool;
+            rest=Math.max(prevRest, prevCool);     // rest or come from cooldown
+            hold=Math.max(prevHold, prevRest-price); // keep holding or buy
+            cool=prevHold+price;                     // sell (always from hold)
+        }
+        return Math.max(rest,cool);
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,2,3,0,2})); // 3
+        System.out.println(maxProfit(new int[]{1}));           // 0
+        System.out.println(maxProfit(new int[]{6,1,3,2,4,7}));// 6
+    }
+}`,out:`3
+0
+6`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION: Cooldown ═══
+// 3 states: rest (free to buy), hold (owns stock), cool (1-day wait after sell)
+public class CooldownInterview {
+    static int maxProfit(int[] prices) {
+        // rest = max profit when not holding and can buy
+        // hold = max profit when holding a stock
+        // cool = max profit just after selling (must wait next day)
+        int rest=0, hold=Integer.MIN_VALUE, cool=0;
+        for (int price:prices) {
+            int prevRest=rest, prevHold=hold; // save before overwriting
+            rest = Math.max(rest, cool);        // rest or come out of cooldown
+            hold = Math.max(hold, prevRest-price); // stay holding or buy today
+            cool = prevHold+price;              // only way into cooldown: sell today
+        }
+        return Math.max(rest,cool); // never hold at the end
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,2,3,0,2}));   // 3
+        System.out.println(maxProfit(new int[]{1}));             // 0
+        System.out.println(maxProfit(new int[]{6,1,3,2,4,7})); // 6
+        System.out.println(maxProfit(new int[]{1,2,4}));        // 3
+    }
+}`,out:`3
+0
+6
+3`},
+ ],
+ mistakes:['Not saving prevHold before overwriting — cool = prevHold+price must use yesterday\'s hold, not today\'s','Returning just rest at the end — must take max(rest, cool) since you might have sold on the last day'],
+ tips:['Draw the state diagram first — REST→HOLD(buy)→COOLDOWN(sell)→REST is the key sequence to explain','The 3 "prev" variables ensure each transition uses the correct previous-day values']
+},
+
+// ══════════════════════════════════════
+// 6. STOCK WITH TRANSACTION FEE
+// ══════════════════════════════════════
+{id:'p6',title:'Best Time to Buy and Sell Stock with Transaction Fee',lc:'LeetCode #714',
+ desc:'Unlimited transactions, but each transaction has a fixed fee. Find maximum profit. The fee is charged once per transaction (buy+sell pair).',
+ state:'hold=max profit while holding. rest=max profit while not holding',
+ rec:'rest=max(rest, hold+price-fee).  hold=max(hold, rest-price)',
+ base:'rest=0. hold=-prices[0]',
+ extra:`<div class="ibox key"><p><strong>Only one change from Stock II:</strong><br>
+When selling, subtract the fee: <code>rest = max(rest, hold + price - fee)</code></p>
+<p>The fee can be applied on buy OR sell (same result). The convention here is to subtract on sell.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class FeeStockBrute {
+    static int maxProfit(int[] prices, int fee, int i, boolean holding) {
+        if (i>=prices.length) return 0;
+        int skip=maxProfit(prices,fee,i+1,holding);
+        if (holding) {
+            int sell=prices[i]-fee+maxProfit(prices,fee,i+1,false);
+            return Math.max(skip,sell);
+        } else {
+            int buy=-prices[i]+maxProfit(prices,fee,i+1,true);
+            return Math.max(skip,buy);
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,3,2,8,4,9},2,0,false)); // 8
+        System.out.println(maxProfit(new int[]{1,3,7,5,10,3},3,0,false)); // 6
+    }
+}`,out:`8
+6`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class FeeStockMemo {
+    static int[] prices; static int fee;
+    static int[][] memo;
+    static int dp(int i, int holding) {
+        if (i>=prices.length) return 0;
+        if (memo[i][holding]!=-1) return memo[i][holding];
+        int skip=dp(i+1,holding);
+        if (holding==1) {
+            int sell=prices[i]-fee+dp(i+1,0);
+            return memo[i][holding]=Math.max(skip,sell);
+        } else {
+            int buy=-prices[i]+dp(i+1,1);
+            return memo[i][holding]=Math.max(skip,buy);
+        }
+    }
+    public static void main(String[] args) {
+        prices=new int[]{1,3,2,8,4,9}; fee=2;
+        memo=new int[prices.length][2]; for(int[]r:memo)Arrays.fill(r,-1);
+        System.out.println(dp(0,0)); // 8
+    }
+}`,out:'8'},
+  {label:'DP O(n) space',time:'O(n)',space:'O(n)',
+   code:`public class FeeStockDP {
+    static int maxProfit(int[] prices, int fee) {
+        int n=prices.length;
+        int[] rest=new int[n], hold=new int[n];
+        hold[0]=-prices[0];
+        for (int i=1;i<n;i++) {
+            rest[i]=Math.max(rest[i-1], hold[i-1]+prices[i]-fee); // sell - fee
+            hold[i]=Math.max(hold[i-1], rest[i-1]-prices[i]);      // buy
+        }
+        return rest[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,3,2,8,4,9},2));  // 8
+        System.out.println(maxProfit(new int[]{1,3,7,5,10,3},3)); // 6
+        System.out.println(maxProfit(new int[]{1,2,3},10));         // 0
+    }
+}`,out:`8
+6
+0`},
+  {label:'Space O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class FeeStockOpt {
+    static int maxProfit(int[] prices, int fee) {
+        int rest=0, hold=-prices[0];
+        for (int i=1;i<prices.length;i++) {
+            int prevRest=rest;
+            rest=Math.max(rest, hold+prices[i]-fee); // sell: subtract fee
+            hold=Math.max(hold, prevRest-prices[i]);  // buy
+        }
+        return rest;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,3,2,8,4,9},2));   // 8
+        System.out.println(maxProfit(new int[]{1,3,7,5,10,3},3));  // 6
+        System.out.println(maxProfit(new int[]{1,2,3},10));          // 0
+        System.out.println(maxProfit(new int[]{4,5,2,4,3,3,1,2},1));// 2
+    }
+}`,out:`8
+6
+0
+2`},
+  {label:'Best Interview ✅',time:'O(n)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION: Stock with Fee ═══
+// Only difference from Stock II: subtract fee on sell
+public class FeeStockInterview {
+    static int maxProfit(int[] prices, int fee) {
+        // rest = cash in hand when not holding any stock
+        // hold = cash in hand when holding a stock
+        int rest=0, hold=-prices[0];
+        for (int i=1;i<prices.length;i++) {
+            int prevRest=rest; // save before overwriting
+            // Sell today: gain prices[i], pay fee
+            rest=Math.max(rest, hold+prices[i]-fee);
+            // Buy today: pay prices[i]
+            hold=Math.max(hold, prevRest-prices[i]);
+        }
+        return rest;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxProfit(new int[]{1,3,2,8,4,9},2));   // 8
+        System.out.println(maxProfit(new int[]{1,3,7,5,10,3},3));  // 6
+        System.out.println(maxProfit(new int[]{1,2,3},10));          // 0 (fee > any profit)
+        System.out.println(maxProfit(new int[]{1,2},1));             // 0 (profit=1=fee)
+    }
+}`,out:`8
+6
+0
+0`},
+ ],
+ mistakes:['Forgetting to save prevRest before computing rest — hold update must use yesterday\'s rest, not today\'s','Applying fee on both buy AND sell — it\'s charged ONCE per transaction, not both sides'],
+ tips:['This is Stock II + one line change: -fee when selling. Always derive from Stock II, don\'t memorize separately','Fee can be applied on buy side too: hold=max(hold, prevRest-prices[i]-fee). Same answer, different convention']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.startsWith('O(2')||a.time.startsWith('O(n³')||a.time.startsWith('O(nᵏ')?'r':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(k)')||a.space.includes('✅')?'g':a.space.startsWith('O(n')||a.space.startsWith('O(k×')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

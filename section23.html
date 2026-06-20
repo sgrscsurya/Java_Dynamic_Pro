@@ -1,0 +1,444 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 23 — Complete DP Cheat Sheet | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(245,158,11,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent4);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* print button */
+.print-btn{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--accent4);border-radius:9px;padding:0.6rem 1.2rem;font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:1.5rem;}
+.print-btn:hover{background:var(--accent4);color:#000;}
+/* cheat sheet sections */
+.cs-section{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1.5rem;}
+.cs-section h2{font-size:1rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+/* formula cards */
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.75rem;margin:0.75rem 0;}
+.formula-card{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem;}
+.formula-card h4{font-size:0.8rem;font-weight:700;margin-bottom:0.5rem;}
+.formula-card .prob{font-size:0.73rem;color:var(--text-3);margin-bottom:0.25rem;}
+.formula-card .state{font-size:0.75rem;color:var(--accent6);font-family:monospace;background:rgba(56,189,248,0.08);border-radius:5px;padding:0.2rem 0.5rem;display:block;margin-bottom:0.25rem;}
+.formula-card .rec{font-size:0.75rem;color:var(--accent3);font-family:monospace;background:rgba(52,211,153,0.08);border-radius:5px;padding:0.2rem 0.5rem;display:block;margin-bottom:0.25rem;}
+.formula-card .cx{font-size:0.72rem;color:var(--text-3);}
+.formula-card .cx span{color:var(--accent4);font-weight:700;}
+/* tables */
+.cs-table{width:100%;border-collapse:collapse;font-size:0.79rem;margin:0.75rem 0;}
+.cs-table th{background:rgba(245,158,11,0.08);color:var(--accent4);padding:0.5rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(245,158,11,0.2);font-size:0.75rem;}
+.cs-table td{padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);font-size:0.78rem;vertical-align:top;}
+.cs-table td:first-child{color:var(--text-1);font-weight:600;}
+.cs-table tr:hover td{background:rgba(245,158,11,0.03);}
+.cs-table code{font-family:monospace;color:var(--accent3);background:rgba(52,211,153,0.08);border-radius:3px;padding:0.05rem 0.3rem;font-size:0.77em;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}.b{color:var(--accent6)!important;}
+/* keyword pills */
+.kw-wrap{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.5rem 0;}
+.kw-pill{font-size:0.75rem;font-weight:600;padding:0.22rem 0.65rem;border-radius:100px;}
+.kw-dp{background:rgba(124,106,245,0.12);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);}
+.kw-no{background:rgba(248,113,113,0.1);color:var(--accent5);border:1px solid rgba(248,113,113,0.2);}
+.kw-maybe{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+/* pattern rows */
+.pat-row{display:grid;grid-template-columns:140px 1fr;gap:0.5rem;align-items:start;padding:0.5rem 0;border-bottom:1px solid var(--border);}
+.pat-row:last-child{border-bottom:none;}
+.pat-name{font-size:0.78rem;font-weight:700;color:var(--accent4);}
+.pat-info{font-size:0.77rem;color:var(--text-2);line-height:1.55;}
+.pat-info code{color:var(--accent3);background:rgba(52,211,153,0.08);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.82em;}
+/* shortcut cards */
+.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;margin:0.75rem 0;}
+.shortcut-card{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.8rem;}
+.shortcut-card h4{font-size:0.78rem;font-weight:700;color:var(--accent5);margin-bottom:0.35rem;}
+.shortcut-card p{font-size:0.75rem;color:var(--text-2);line-height:1.55;margin:0;}
+.shortcut-card code{color:var(--accent3);font-family:monospace;background:rgba(52,211,153,0.08);border-radius:3px;padding:0.05rem 0.28rem;font-size:0.82em;}
+/* debug checklist */
+.debug-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;margin:0.5rem 0;}
+.debug-list li{display:flex;gap:0.5rem;font-size:0.82rem;color:var(--text-2);align-items:flex-start;line-height:1.5;}
+.debug-list li::before{content:'□';color:var(--accent4);font-weight:800;flex-shrink:0;font-size:0.85rem;}
+/* section footer */
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.formula-grid{grid-template-columns:1fr;}.shortcut-grid{grid-template-columns:1fr;}.pat-row{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}}
+@media print{nav,.sidebar,.scroll-top,.print-btn,.section-footer,.mark-done-btn{display:none!important;}.layout{display:block;}.main{padding:0;}.cs-section{break-inside:avoid;border:1px solid #333;margin-bottom:1rem;}body{background:#fff;color:#000;}:root{--bg-0:#fff;--bg-1:#fff;--bg-2:#f5f5f5;--bg-card:#fafafa;--border:#ddd;--text-1:#000;--text-2:#333;--text-3:#666;--accent4:#b45309;--accent3:#065f46;--accent6:#0369a1;--accent5:#b91c1c;--accent2:#4c1d95;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 23</span><span>›</span><span>Cheat Sheet</span></div></div>
+  <div class="nav-right">
+    <a href="section22.html" class="nav-pill">← Section 22</a>
+    <a href="section24.html" class="nav-pill primary">Section 24 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section22.html">← Section 22: DP Roadmap</a>
+  <a href="section24.html">Section 24: Revision →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Cheat Sheet</div>
+  <a class="toc-item" href="#formulas">Formula Sheet</a>
+  <a class="toc-item" href="#recognition">Recognition Keywords</a>
+  <a class="toc-item" href="#patterns">Pattern Map</a>
+  <a class="toc-item" href="#complexity">Complexity Table</a>
+  <a class="toc-item" href="#knapsack">Knapsack Variants</a>
+  <a class="toc-item" href="#shortcuts">Interview Shortcuts</a>
+  <a class="toc-item" href="#mistakes">Common Mistakes</a>
+  <a class="toc-item" href="#debug">Debug Checklist</a>
+  <a class="toc-item" href="#bitops">Bit Operations</a>
+  <a class="toc-item" href="#transitions">Transition Patterns</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section22.html">22 · DP Roadmap</a>
+  <a class="toc-item active" href="section23.html">23 · Cheat Sheet</a>
+  <a class="toc-item" href="section24.html">24 · Revision</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 23 of 24 · Complete Cheat Sheet · Print-Ready</div>
+  <h1>Complete DP Cheat Sheet</h1>
+  <p>Every formula, pattern, complexity, and shortcut in one place. Use this as your daily revision reference and your last-minute review before interviews. The page is print-optimized — print it to keep at your desk.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📐 All formulas</div>
+    <div class="hero-chip">🔍 Recognition tricks</div>
+    <div class="hero-chip">⚡ Complexity table</div>
+    <div class="hero-chip">🖨️ Print-ready</div>
+  </div>
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+<!-- 1. FORMULA SHEET -->
+<div class="cs-section" id="formulas">
+  <h2 style="color:var(--accent4);">📐 Formula Sheet — Core DP Recurrences</h2>
+  <div class="formula-grid" id="formulaGrid"></div>
+</div>
+
+<!-- 2. RECOGNITION KEYWORDS -->
+<div class="cs-section" id="recognition">
+  <h2 style="color:var(--accent3);">🔍 Recognition Keywords</h2>
+  <p style="font-size:0.83rem;color:var(--text-2);margin-bottom:0.75rem;">Seeing these words in a problem → immediately consider DP:</p>
+  <div class="kw-wrap">
+    <span class="kw-pill kw-dp">maximum</span><span class="kw-pill kw-dp">minimum</span><span class="kw-pill kw-dp">longest</span><span class="kw-pill kw-dp">shortest</span>
+    <span class="kw-pill kw-dp">fewest</span><span class="kw-pill kw-dp">most</span><span class="kw-pill kw-dp">count ways</span><span class="kw-pill kw-dp">how many paths</span>
+    <span class="kw-pill kw-dp">is it possible</span><span class="kw-pill kw-dp">number of ways</span><span class="kw-pill kw-dp">subsequence</span>
+    <span class="kw-pill kw-dp">substring</span><span class="kw-pill kw-dp">subarray</span><span class="kw-pill kw-dp">partition</span><span class="kw-pill kw-dp">subset</span>
+    <span class="kw-pill kw-dp">select items</span><span class="kw-pill kw-dp">optimal</span><span class="kw-pill kw-dp">profit</span><span class="kw-pill kw-dp">stages</span>
+  </div>
+  <p style="font-size:0.83rem;color:var(--text-2);margin:0.75rem 0 0.4rem;">These words suggest NOT DP (consider other approaches):</p>
+  <div class="kw-wrap">
+    <span class="kw-pill kw-no">sort the array</span><span class="kw-pill kw-no">find MST</span><span class="kw-pill kw-no">detect cycle</span>
+    <span class="kw-pill kw-no">find any valid answer</span><span class="kw-pill kw-no">all permutations</span>
+    <span class="kw-pill kw-maybe">shortest path (check: may be Dijkstra)</span><span class="kw-pill kw-maybe">greedy possible?</span>
+  </div>
+  <p style="font-size:0.8rem;color:var(--text-3);margin-top:0.5rem;"><strong style="color:var(--text-1);">Quick check:</strong> Is the problem asking for an optimal/count answer? Can it be broken into overlapping subproblems? Is the optimal answer built from optimal sub-answers? YES × 3 → Use DP.</p>
+</div>
+
+<!-- 3. PATTERN MAP -->
+<div class="cs-section" id="patterns">
+  <h2 style="color:var(--accent2);">🗺️ Pattern Recognition Map</h2>
+  <div id="patternMap"></div>
+</div>
+
+<!-- 4. COMPLEXITY TABLE -->
+<div class="cs-section" id="complexity">
+  <h2 style="color:var(--accent6);">⏱️ Complexity Reference Table</h2>
+  <div style="overflow-x:auto;">
+  <table class="cs-table">
+    <thead><tr><th>Problem / Pattern</th><th>Time</th><th>Space</th><th>Space Optimized</th></tr></thead>
+    <tbody id="complexityTable"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- 5. KNAPSACK VARIANTS -->
+<div class="cs-section" id="knapsack">
+  <h2 style="color:var(--accent4);">🎒 Knapsack Variants — Same Loop, Different Operation</h2>
+  <div style="overflow-x:auto;">
+  <table class="cs-table">
+    <thead><tr><th>Variant</th><th>Fill Direction</th><th>Inner Operation</th><th>Base Case</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>0/1 Knapsack (max value)</td><td class="r">R → L</td><td><code>dp[w] = max(dp[w], val+dp[w-wt])</code></td><td>dp[0]=0</td><td>dp[W]</td></tr>
+      <tr><td>Unbounded Knapsack</td><td class="g">L → R</td><td><code>dp[w] = max(dp[w], val+dp[w-wt])</code></td><td>dp[0]=0</td><td>dp[W]</td></tr>
+      <tr><td>Subset Sum (boolean)</td><td class="r">R → L</td><td><code>dp[w] = dp[w] || dp[w-num]</code></td><td>dp[0]=true</td><td>dp[target]</td></tr>
+      <tr><td>Count Subsets</td><td class="r">R → L</td><td><code>dp[w] += dp[w-num]</code></td><td>dp[0]=1</td><td>dp[target]</td></tr>
+      <tr><td>Coin Change (min)</td><td class="g">L → R</td><td><code>dp[a] = min(dp[a], dp[a-coin]+1)</code></td><td>dp[0]=0, rest=∞</td><td>dp[amount]</td></tr>
+      <tr><td>Coin Change II (count)</td><td class="g">L → R</td><td><code>dp[a] += dp[a-coin]</code></td><td>dp[0]=1</td><td>dp[amount]</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:0.7rem 1rem;margin-top:0.75rem;font-size:0.8rem;color:var(--text-2);">
+    <strong style="color:var(--accent4);">Memory trick:</strong> R→L = 0/1 (each item used AT MOST ONCE). L→R = Unbounded (item can repeat). The loop body is the SAME — only direction changes.
+  </div>
+</div>
+
+<!-- 6. INTERVIEW SHORTCUTS -->
+<div class="cs-section" id="shortcuts">
+  <h2 style="color:var(--accent5);">⚡ Interview Shortcuts & Tricks</h2>
+  <div class="shortcut-grid" id="shortcutGrid"></div>
+</div>
+
+<!-- 7. COMMON MISTAKES -->
+<div class="cs-section" id="mistakes">
+  <h2 style="color:var(--accent5);">⚠️ Top 15 DP Bugs to Avoid</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;" id="mistakeGrid"></div>
+</div>
+
+<!-- 8. DEBUG CHECKLIST -->
+<div class="cs-section" id="debug">
+  <h2 style="color:var(--accent3);">🐛 Live Debugging Checklist</h2>
+  <p style="font-size:0.82rem;color:var(--text-2);margin-bottom:0.6rem;">When your DP gives the wrong answer, check these in order:</p>
+  <ul class="debug-list">
+    <li>Base cases correct? (dp[0], dp[1], dp[i][0], dp[0][j])</li>
+    <li>Array size correct? (n+1 if you access dp[n])</li>
+    <li>Loop direction correct? (L→R for unbounded, R→L for 0/1)</li>
+    <li>Recurrence verified with n=2 manually?</li>
+    <li>Return value correct? (dp[n-1] vs dp[n] vs max(dp[]) vs dp[0][n-1])</li>
+    <li>Integer overflow? Should be long instead of int?</li>
+    <li>Sentinel value conflict? (0 as "not computed" but 0 is valid answer)</li>
+    <li>Off-by-one in loop bounds? (i&lt;n vs i&lt;=n)</li>
+    <li>Wrong comparison? (&lt; vs &lt;= for strictly increasing, etc.)</li>
+    <li>2D: fill order correct? (top-left→bottom-right for standard grid)</li>
+  </ul>
+</div>
+
+<!-- 9. BIT OPERATIONS -->
+<div class="cs-section" id="bitops">
+  <h2 style="color:var(--accent2);">🔢 Bitmask Quick Reference</h2>
+  <div style="overflow-x:auto;">
+  <table class="cs-table">
+    <thead><tr><th>Operation</th><th>Code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Check bit i</td><td><code>(mask >> i) &amp; 1</code></td><td>Is element i in set?</td></tr>
+      <tr><td>Set bit i</td><td><code>mask | (1 &lt;&lt; i)</code></td><td>Add element i</td></tr>
+      <tr><td>Clear bit i</td><td><code>mask &amp; ~(1 &lt;&lt; i)</code></td><td>Remove element i</td></tr>
+      <tr><td>Toggle bit i</td><td><code>mask ^ (1 &lt;&lt; i)</code></td><td>Flip element i</td></tr>
+      <tr><td>Full set of n</td><td><code>(1 &lt;&lt; n) - 1</code></td><td>All n bits set</td></tr>
+      <tr><td>Count set bits</td><td><code>Integer.bitCount(mask)</code></td><td>How many elements</td></tr>
+      <tr><td>Lowest set bit</td><td><code>mask &amp; (-mask)</code></td><td>Rightmost 1-bit</td></tr>
+      <tr><td>Remove lowest bit</td><td><code>mask &amp; (mask-1)</code></td><td>Clear rightmost 1</td></tr>
+      <tr><td>All submasks of mask</td><td><code>for(sub=mask;sub&gt;0;sub=(sub-1)&amp;mask)</code></td><td>Enumerate subsets</td></tr>
+      <tr><td>When to use bitmask DP</td><td><code>n ≤ 20</code></td><td>2²⁰ ≈ 1M states</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- 10. TRANSITION PATTERNS -->
+<div class="cs-section" id="transitions">
+  <h2 style="color:var(--accent3);">🔄 Transition Pattern Reference</h2>
+  <div style="overflow-x:auto;">
+  <table class="cs-table">
+    <thead><tr><th>Trick</th><th>When to Apply</th><th>The Transition</th></tr></thead>
+    <tbody>
+      <tr><td>Last-Step Trick</td><td>Paths, counting, sequences</td><td>Enumerate all possible "last moves" to reach state i</td></tr>
+      <tr><td>Choice Trick</td><td>Subsets, knapsack, include/exclude</td><td><code>dp[i] = max/min/count(include, exclude)</code></td></tr>
+      <tr><td>Split Trick</td><td>Interval DP, partition</td><td><code>dp[i][j] = min over k of dp[i][k]+dp[k+1][j]+cost</code></td></tr>
+      <tr><td>State Machine</td><td>Multiple modes/conditions</td><td>Define each state, enumerate legal transitions</td></tr>
+      <tr><td>Prefix Sum</td><td>Range sum queries in recurrence</td><td>Precompute prefix[], use O(1) range sum</td></tr>
+      <tr><td>Monotonic Deque</td><td>Sliding window max/min</td><td>Maintain deque of useful indices, O(1) per query</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="section-footer">
+  <a href="section22.html" class="sfooter-btn">← Section 22: Roadmap</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section24.html" class="sfooter-btn primary">Section 24: Revision →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(23)){d.push(23);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(23)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+
+// ── Formula Sheet ──────────────────────────────────────────────
+const FORMULAS=[
+  {name:'Fibonacci / Climbing Stairs',color:'accent3',
+   state:'dp[i] = answer at index i',rec:'dp[i] = dp[i-1] + dp[i-2]',base:'dp[0]=0, dp[1]=1',t:'O(n)',s:'O(1)'},
+  {name:'House Robber',color:'accent4',
+   state:'dp[i] = max money from 0..i',rec:'dp[i] = max(dp[i-1], nums[i]+dp[i-2])',base:'dp[0]=nums[0], dp[1]=max(nums[0],nums[1])',t:'O(n)',s:'O(1)'},
+  {name:'Coin Change (min)',color:'accent5',
+   state:'dp[a] = min coins for amount a',rec:'dp[a] = 1+min(dp[a-coin]) all coins',base:'dp[0]=0, rest=∞',t:'O(n×coins)',s:'O(n)'},
+  {name:'Unique Paths',color:'accent6',
+   state:'dp[r][c] = paths to (r,c)',rec:'dp[r][c] = dp[r-1][c]+dp[r][c-1]',base:'first row/col = 1',t:'O(m×n)',s:'O(n)'},
+  {name:'LCS',color:'accent2',
+   state:'dp[i][j] = LCS of s1[0..i-1] and s2[0..j-1]',rec:'match: 1+dp[i-1][j-1]. else: max(dp[i-1][j],dp[i][j-1])',base:'dp[i][0]=dp[0][j]=0',t:'O(mn)',s:'O(n)'},
+  {name:'Edit Distance',color:'accent5',
+   state:'dp[i][j] = min edits s1[0..i-1]→s2[0..j-1]',rec:'match: dp[i-1][j-1]. else: 1+min(diag,up,left)',base:'dp[i][0]=i, dp[0][j]=j',t:'O(mn)',s:'O(n)'},
+  {name:'0/1 Knapsack',color:'accent4',
+   state:'dp[w] = max value capacity w',rec:'dp[w] = max(dp[w], val+dp[w-wt])',base:'dp[0]=0',t:'O(n×W)',s:'O(W)'},
+  {name:'LIS',color:'accent3',
+   state:'dp[i] = LIS length ending at i',rec:'dp[i] = 1+max(dp[j]) where nums[j]<nums[i], j<i',base:'dp[i]=1 for all i',t:'O(n²)',s:'O(n)'},
+  {name:'Longest Palindromic Subseq',color:'accent2',
+   state:'dp[i][j] = LPS in s[i..j]',rec:'match: 2+dp[i+1][j-1]. else: max(dp[i+1][j],dp[i][j-1])',base:'dp[i][i]=1',t:'O(n²)',s:'O(n²)'},
+  {name:'Stock with Cooldown',color:'accent5',
+   state:'rest, hold, cool = 3 state vars',rec:'rest=max(rest,cool). hold=max(hold,prevRest-p). cool=hold+p',base:'rest=0, hold=−∞, cool=0',t:'O(n)',s:'O(1)'},
+  {name:'Burst Balloons',color:'accent4',
+   state:'dp[i][j] = max coins for open range (i,j)',rec:'max over k: dp[i][k]+nums[i]×nums[k]×nums[j]+dp[k][j]',base:'dp[i][i+1]=0, sentinels=1',t:'O(n³)',s:'O(n²)'},
+  {name:'TSP (Bitmask)',color:'accent2',
+   state:'dp[mask][i] = min cost visiting mask, at city i',rec:'dp[mask|(1<<j)][j] = min(dp[mask][i]+cost[i][j])',base:'dp[1][0]=0',t:'O(2ⁿ×n²)',s:'O(2ⁿ×n)'},
+];
+
+document.getElementById('formulaGrid').innerHTML=FORMULAS.map(f=>`
+<div class="formula-card" style="border-left:3px solid var(--${f.color});">
+  <h4 style="color:var(--${f.color})">${f.name}</h4>
+  <span class="state">State: ${f.state}</span>
+  <span class="rec">dp: ${f.rec}</span>
+  <div class="prob">Base: ${f.base}</div>
+  <div class="cx">Time: <span>${f.t}</span> &nbsp; Space: <span>${f.s}</span></div>
+</div>`).join('');
+
+// ── Pattern Map ────────────────────────────────────────────────
+const PATTERNS=[
+  {name:'Linear Sequence',info:'Single array/string. Fill left→right. <code>dp[i]=f(dp[i-1],dp[i-2])</code>. Problems: Fibonacci, Stairs, Robber, Decode Ways, Jump Game.'},
+  {name:'0/1 Knapsack',info:'Select items with capacity. Fill weight <code>R→L</code>. Each item once. Problems: Knapsack, Subset Sum, Partition, Target Sum, Count Subsets.'},
+  {name:'Unbounded Knapsack',info:'Reusable items. Fill weight <code>L→R</code>. Problems: Coin Change, Rod Cutting, Perfect Squares, Coin Change II.'},
+  {name:'Two Sequence (2D)',info:'Two strings/arrays compared. Fill row-by-row top-left→bottom-right. <code>dp[i][j]=f(dp[i-1][j],dp[i][j-1],dp[i-1][j-1])</code>. Problems: LCS, Edit Distance, SCS, Distinct Subsequences.'},
+  {name:'Grid DP',info:'2D matrix, move right/down. Fill row-by-row. <code>dp[r][c]=grid[r][c]+min(dp[r-1][c],dp[r][c-1])</code>. Problems: Unique Paths, Min Path Sum, Dungeon Game.'},
+  {name:'Interval DP',info:'Answer for range [i,j]. Fill by increasing <b>length</b>. Try all split points k. <code>dp[i][j]=min/max over k of f(dp[i][k],dp[k+1][j])</code>. Problems: Burst Balloons, Matrix Chain, Stone Merge.'},
+  {name:'Tree DP',info:'Post-order DFS. Return value(s) from subtree to parent. Global answer tracked separately. Problems: Diameter, House Robber III, Max Path Sum, Re-rooting.'},
+  {name:'State Machine',info:'Multiple modes. <code>dp[day][state]</code>. Transitions between states. Problems: All Stock variants, Cooldown, Regex matching.'},
+  {name:'Bitmask DP',info:'<code>n≤20</code>. Subset encoded as integer. <code>dp[mask][i]</code>. Iterate over all 2ⁿ subsets. Problems: TSP, Work Sessions, Shortest Path Visiting All Nodes.'},
+  {name:'Digit DP',info:'Count numbers in [0,N] with property. State: (position, tight, accumulated_value). Recurse digit by digit from MSB. Signal: very large N (up to 10¹⁸).'},
+];
+
+document.getElementById('patternMap').innerHTML=PATTERNS.map(p=>`
+<div class="pat-row">
+  <div class="pat-name">${p.name}</div>
+  <div class="pat-info">${p.info}</div>
+</div>`).join('');
+
+// ── Complexity Table ───────────────────────────────────────────
+const COMPLEXITY=[
+  ['Fibonacci (naive)','O(2ⁿ)','O(n)','—','r'],
+  ['Fibonacci (DP)','O(n)','O(n)','O(1) — 2 vars','g'],
+  ['Climbing Stairs','O(n)','O(n)','O(1) — 2 vars','g'],
+  ['House Robber','O(n)','O(n)','O(1) — 2 vars','g'],
+  ['Coin Change','O(amount×coins)','O(amount)','Already optimal','g'],
+  ['0/1 Knapsack','O(n×W)','O(n×W)','O(W) — 1D array','y'],
+  ['LCS','O(mn)','O(mn)','O(n) — rolling row','y'],
+  ['Edit Distance','O(mn)','O(mn)','O(n) — rolling row','y'],
+  ['Unique Paths','O(mn)','O(mn)','O(n) — rolling row','y'],
+  ['LIS O(n²)','O(n²)','O(n)','O(n log n) — tails array','y'],
+  ['Burst Balloons','O(n³)','O(n²)','No known improvement','r'],
+  ['TSP (Bitmask)','O(2ⁿ×n²)','O(2ⁿ×n)','O(2ⁿ×n) already','r'],
+  ['Shortest Path All Nodes','O(2ⁿ×n)','O(2ⁿ×n)','Already optimal','y'],
+  ['Matrix Exponentiation','O(k³ log n)','O(k²)','Used instead of O(n)','g'],
+  ['Digit DP','O(D×states)','O(D×states)','D=digits, states=O(N×K)','y'],
+  ['Interval DP','O(n³)','O(n²)','O(n²) via Knuth\'s Opt','y'],
+  ['Re-rooting DP','O(n)','O(n)','Cannot improve','g'],
+  ['CHT (Convex Hull Trick)','O(n)','O(n)','Reduction from O(n²)','g'],
+];
+
+document.getElementById('complexityTable').innerHTML=COMPLEXITY.map(r=>`
+<tr>
+  <td>${r[0]}</td>
+  <td class="${r[4]==='r'?'r':r[4]==='g'?'g':'y'}">${r[1]}</td>
+  <td>${r[2]}</td>
+  <td class="g">${r[3]}</td>
+</tr>`).join('');
+
+// ── Interview Shortcuts ────────────────────────────────────────
+const SHORTCUTS=[
+  {title:'LPS = LCS(s, reverse(s))',body:'Longest Palindromic Subsequence of any string s equals the LCS of s with its own reverse. Reuse your LCS code!'},
+  {title:'SCS = m+n−LCS',body:'Shortest Common Supersequence length = len(s1)+len(s2)−LCS(s1,s2). Derive from LCS directly.'},
+  {title:'Min Deletions to Palindrome = n−LPS',body:'Minimum deletions to make a string a palindrome equals n minus the LPS length.'},
+  {title:'LCS as LIS (permutation)',body:'When both strings are permutations of 1..n, LCS = LIS of the "position-in-s2" encoding of s1. O(n log n) instead of O(n²).'},
+  {title:'Stairs ≡ Fibonacci shifted',body:'climbStairs(n) = fib(n+1). Base: stairs(1)=1, stairs(2)=2 vs fib(1)=1, fib(2)=1.'},
+  {title:'Target Sum = Count Subsets',body:'Target Sum (LeetCode 494): P−N=target, P+N=sum → P=(sum+target)/2. Reduces to Count Subsets.'},
+  {title:'job=bitCount(mask)',body:'In assignment DP: mask tells which workers are used. bitCount(mask) tells which job to assign next. Elegant O(2ⁿ×n) solution.'},
+  {title:'Greedy fails → use DP',body:'For Coin Change with arbitrary coins, greedy (always pick largest) fails. Counter-example: coins=[1,5,6,9], amount=11. Greedy gives 3, DP gives 2.'},
+  {title:'n≤20 → Bitmask DP',body:'When n≤20 in constraints, 2²⁰≈1M states. Bitmask DP is almost certainly the intended approach.'},
+  {title:'n>10⁶, linear recurrence → Matrix Expo',body:'When n is huge but the recurrence is linear (like Fibonacci), use matrix exponentiation: O(k³ log n) instead of O(n).'},
+  {title:'R→L=0/1, L→R=Unbounded',body:'In the 1D knapsack array: filling RIGHT-TO-LEFT prevents item reuse (0/1). LEFT-TO-RIGHT allows reuse (unbounded). The loop body is identical.'},
+  {title:'Dungeon Game fills REVERSE',body:'Dungeon Game must fill bottom-right → top-left because you need future minimums before computing current minimums. Forward DP fails here.'},
+];
+
+document.getElementById('shortcutGrid').innerHTML=SHORTCUTS.map(s=>`
+<div class="shortcut-card">
+  <h4>${s.title}</h4>
+  <p>${s.body}</p>
+</div>`).join('');
+
+// ── Common Mistakes ────────────────────────────────────────────
+const MISTAKES=[
+  'Using 0 as "not computed" sentinel when 0 is a valid answer — use -1 instead',
+  'Off-by-one: dp array must be size n+1 if you access dp[n]',
+  'Wrong fill direction: R→L for 0/1 knapsack, L→R for unbounded',
+  'Returning dp[n-1] instead of max(dp[]) in LIS problems',
+  'int overflow: use long for answers that can exceed 2³¹',
+  'Missing n=0 or n=1 edge cases — always test these',
+  'Not saving prevRest before overwrite in Stock Cooldown',
+  'Using dp[i-1][j-1] instead of dp[i][j-1] in unbounded 2D knapsack',
+  'Interval DP not filling by LENGTH — filling row-by-row gives wrong answers',
+  'Forgetting dp[0]=true (subset sum) or dp[0]=1 (count subsets) base case',
+  'Applying greedy for Coin Change with non-standard coins',
+  'Not checking if start/end cell is obstacle in Unique Paths II',
+  'Stack overflow for large n with memoization — switch to tabulation',
+  'Tight propagates as: new_tight = old_tight AND (digit == limit) in Digit DP',
+  'In TSP, initializing dp[mask][i]=0 instead of ∞ for unreached states',
+];
+
+document.getElementById('mistakeGrid').innerHTML=MISTAKES.map((m,i)=>`
+<div style="background:rgba(248,113,113,0.05);border:1px solid rgba(248,113,113,0.15);border-radius:7px;padding:0.55rem 0.75rem;font-size:0.77rem;color:var(--text-2);display:flex;gap:0.5rem;align-items:flex-start;">
+  <span style="color:var(--accent5);font-weight:800;flex-shrink:0;">${i+1}.</span><span>${m}</span>
+</div>`).join('');
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

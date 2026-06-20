@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 24 — Master Revision Section | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(52,211,153,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,245,0.12),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* day plan cards */
+.plan-section{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:2rem;}
+.plan-section h2{font-size:1.05rem;font-weight:800;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.5rem;}
+/* hour plan */
+.hour-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.75rem;}
+.hour-block{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:0.9rem;}
+.hour-block .time{font-size:0.7rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem;}
+.hour-block .task{font-size:0.85rem;font-weight:700;color:var(--text-1);margin-bottom:0.25rem;}
+.hour-block .detail{font-size:0.77rem;color:var(--text-2);line-height:1.5;}
+/* day plan */
+.day-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:1rem;}
+.day-tab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.day-tab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.day-tab.active{background:rgba(52,211,153,0.12);border-color:var(--accent3);color:var(--accent3);}
+.day-panel{display:none;}
+.day-panel.active{display:block;}
+.day-schedule{display:flex;flex-direction:column;gap:0.6rem;}
+.day-item{display:flex;gap:0.75rem;align-items:flex-start;background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:0.75rem 0.9rem;}
+.day-item .di-time{font-size:0.72rem;font-weight:700;color:var(--accent4);min-width:90px;flex-shrink:0;padding-top:0.1rem;}
+.day-item .di-body{flex:1;min-width:0;}
+.day-item .di-title{font-size:0.85rem;font-weight:700;color:var(--text-1);margin-bottom:0.2rem;}
+.day-item .di-desc{font-size:0.78rem;color:var(--text-2);line-height:1.5;}
+.day-item .di-desc code{background:rgba(52,211,153,0.1);color:var(--accent3);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.82em;}
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:12px;margin-bottom:0.65rem;overflow:hidden;}
+.faq-q{display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-2);transition:background 0.2s;user-select:none;}
+.faq-q:hover{background:rgba(124,106,245,0.05);}
+.faq-item.open .faq-q{background:rgba(124,106,245,0.06);}
+.faq-qtext{font-size:0.87rem;font-weight:700;color:var(--text-1);line-height:1.4;}
+.faq-arrow{color:var(--accent2);font-size:0.85rem;flex-shrink:0;transition:transform 0.3s;margin-top:0.1rem;}
+.faq-item.open .faq-arrow{transform:rotate(90deg);}
+.faq-a{display:none;padding:0.85rem 1.1rem;border-top:1px solid var(--border);background:var(--bg-card);font-size:0.83rem;color:var(--text-2);line-height:1.75;}
+.faq-item.open .faq-a{display:block;}
+.faq-a strong{color:var(--text-1);}
+.faq-a code{background:rgba(124,106,245,0.1);color:var(--accent2);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.faq-a ul{padding-left:1.2rem;margin:0.4rem 0;}
+.faq-a li{margin-bottom:0.25rem;}
+/* top questions — table layout for perfect column alignment */
+.top-q-grid{overflow-x:auto;border-radius:12px;border:1px solid var(--border);}
+.top-q-table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+.top-q-table thead tr{background:rgba(124,106,245,0.1);}
+.top-q-table thead th{
+  padding:0.65rem 0.85rem;
+  text-align:left;
+  font-size:0.72rem;
+  font-weight:700;
+  color:var(--accent2);
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  border-bottom:2px solid var(--border-hi);
+  white-space:nowrap;
+}
+.top-q-table thead th:first-child{width:40px;text-align:center;}
+.top-q-table thead th:last-child{width:70px;text-align:center;}
+.top-q-table tbody tr{transition:background 0.15s;}
+.top-q-table tbody tr:hover{background:rgba(124,106,245,0.04);}
+.top-q-table tbody tr:not(:last-child){border-bottom:1px solid var(--border);}
+.top-q-table tbody td{
+  padding:0.7rem 0.85rem;
+  vertical-align:top;
+  color:var(--text-2);
+}
+/* col 1 — rank number */
+.top-q-table .td-num{
+  text-align:center;
+  width:40px;
+  padding-left:0.5rem;
+  padding-right:0.5rem;
+}
+.top-q-table .td-num .num-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;height:26px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;
+  font-size:0.7rem;font-weight:800;
+  line-height:1;
+  flex-shrink:0;
+}
+/* col 2 — problem name + hint */
+.top-q-table .td-prob .prob-name{
+  font-size:0.86rem;
+  font-weight:700;
+  color:var(--text-1);
+  margin-bottom:0.3rem;
+  line-height:1.3;
+}
+.top-q-table .td-prob .prob-hint{
+  font-size:0.76rem;
+  color:var(--text-3);
+  line-height:1.6;
+}
+.top-q-table .td-prob .prob-hint code{
+  color:var(--accent3);
+  background:rgba(52,211,153,0.08);
+  border-radius:3px;
+  padding:0.05rem 0.3rem;
+  font-family:monospace;
+  font-size:0.82em;
+}
+/* col 3 — LC number */
+.top-q-table .td-lc{
+  text-align:center;
+  width:70px;
+  padding-left:0.5rem;
+  padding-right:0.5rem;
+}
+.top-q-table .lc-badge{
+  display:inline-block;
+  font-size:0.67rem;
+  font-family:monospace;
+  color:var(--text-3);
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:0.18rem 0.5rem;
+  white-space:nowrap;
+}
+@media(max-width:600px){
+  .top-q-table thead th:last-child,
+  .top-q-table .td-lc{display:none;}
+  .top-q-table .td-prob .prob-name::after{
+    content:attr(data-lc);
+    font-size:0.65rem;font-weight:400;
+    color:var(--text-3);font-family:monospace;
+    margin-left:0.5rem;
+  }
+}
+/* iboxes */
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.75rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox ul{color:var(--text-2);padding-left:1.2rem;margin:0;}
+.ibox li{margin-bottom:0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+/* celebration */
+.celebration{background:linear-gradient(135deg,rgba(124,106,245,0.1),rgba(52,211,153,0.07),rgba(245,158,11,0.05));border:1px solid rgba(124,106,245,0.3);border-radius:16px;padding:2rem;text-align:center;margin:2rem 0;}
+.celebration h2{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--accent3),var(--accent4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.75rem;}
+.celebration p{color:var(--text-2);font-size:0.95rem;line-height:1.75;max-width:600px;margin:0 auto;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.hour-grid{grid-template-columns:1fr;}.day-item{flex-direction:column;}.day-item .di-time{min-width:auto;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 24</span><span>›</span><span>Master Revision</span></div></div>
+  <div class="nav-right">
+    <a href="section23.html" class="nav-pill">← Section 23</a>
+    <a href="index.html" class="nav-pill primary">🏠 Home</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section23.html">← Section 23: Cheat Sheet</a>
+  <a href="index.html">🏠 Back to all sections</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Contents</div>
+  <a class="toc-item" href="#hour">1-Hour Revision Guide</a>
+  <a class="toc-item" href="#threeday">3-Day Revision Plan</a>
+  <a class="toc-item" href="#sevenday">7-Day Mastery Plan</a>
+  <a class="toc-item" href="#topquestions">Top 25 Interview Questions</a>
+  <a class="toc-item" href="#faq">FAQ — Most Asked</a>
+  <a class="toc-item" href="#final">Final Thoughts</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section23.html">23 · Cheat Sheet</a>
+  <a class="toc-item active" href="section24.html">24 · Revision</a>
+  <a class="toc-item" href="index.html">🏠 All Sections</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 24 of 24 · Final Section · Master Revision</div>
+  <h1>Master Revision Section</h1>
+  <p>You've covered all 24 sections. This final section gives you structured revision plans for any timeline — whether you have 1 hour before an interview or 7 days to master DP. It also answers the 25 most frequently asked DP interview questions with complete explanations.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ 1-Hour rapid revision</div>
+    <div class="hero-chip">📅 3-Day plan</div>
+    <div class="hero-chip">🗓️ 7-Day mastery plan</div>
+    <div class="hero-chip">❓ Top 25 FAQ</div>
+  </div>
+</div>
+
+<!-- 1-HOUR REVISION -->
+<div class="plan-section" id="hour">
+  <h2 style="color:var(--accent4);">⚡ 1-Hour Rapid Revision Guide</h2>
+  <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">Use this when you have an interview in 1 hour. Focus only on what's most likely to appear. Move fast.</p>
+  <div class="hour-grid" id="hourGrid"></div>
+</div>
+
+<!-- 3-DAY PLAN -->
+<div class="plan-section" id="threeday">
+  <h2 style="color:var(--accent3);">📅 3-Day Revision Plan</h2>
+  <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">Have a technical interview in 3 days? This plan covers the essential patterns and most-asked problems.</p>
+  <div class="day-tabs" id="threeDayTabs"></div>
+  <div id="threeDayPanels"></div>
+</div>
+
+<!-- 7-DAY PLAN -->
+<div class="plan-section" id="sevenday">
+  <h2 style="color:var(--accent2);">🗓️ 7-Day DP Mastery Plan</h2>
+  <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">Starting fresh or doing a full review? This 7-day plan builds from foundation to interview-ready systematically.</p>
+  <div class="day-tabs" id="sevenDayTabs"></div>
+  <div id="sevenDayPanels"></div>
+</div>
+
+<!-- TOP 25 QUESTIONS -->
+<div class="plan-section" id="topquestions">
+  <h2 style="color:var(--accent5);">🏆 Top 25 Most Important DP Interview Questions</h2>
+  <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">These problems appear most frequently across FAANG, product companies, and placement tests. If you know these 25 deeply, you're ready for 80% of DP interviews.</p>
+  <div class="top-q-grid" id="topQGrid"></div>
+</div>
+
+<!-- FAQ -->
+<div class="plan-section" id="faq">
+  <h2 style="color:var(--accent6);">❓ Frequently Asked DP Questions</h2>
+  <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">The most common conceptual questions interviewers ask about DP — with complete, interview-ready answers.</p>
+  <div id="faqContainer"></div>
+</div>
+
+<!-- FINAL -->
+<div class="celebration" id="final">
+  <h2>🎉 You've Completed the DP Masterclass!</h2>
+  <p>You started from absolute zero and have now covered 24 sections, 100+ problems, every DP pattern from 1D arrays to Bitmask TSP, and complete interview preparation. That's a massive achievement.</p>
+  <br>
+  <p>The next step is practice. Use Section 22's roadmap to track your LeetCode progress. Use Section 23's cheat sheet for daily revision. Use Section 21's framework in every interview. The knowledge is yours — now go use it.</p>
+  <br>
+  <p style="color:var(--accent3);font-weight:700;font-size:1rem;">Good luck. You've got this. 💪</p>
+</div>
+
+<div class="section-footer">
+  <a href="section23.html" class="sfooter-btn">← Section 23: Cheat Sheet</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="index.html" class="sfooter-btn primary">🏠 Back to Home</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(24)){d.push(24);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Course Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(24)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Course Complete!';b.classList.add('done');}}})();
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+
+// ── 1-HOUR PLAN ────────────────────────────────────────────────
+const HOUR_BLOCKS=[
+  {time:'0–5 min',task:'Read the Cheat Sheet (Section 23)',detail:'Open Section 23. Scan all formula cards. Pay attention to Knapsack variants (L→R vs R→L) and common mistakes.'},
+  {time:'5–15 min',task:'Review 5 core recurrences',detail:'Say out loud: Fibonacci, House Robber, Coin Change, LCS, Edit Distance. State + recurrence + base case for each.'},
+  {time:'15–25 min',task:'Solve Climbing Stairs (#70)',detail:'Write the full solution from scratch without looking. Brute force → memo → tabulation → O(1). Time yourself: target 8 min.'},
+  {time:'25–35 min',task:'Solve Coin Change (#322)',detail:'Same drill. Write from scratch. State definition first. Verify your recurrence with amount=6, coins=[1,5,6]. Target 8 min.'},
+  {time:'35–45 min',task:'Read the 8-Step Framework (Section 21)',detail:'Memorise the sequence: Understand → Example → Identify DP → State → Recurrence → Base → Code → Analyse.'},
+  {time:'45–55 min',task:'Review 5 most common mistakes',detail:'From Section 23: wrong sentinel, off-by-one, fill direction, returning wrong cell, int overflow. Know these cold.'},
+  {time:'55–60 min',task:'Mental walk-through',detail:'Close all tabs. In your head: define DP, explain overlapping subproblems, give one example, explain state machine for stocks. Then breathe.'},
+];
+document.getElementById('hourGrid').innerHTML=HOUR_BLOCKS.map(b=>`
+<div class="hour-block">
+  <div class="time">⏱ ${b.time}</div>
+  <div class="task">${b.task}</div>
+  <div class="detail">${b.detail}</div>
+</div>`).join('');
+
+// ── 3-DAY PLAN ─────────────────────────────────────────────────
+const THREE_DAYS=[
+  {label:'Day 1',color:'accent3',items:[
+    {time:'Morning (2h)','title':'Foundation Refresh','desc':'Re-read Section 1 (What is DP), Section 5 (Space Optimization). Solve #70 Climbing Stairs and #198 House Robber from scratch without looking at solutions.'},
+    {time:'Afternoon (2h)','title':'Core 1D DP','desc':'Solve #91 Decode Ways, #139 Word Break, #322 Coin Change. For each: state → recurrence → base → code. Aim 20 min per problem.'},
+    {time:'Evening (1h)','title':'Review & Flashcards','desc':'Open Section 23. Cover the formula sheet and pattern map. Write down any recurrence you couldn\'t remember. Review before sleep.'},
+  ]},
+  {label:'Day 2',color:'accent4',items:[
+    {time:'Morning (2h)','title':'2D DP Focus','desc':'Solve #62 Unique Paths, #64 Min Path Sum, #1143 LCS, #72 Edit Distance. These appear in almost every onsite. Know reconstruction of LCS.'},
+    {time:'Afternoon (2h)','title':'Knapsack + Stock','desc':'Solve #416 Partition Equal Subset, #309 Stock with Cooldown, #188 Stock IV. Draw the state machine for stock problems on paper.'},
+    {time:'Evening (1h)','title':'Mock Interview','desc':'Pick any problem from Section 22\'s intermediate list you haven\'t solved. Set a 30-min timer. Narrate every step out loud as if presenting to an interviewer.'},
+  ]},
+  {label:'Day 3',color:'accent5',items:[
+    {time:'Morning (2h)','title':'Weak Areas','desc':'Look at your Section 22 progress tracker. Identify your 3 weakest patterns. Solve 1 problem from each weak area. Don\'t skip: root cause each wrong answer.'},
+    {time:'Afternoon (2h)','title':'Full Mock Interview','desc':'Ask a friend to give you 2 DP problems back-to-back (30 min each). Explain state, recurrence, base cases, code, complexity, optimisation — full flow.'},
+    {time:'Evening (1h)','title':'Final Review','desc':'Read Section 21\'s "Exact Words to Say" section. Practise the phrases. Read through today\'s mistakes. Sleep early — performance peaks with rest.'},
+  ]},
+];
+
+function buildDayPlan(days,tabId,panelId){
+  const tabs=document.getElementById(tabId);
+  const panels=document.getElementById(panelId);
+  tabs.innerHTML=days.map((d,i)=>`<div class="day-tab${i===0?' active':''}" onclick="switchDay('${tabId}','${panelId}',${i})">${d.label}</div>`).join('');
+  panels.innerHTML=days.map((d,i)=>`
+<div class="day-panel${i===0?' active':''}" data-panel="${i}">
+  <div class="day-schedule">
+    ${d.items.map(item=>`<div class="day-item">
+      <div class="di-time" style="color:var(--${d.color})">${item.time}</div>
+      <div class="di-body"><div class="di-title">${item.title}</div><div class="di-desc">${item.desc}</div></div>
+    </div>`).join('')}
+  </div>
+</div>`).join('');
+}
+function switchDay(tabId,panelId,idx){
+  document.querySelectorAll(`#${tabId} .day-tab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${panelId} .day-panel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+buildDayPlan(THREE_DAYS,'threeDayTabs','threeDayPanels');
+
+// ── 7-DAY PLAN ─────────────────────────────────────────────────
+const SEVEN_DAYS=[
+  {label:'Day 1',color:'accent3',items:[
+    {time:'Topic','title':'Recursion + Memoization (Sections 1–3)','desc':'Re-read Sections 1–3. Understand overlapping subproblems through recursive trees. Solve Fibonacci and Climbing Stairs with all 4 approaches. Build the mental model.'},
+    {time:'Problems','title':'LeetCode #70, #509, #1137, #338','desc':'#70 Climbing Stairs, #509 Fibonacci, #1137 Tribonacci, #338 Counting Bits. These are the simplest DP problems — solve all 4 today.'},
+  ]},
+  {label:'Day 2',color:'accent4',items:[
+    {time:'Topic','title':'Tabulation + Space Optimization (Sections 4–5)','desc':'Master tabulation. Know when to use tabulation vs memoization. Practice the rolling array trick for every 1D problem. O(n) → O(1).'},
+    {time:'Problems','title':'LeetCode #198, #213, #740, #91','desc':'#198 House Robber, #213 House Robber II (circular trick), #740 Delete and Earn, #91 Decode Ways. All classic 1D DP with space optimization.'},
+  ]},
+  {label:'Day 3',color:'accent6',items:[
+    {time:'Topic','title':'Knapsack Patterns (Sections 10–11)','desc':'Study the 6 knapsack variants. Understand L→R vs R→L. Solve the same problem with both 0/1 and unbounded approach to feel the difference.'},
+    {time:'Problems','title':'LeetCode #416, #494, #518, #322, #279','desc':'#416 Partition Equal Subset, #494 Target Sum, #518 Coin Change II, #322 Coin Change, #279 Perfect Squares. Master the knapsack family.'},
+  ]},
+  {label:'Day 4',color:'accent2',items:[
+    {time:'Topic','title':'2D DP: String + Grid (Sections 9, 12–13)','desc':'LCS, Edit Distance, Unique Paths, Min Path Sum. For each: draw the 2D table, trace the fill. Practice reconstructing the actual LCS string, not just the length.'},
+    {time:'Problems','title':'LeetCode #1143, #72, #62, #64, #221, #516','desc':'LCS, Edit Distance, Unique Paths, Min Path Sum, Maximal Square, LPS. These 6 cover almost every 2D DP pattern you\'ll see in interviews.'},
+  ]},
+  {label:'Day 5',color:'accent5',items:[
+    {time:'Topic','title':'Stock DP + LIS (Sections 14–15)','desc':'State machine for stocks: draw REST/HOLD/COOL transitions. Know all 6 stock variants. For LIS: O(n²) DP + O(n log n) tails approach.'},
+    {time:'Problems','title':'LeetCode #121, #122, #123, #309, #714, #300, #354','desc':'All stock variants + LIS + Russian Doll Envelopes. Master the 4-variable trick for Stock III and the tails binary search for LIS.'},
+  ]},
+  {label:'Day 6',color:'accent4',items:[
+    {time:'Topic','title':'Tree DP + Bitmask Intro (Sections 16, 18)','desc':'Tree DP: post-order DFS, return pairs, global answer tracking. Bitmask: understand subset encoding, TSP template, the key operations.'},
+    {time:'Problems','title':'LeetCode #337, #543, #124, #688, #847','desc':'House Robber III (pair return), Diameter, Max Path Sum (Tree), Knight Probability (prob DP), Shortest Path Visiting All Nodes (Bitmask+BFS).'},
+  ]},
+  {label:'Day 7',color:'accent3',items:[
+    {time:'Topic','title':'Interview Prep + Full Mocks (Section 21)','desc':'Read Section 21 completely. Memorise the 8-step framework. Do 3 timed mock interviews (30 min each). Review Section 23 cheat sheet one more time.'},
+    {time:'Focus','title':'Simulate Real Interview Conditions','desc':'No hints, no looking at solutions. Timer running. Narrate every step out loud. Focus on: state definition, recurrence explanation, complexity analysis, space optimisation mention.'},
+  ]},
+];
+buildDayPlan(SEVEN_DAYS,'sevenDayTabs','sevenDayPanels');
+
+// ── TOP 25 QUESTIONS ──────────────────────────────────────────
+const TOP25=[
+  {n:1,lc:'#70',name:'Climbing Stairs',hint:'dp[i]=dp[i-1]+dp[i-2]. Same as Fibonacci. Ask: "What if k steps allowed?" → dp[i]=sum(dp[i-1]..dp[i-k])'},
+  {n:2,lc:'#198',name:'House Robber',hint:'dp[i]=max(dp[i-1], nums[i]+dp[i-2]). Space: 2 variables. Follow-up: House Robber II (two runs, exclude first or last)'},
+  {n:3,lc:'#322',name:'Coin Change',hint:'Unbounded Knapsack. dp[a]=1+min(dp[a-coin]). Fill L→R. Greedy FAILS for arbitrary coins.'},
+  {n:4,lc:'#300',name:'Longest Increasing Subsequence',hint:'dp[i]=1+max(dp[j]) where nums[j]<nums[i]. O(n²). Mention O(n log n) tails array as bonus.'},
+  {n:5,lc:'#1143',name:'Longest Common Subsequence',hint:'dp[i][j]=1+dp[i-1][j-1] if match, else max(up,left). Answer at dp[m][n]. Space optimize with "prev" diagonal.'},
+  {n:6,lc:'#72',name:'Edit Distance',hint:'3 ops: replace=diagonal, delete=up, insert=left. Match is FREE (no +1). dp[i][0]=i, dp[0][j]=j.'},
+  {n:7,lc:'#416',name:'Partition Equal Subset Sum',hint:'Subset Sum with target=sum/2. Return false if sum is odd. Fill R→L (0/1 knapsack). Early exit when dp[target]=true.'},
+  {n:8,lc:'#139',name:'Word Break',hint:'dp[i]=true if any dp[j] is true AND s[j..i-1] is in dict. Fill L→R.'},
+  {n:9,lc:'#91',name:'Decode Ways',hint:'dp[i]+=dp[i-1] if s[i-1]!="0". dp[i]+=dp[i-2] if s[i-2..i-1] in [10,26]. Base: dp[0]=1.'},
+  {n:10,lc:'#309',name:'Stock with Cooldown',hint:'3 states: rest/hold/cool. rest=max(rest,cool). hold=max(hold,prevRest-p). cool=hold+p. Save prevRest!'},
+  {n:11,lc:'#62',name:'Unique Paths',hint:'dp[r][c]=dp[r-1][c]+dp[r][c-1]. Base: first row/col = all 1s. Math: C(m+n-2, m-1).'},
+  {n:12,lc:'#64',name:'Minimum Path Sum',hint:'dp[r][c]=grid[r][c]+min(dp[r-1][c],dp[r][c-1]). First row/col are prefix sums.'},
+  {n:13,lc:'#121',name:'Best Time to Buy/Sell Stock',hint:'Track minPrice so far. profit=max(profit, price-minPrice). O(n) O(1). State machine: hold=max(hold,-p), rest=max(rest,hold+p).'},
+  {n:14,lc:'#516',name:'Longest Palindromic Subsequence',hint:'dp[i][j]=2+dp[i+1][j-1] if s[i]==s[j], else max(dp[i+1][j],dp[i][j-1]). OR: LPS=LCS(s,reverse(s)).'},
+  {n:15,lc:'#312',name:'Burst Balloons',hint:'Think LAST burst, not first. Add sentinels=1. Fill by increasing gap. dp[i][j]=max over k of nums[i]*nums[k]*nums[j]+dp[i][k]+dp[k][j].'},
+  {n:16,lc:'#518',name:'Coin Change II (Count Ways)',hint:'Unbounded knapsack. dp[a]+=dp[a-coin]. Fill L→R. Outer=coins (combinations not permutations). dp[0]=1.'},
+  {n:17,lc:'#337',name:'House Robber III',hint:'Post-order DFS returns [rob, skip]. rob=node.val+skip_L+skip_R. skip=max(rob_L,skip_L)+max(rob_R,skip_R).'},
+  {n:18,lc:'#5',name:'Longest Palindromic Substring',hint:'Expand-around-center: O(n²) time O(1) space. Try each center (2n-1 centers for odd+even). Better than DP!'},
+  {n:19,lc:'#494',name:'Target Sum',hint:'P−N=target, P+N=sum → P=(sum+target)/2. Count subsets summing to P. Fill R→L, dp[0]=1, dp[w]+=dp[w-num].'},
+  {n:20,lc:'#221',name:'Maximal Square',hint:'dp[i][j]=1+min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]) when matrix[i][j]=="1". Return maxSide². The 3-way min is the insight.'},
+  {n:21,lc:'#123',name:'Stock III — At Most 2 Transactions',hint:'4 variables: buy1,sell1,buy2,sell2. Process in one pass. buy1=max(buy1,-p). sell1=max(sell1,buy1+p). Etc.'},
+  {n:22,lc:'#329',name:'Longest Increasing Path in Matrix',hint:'Matrix is implicit DAG (only move to strictly larger). Memoized DFS: dp[i][j]=1+max(dp[ni][nj]) for larger neighbors. O(mn).'},
+  {n:23,lc:'#1143',name:'LCS + Reconstruct',hint:'After dp table filled, trace back: match→diagonal, else→follow the larger of up/left. Collect chars, reverse.'},
+  {n:24,lc:'#714',name:'Stock with Transaction Fee',hint:'Same as Stock II but subtract fee on sell. rest=max(rest,hold+price-fee). One-line change from Stock II.'},
+  {n:25,lc:'#188',name:'Stock IV — At Most k Transactions',hint:'k>=n/2 → unlimited (Stock II). Else: dp[k][0/1] rolling. buy[t]=max(buy[t],sell[t-1]-p). sell[t]=max(sell[t],buy[t]+p).'},
+];
+document.getElementById('topQGrid').innerHTML=`
+<table class="top-q-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Problem &amp; Key Insight</th>
+      <th>LC</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${TOP25.map(q=>`
+    <tr>
+      <td class="td-num"><div class="num-badge">${q.n}</div></td>
+      <td class="td-prob">
+        <div class="prob-name" data-lc="LC ${q.lc}">${q.name}</div>
+        <div class="prob-hint">${q.hint.replace(/`([^`]+)`/g,'<code>$1</code>')}</div>
+      </td>
+      <td class="td-lc"><span class="lc-badge">LC&nbsp;${q.lc}</span></td>
+    </tr>`).join('')}
+  </tbody>
+</table>`;
+
+// ── FAQ ───────────────────────────────────────────────────────
+const FAQS=[
+  {q:'What is the difference between memoization and tabulation?',
+   a:'Both are forms of Dynamic Programming and give the same answer. <strong>Memoization (Top-Down)</strong>: start at the target, recurse down to base cases, cache results. <strong>Tabulation (Bottom-Up)</strong>: start at base cases, fill a table iteratively up to the target. Memoization is easier to derive (just add a cache to recursion). Tabulation avoids recursion stack depth issues and is easier to space-optimize. In interviews, start with memoization, then offer to convert to tabulation.'},
+  {q:'How do I know if a problem is DP or greedy?',
+   a:'Try to find a counter-example for the greedy approach. If your greedy (always pick locally optimal) fails on any small input, the problem needs DP. Classic example: Coin Change with arbitrary denominations — greedy picks the largest coin first but that gives a wrong answer for coins=[1,5,6,9], amount=11. Another test: draw the "exchange argument" — if you can prove that swapping any two choices in a greedy solution never improves the answer, greedy works. Otherwise, use DP.'},
+  {q:'When should I use memoization vs tabulation in an interview?',
+   a:'<strong>Start with memoization</strong> if the recursion is natural and clear — it\'s faster to write. Switch to tabulation if: (1) the interviewer asks for iterative, (2) n is very large (stack overflow risk with recursion), (3) you need to optimize space (rolling array is easier with tabulation). State this explicitly: "I\'ll write the memoized version first, then I can convert to tabulation if needed."'},
+  {q:'Why does the 0/1 Knapsack fill right-to-left but Coin Change fills left-to-right?',
+   a:'This is the most important knapsack fact. In <strong>0/1 Knapsack</strong>, each item can be used at most once. Filling right-to-left (high to low weight) ensures that when we update dp[w], the value dp[w-wt] we read is from the PREVIOUS item\'s pass (before this item was considered), so we never include the same item twice. In <strong>Unbounded Knapsack</strong> (like Coin Change), items can be reused. Filling left-to-right means dp[w-coin] may already include this coin once, and adding it again is correct — the coin can be used again.'},
+  {q:'Why does Coin Change use dp[amount+1] as infinity instead of Integer.MAX_VALUE?',
+   a:'When you compute dp[a-coin]+1, if dp[a-coin] is Integer.MAX_VALUE, adding 1 causes integer overflow: MAX_VALUE+1 wraps around to negative. Using amount+1 as infinity is safe because no valid answer can exceed amount (you can always use 1-cent coins). So dp[amount]>amount means "impossible" → return -1.'},
+  {q:'What is the "tight" flag in Digit DP?',
+   a:'The tight flag tracks whether we\'re still bounded by the upper limit N. If tight=true at position i, the current digit must be ≤ N\'s digit at position i. Once you place a digit LESS than N\'s digit, tight becomes false for all remaining positions — you can freely use 0–9 for the rest. The tight flag propagates: new_tight = tight AND (chosen_digit == N\'s digit at this position).'},
+  {q:'What is re-rooting DP?',
+   a:'Re-rooting DP is a two-pass technique for trees where you need to compute an answer for every possible root (not just one fixed root). Pass 1 (post-order DFS from root=0): compute each node\'s contribution from its subtree. Pass 2 (pre-order DFS): use the parent\'s answer to compute the child\'s answer when re-rooted. The key formula for sum-of-distances: when root moves from parent p to child c, the answer changes by +(n - count[c]) - count[c] = n - 2×count[c]. This converts O(n²) brute force to O(n).'},
+  {q:'How do I reconstruct the actual solution path in DP (not just the value)?',
+   a:'Keep a <strong>parent[] or choice[]</strong> array alongside dp[]. Whenever dp[i][j] is updated to use a specific split/choice, record that choice in parent[i][j]. After filling the table, trace back from dp[m][n] (or wherever the answer is) using parent[]. For LCS: when chars match, go diagonal; else follow the direction that gave the max. For Knapsack: if dp[i][w] != dp[i-1][w], item i was included; move to dp[i-1][w-wt[i]].'},
+  {q:'What is the Convex Hull Trick and when does it apply?',
+   a:'CHT applies when the DP recurrence is dp[i] = min over j of (m[j]×i + b[j]) — where each choice j defines a linear function of i. Instead of checking all j for each i in O(n), maintain the lower convex hull of all the lines. The minimum is always on the hull. <strong>When it applies:</strong> dp[i] can be rewritten as dp[j] + A×i + B×j where A depends on i and B depends on j. Then m[j]=B, b[j]=dp[j]+0, query at x=A. If slopes m[j] are monotone, use a pointer for O(n); otherwise binary search for O(n log n).'},
+  {q:'What is the difference between LCS and LCSubstring?',
+   a:'<strong>LCS</strong> (Longest Common Subsequence): characters don\'t need to be contiguous. On mismatch: dp[i][j] = max(dp[i-1][j], dp[i][j-1]). Answer at dp[m][n]. <strong>LCSubstring</strong> (Longest Common Substring): characters must be contiguous. On mismatch: dp[i][j] = 0 (RESET). Answer = max value across entire table. This single difference (max vs 0) completely changes the behavior.'},
+  {q:'I know the recurrence but keep getting wrong answers. What should I check first?',
+   a:'In order: (1) Base cases — most bugs live here. Is dp[0] correct? dp[1]? (2) Loop bounds — are you going from 0 or 1? To n or n-1? (3) Fill direction — L→R for unbounded, R→L for 0/1. (4) What you\'re returning — dp[n-1]? dp[n]? max(dp[])? (5) Integer overflow — change int to long. (6) Sentinel conflict — is your "not computed" value (usually -1) also a valid answer? Print the dp table for a small input and compare manually.'},
+  {q:'How do I handle the "print the actual path" follow-up in interviews?',
+   a:'This is the most common DP follow-up. You need the FULL 2D/1D dp table — space-optimized versions that only keep 2 rows can\'t reconstruct. Store a parent[] or choice[] array alongside dp[]. For tabulation: at each update, if dp[i][j] improved, set parent[i][j]=k (the choice that gave the best value). Trace back from the final cell: while (i>0 && j>0), follow parent choices and collect the path. Finally reverse the collected path.'},
+];
+document.getElementById('faqContainer').innerHTML=FAQS.map((f,i)=>`
+<div class="faq-item" id="faq${i}">
+  <div class="faq-q" onclick="toggleFaq(${i})">
+    <div class="faq-qtext">${f.q}</div>
+    <span class="faq-arrow">▶</span>
+  </div>
+  <div class="faq-a">${f.a}</div>
+</div>`).join('');
+
+function toggleFaq(i){
+  const el=document.getElementById('faq'+i);
+  el.classList.toggle('open');
+}
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

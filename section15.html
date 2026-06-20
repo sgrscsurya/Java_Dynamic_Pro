@@ -1,0 +1,961 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 15 — Longest Increasing Subsequence | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(124,106,245,0.07),rgba(56,189,248,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,245,0.12),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(124,106,245,0.05),rgba(56,189,248,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(124,106,245,0.1);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);}
+.badge-rec{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(124,106,245,0.12);border-color:var(--accent);color:var(--accent2);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(124,106,245,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(124,106,245,0.04);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(124,106,245,0.1);color:var(--accent2);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.dp-vis{overflow-x:auto;margin:0.75rem 0;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.dp-vis::-webkit-scrollbar{height:4px;}
+.dp-vis::-webkit-scrollbar-track{background:transparent;}
+.dp-vis::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.dp-vis::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+.dp-vis table{border-collapse:collapse;font-size:0.77rem;min-width:100%;}
+.dp-vis th{background:rgba(124,106,245,0.1);color:var(--accent2);padding:0.42rem 0.7rem;text-align:center;font-size:0.68rem;border:1px solid var(--border);}
+.dp-vis td{padding:0.38rem 0.7rem;border:1px solid var(--border);text-align:center;font-family:monospace;color:var(--text-2);}
+.dp-vis td.hl{background:rgba(52,211,153,0.12);color:var(--accent3);font-weight:700;}
+.dp-vis td.base{background:rgba(56,189,248,0.1);color:var(--accent6);font-weight:700;}
+.dp-vis td.ans{background:rgba(124,106,245,0.18);color:var(--accent2);font-weight:700;}
+.dp-vis td.cur{background:rgba(245,158,11,0.15);color:var(--accent4);font-weight:700;}
+.dp-vis .rh{background:rgba(124,106,245,0.08);color:var(--accent2);font-size:0.7rem;padding:0.38rem 0.6rem;font-weight:700;}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent2);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(124,106,245,0.1);color:var(--accent2);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(124,106,245,0.07),rgba(56,189,248,0.04));border:1px solid rgba(124,106,245,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent2);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 15</span><span>›</span><span>LIS Pattern</span></div></div>
+  <div class="nav-right">
+    <a href="section14.html" class="nav-pill">← Section 14</a>
+    <a href="section16.html" class="nav-pill primary">Section 16 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section14.html">← Section 14: Stock Market DP</a>
+  <a href="section16.html">Section 16: Tree DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Problems</div>
+  <a class="toc-item" href="#p1">1. LIS — O(n²) DP</a>
+  <a class="toc-item" href="#p2">2. LIS — O(n log n)</a>
+  <a class="toc-item" href="#p3">3. Number of LIS</a>
+  <a class="toc-item" href="#p4">4. Russian Doll Envelopes</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section14.html">14 · Stock Market DP</a>
+  <a class="toc-item active" href="section15.html">15 · LIS Pattern</a>
+  <a class="toc-item" href="section16.html">16 · Tree DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 15 of 24 · LIS Pattern · 4 Problems · 5 Approaches Each</div>
+  <h1>Longest Increasing Subsequence Pattern</h1>
+  <p>LIS is one of the most versatile DP patterns. The classic O(n²) approach is a must-know, but the O(n log n) binary search approach is what separates good candidates from great ones. Mastering LIS also unlocks Longest Divisible Subset, Russian Doll Envelopes, and many other problems in disguise.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 4 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">⚡ O(n log n) included</div>
+    <div class="hero-chip">🎯 Envelopes problem</div>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 15 — Key Takeaways</h4>
+  <ul>
+    <li>LIS O(n²): dp[i] = 1 + max(dp[j]) for all j&lt;i where nums[j]&lt;nums[i]. Always start from 1.</li>
+    <li>LIS O(n log n): maintain a "tails" array. tails[i] = smallest tail of all LIS of length i+1.</li>
+    <li>Binary search in tails: find the first element >= nums[i] (for strict increase) and replace it.</li>
+    <li>Tails array is always sorted — binary search works. Its length at the end = LIS length.</li>
+    <li>Tails does NOT give you the actual LIS — it only gives the length. Use parent[] array to reconstruct.</li>
+    <li>Number of LIS: maintain count[] alongside dp[]. count[i] = number of LIS ending at i with length dp[i].</li>
+    <li>Russian Doll Envelopes: sort by width ASC, then height DESC for same width. Then LIS on height only.</li>
+    <li>The DESC sort for same width prevents using two envelopes of same width in one chain.</li>
+    <li>Any "chain" or "nesting" problem often reduces to LIS after a suitable sort.</li>
+    <li>LIS is also the complement of Longest Non-Increasing Subsequence: LIS + LNIS = n + 1 (Dilworth's theorem).</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section14.html" class="sfooter-btn">← Section 14: Stock Market DP</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section16.html" class="sfooter-btn primary">Section 16: Tree DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(15)){d.push(15);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(15)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════════
+// 1. LIS O(n²)
+// ══════════════════════════════════════
+{id:'p1',title:'Longest Increasing Subsequence — O(n²) DP',lc:'LeetCode #300',
+ desc:'Given an integer array nums, return the length of the longest strictly increasing subsequence. A subsequence is derived by deleting some or no elements without changing the relative order of remaining elements.',
+ state:'dp[i] = length of the LIS ending at index i (i must be the last element)',
+ rec:'dp[i] = 1 + max(dp[j]) for all j < i where nums[j] < nums[i]',
+ base:'dp[i] = 1 for all i  (every element alone is a subsequence of length 1)',
+ extra:`<div class="p-sub">📊 dp[] for nums=[10,9,2,5,3,7,101,18]</div>
+<div class="dp-vis"><table>
+<tr><th>index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><td class="rh">nums</td><td>10</td><td>9</td><td>2</td><td>5</td><td>3</td><td>7</td><td>101</td><td>18</td></tr>
+<tr><td class="rh">dp[]</td><td class="base">1</td><td class="base">1</td><td class="base">1</td><td class="hl">2</td><td class="hl">2</td><td class="hl">3</td><td class="hl">4</td><td class="ans">4</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent2);margin-top:0.35rem;">dp[5]=3: LIS ending at 7 is [2,3,7] or [2,5,7]. dp[6]=4: [2,3,7,101]. Answer=max(dp[])=4.</p>
+<div class="ibox info"><p><strong>How to read the dp array:</strong> dp[i] is not the answer — it is the LIS length IF we MUST include nums[i] as the last element. The answer is the maximum value across ALL dp[i].</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class LISBrute {
+    static int lis(int[] nums, int prev, int i) {
+        if (i==nums.length) return 0;
+        // Option 1: skip nums[i]
+        int skip=lis(nums,prev,i+1);
+        // Option 2: take nums[i] if it extends the subsequence
+        int take=0;
+        if (nums[i]>prev)
+            take=1+lis(nums,nums[i],i+1);
+        return Math.max(skip,take);
+    }
+    public static void main(String[] args) {
+        int[] nums={10,9,2,5,3,7,101,18};
+        System.out.println(lis(nums,Integer.MIN_VALUE,0)); // 4
+        nums=new int[]{0,1,0,3,2,3};
+        System.out.println(lis(nums,Integer.MIN_VALUE,0)); // 4
+    }
+}`,out:`4
+4`},
+  {label:'Memoization',time:'O(n²)',space:'O(n²)',
+   code:`import java.util.Arrays;
+public class LISMemo {
+    static Integer[][] memo;
+    static int[] nums;
+    // dp(i, prevIdx): LIS from index i with prevIdx as previous chosen element
+    static int dp(int i, int prevIdx) {
+        if (i==nums.length) return 0;
+        if (memo[i][prevIdx+1]!=null) return memo[i][prevIdx+1];
+        int skip=dp(i+1,prevIdx);
+        int take=0;
+        if (prevIdx==-1||nums[i]>nums[prevIdx])
+            take=1+dp(i+1,i);
+        return memo[i][prevIdx+1]=Math.max(skip,take);
+    }
+    public static void main(String[] args) {
+        nums=new int[]{10,9,2,5,3,7,101,18};
+        memo=new Integer[nums.length][nums.length+1];
+        System.out.println(dp(0,-1)); // 4
+    }
+}`,out:'4'},
+  {label:'Tabulation O(n²)',time:'O(n²)',space:'O(n)',
+   code:`public class LISTab {
+    static int lengthOfLIS(int[] nums) {
+        int n=nums.length, maxLen=1;
+        int[] dp=new int[n];
+        // Base case: every element alone has LIS length 1
+        java.util.Arrays.fill(dp,1);
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++) {
+                if (nums[j]<nums[i])          // nums[i] extends the LIS ending at j
+                    dp[i]=Math.max(dp[i],dp[j]+1);
+            }
+            maxLen=Math.max(maxLen,dp[i]);
+        }
+        return maxLen;
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+        System.out.println(lengthOfLIS(new int[]{0,1,0,3,2,3}));          // 4
+        System.out.println(lengthOfLIS(new int[]{7,7,7,7}));              // 1
+        System.out.println(lengthOfLIS(new int[]{1,3,6,7,9,4,10,5,6}));  // 6
+    }
+}`,out:`4
+4
+1
+6`},
+  {label:'Reconstruct LIS',time:'O(n²)',space:'O(n)',
+   code:`import java.util.*;
+public class LISReconstruct {
+    static List<Integer> lisWithPath(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n], parent=new int[n];
+        Arrays.fill(dp,1); Arrays.fill(parent,-1);
+        int maxLen=1, maxIdx=0;
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i]&&dp[j]+1>dp[i]) {
+                    dp[i]=dp[j]+1; parent[i]=j;
+                }
+            if (dp[i]>maxLen) { maxLen=dp[i]; maxIdx=i; }
+        }
+        // Reconstruct path
+        List<Integer> result=new ArrayList<>();
+        for (int i=maxIdx;i>=0;i=parent[i]) {
+            result.add(nums[i]);
+            if (parent[i]==-1) break;
+        }
+        Collections.reverse(result);
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println(lisWithPath(new int[]{10,9,2,5,3,7,101,18})); // [2,3,7,101] or [2,5,7,101]
+        System.out.println(lisWithPath(new int[]{3,1,4,1,5,9,2,6}));     // [1,4,5,9]
+    }
+}`,out:`[2, 5, 7, 101]
+[1, 4, 5, 9]`},
+  {label:'Best Interview ✅',time:'O(n²)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: LIS O(n²) ═══
+// dp[i] = LIS length ending at nums[i] (must include nums[i])
+// Answer = max of all dp[i]
+public class LISInterview {
+    static int lengthOfLIS(int[] nums) {
+        int n=nums.length, best=1;
+        int[] dp=new int[n];
+        java.util.Arrays.fill(dp,1); // every single element = LIS of 1
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i])
+                    dp[i]=Math.max(dp[i], dp[j]+1);
+            best=Math.max(best,dp[i]);
+        }
+        return best;
+    }
+    // Bonus: print the dp table for a small input
+    static void printDPTable(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n];
+        java.util.Arrays.fill(dp,1);
+        for (int i=1;i<n;i++)
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i]) dp[i]=Math.max(dp[i],dp[j]+1);
+        System.out.print("nums: "); for(int x:nums)System.out.printf("%4d",x); System.out.println();
+        System.out.print("dp[]: "); for(int x:dp) System.out.printf("%4d",x); System.out.println();
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+        printDPTable(new int[]{3,10,2,1,20});
+    }
+}`,out:`4
+nums:    3  10   2   1  20
+dp[]:    1   2   1   1   3`},
+ ],
+ mistakes:['Returning dp[n-1] instead of max(dp[]) — dp[n-1] is only the LIS ending at the LAST element, not the global max','Starting dp[i]=0 instead of 1 — every element alone is a valid subsequence of length 1','Using nums[j]<=nums[i] for strictly increasing — must be strictly less than'],
+ tips:['Always clarify: "strictly increasing" or "non-decreasing"? The comparison changes from < to <=','Follow-up: "Print the actual LIS" — track parent[] array as shown in the Reconstruct approach']
+},
+
+// ══════════════════════════════════════
+// 2. LIS O(n log n) — PATIENCE SORTING
+// ══════════════════════════════════════
+{id:'p2',title:'Longest Increasing Subsequence — O(n log n)',lc:'LeetCode #300',
+ desc:'Same problem as above: find the length of the LIS. But now solve it in O(n log n) using a greedy approach with binary search — crucial for large inputs and advanced interviews.',
+ state:'tails[i] = smallest tail element of all increasing subsequences of length i+1',
+ rec:'For each nums[x]: binary search in tails[] for first element >= nums[x]. Replace it (or extend tails).',
+ base:'tails[] starts empty. Length of tails[] at the end = LIS length',
+ extra:`<div class="ibox key"><p><strong>The "tails" array insight:</strong></p>
+<ul>
+<li><code>tails</code> is always maintained in <strong>sorted order</strong></li>
+<li><code>tails[i]</code> = the smallest possible tail for any increasing subsequence of length <code>i+1</code></li>
+<li>For each new number: binary search for the first tails value >= num, and replace it. If num is larger than all tails, extend tails.</li>
+<li>The LENGTH of tails[] = LIS length. But tails[] is NOT the actual LIS!</li>
+</ul></div>
+<div class="p-sub">📊 Trace tails[] for nums=[3,10,2,1,20]</div>
+<div class="dp-vis"><table>
+<tr><th>num</th><th>action</th><th>tails[]</th><th>LIS length</th></tr>
+<tr><td>3</td><td>extend</td><td class="base">[3]</td><td>1</td></tr>
+<tr><td>10</td><td>extend</td><td class="hl">[3,10]</td><td>2</td></tr>
+<tr><td>2</td><td>replace tails[0]=3 with 2</td><td class="hl">[2,10]</td><td>2</td></tr>
+<tr><td>1</td><td>replace tails[0]=2 with 1</td><td class="hl">[1,10]</td><td>2</td></tr>
+<tr><td>20</td><td>extend</td><td class="ans">[1,10,20]</td><td>3</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent2);margin-top:0.35rem;">Answer = tails.length = 3. Note: [1,10,20] is NOT the actual LIS — it's [3,10,20]. tails only gives the LENGTH.</p>`,
+ approaches:[
+  {label:'Naive O(n²) (baseline)',time:'O(n²)',space:'O(n)',
+   code:`// Same as Problem 1 — shown here as baseline for comparison
+public class LISNaive {
+    static int lengthOfLIS(int[] nums) {
+        int n=nums.length, best=1;
+        int[] dp=new int[n];
+        java.util.Arrays.fill(dp,1);
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i]) dp[i]=Math.max(dp[i],dp[j]+1);
+            best=Math.max(best,dp[i]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+    }
+}`,out:'4'},
+  {label:'Tails + Linear Search',time:'O(n²)',space:'O(n)',
+   code:`// Tails approach but with linear scan instead of binary search
+// Educational: shows the tails idea without binary search complexity
+public class LISTailsLinear {
+    static int lengthOfLIS(int[] nums) {
+        int[] tails=new int[nums.length];
+        int size=0; // current LIS length
+        for (int num:nums) {
+            // Find first tail >= num (linear scan)
+            int pos=0;
+            while (pos<size&&tails[pos]<num) pos++;
+            tails[pos]=num; // replace or extend
+            if (pos==size) size++; // extended the array
+        }
+        return size;
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+        System.out.println(lengthOfLIS(new int[]{3,10,2,1,20}));          // 3
+        System.out.println(lengthOfLIS(new int[]{7,7,7,7}));              // 1
+    }
+}`,out:`4
+3
+1`},
+  {label:'O(n log n) Binary Search ✅',time:'O(n log n)',space:'O(n)',
+   code:`public class LISNLogN {
+    static int lengthOfLIS(int[] nums) {
+        int[] tails=new int[nums.length];
+        int size=0;
+        for (int num:nums) {
+            // Binary search: find first index in tails[0..size-1] where tails[idx] >= num
+            int lo=0, hi=size;
+            while (lo<hi) {
+                int mid=(lo+hi)/2;
+                if (tails[mid]<num) lo=mid+1; // need something bigger
+                else hi=mid;                   // found a candidate, look left for smaller idx
+            }
+            // lo = position to insert/replace
+            tails[lo]=num;
+            if (lo==size) size++; // num is larger than all tails → extend
+        }
+        return size;
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+        System.out.println(lengthOfLIS(new int[]{0,1,0,3,2,3}));          // 4
+        System.out.println(lengthOfLIS(new int[]{3,10,2,1,20}));          // 3
+        System.out.println(lengthOfLIS(new int[]{7,7,7}));                // 1
+    }
+}`,out:`4
+4
+3
+1`},
+  {label:'With Arrays.binarySearch',time:'O(n log n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class LISBuiltIn {
+    static int lengthOfLIS(int[] nums) {
+        int[] tails=new int[nums.length];
+        int size=0;
+        for (int num:nums) {
+            // Arrays.binarySearch returns -(insertion point)-1 if not found
+            int pos=Arrays.binarySearch(tails,0,size,num);
+            if (pos<0) pos=-(pos+1); // convert to insertion point
+            tails[pos]=num;
+            if (pos==size) size++;
+        }
+        return size;
+    }
+    public static void main(String[] args) {
+        System.out.println(lengthOfLIS(new int[]{10,9,2,5,3,7,101,18})); // 4
+        System.out.println(lengthOfLIS(new int[]{1,3,6,7,9,4,10,5,6}));  // 6
+    }
+}`,out:`4
+6`},
+  {label:'Best Interview ✅',time:'O(n log n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: LIS O(n log n) ═══
+// Patience sorting / tails array with binary search
+public class LISBestInterview {
+    static int lengthOfLIS(int[] nums) {
+        int[] tails=new int[nums.length];
+        int size=0;
+        for (int num:nums) {
+            // Binary search: leftmost position where tails[pos] >= num
+            int lo=0, hi=size;
+            while (lo<hi) {
+                int mid=(lo+hi)>>>1; // unsigned right shift avoids overflow
+                if (tails[mid]<num) lo=mid+1;
+                else hi=mid;
+            }
+            tails[lo]=num; // update smallest tail for this length
+            if (lo==size) size++; // new longest!
+        }
+        return size;
+    }
+    // Bonus: reconstruct actual LIS (needs separate O(n²) tracking)
+    static int[] reconstructLIS(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n], parent=new int[n];
+        java.util.Arrays.fill(dp,1); java.util.Arrays.fill(parent,-1);
+        int maxLen=1, maxIdx=0;
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i]&&dp[j]+1>dp[i]) { dp[i]=dp[j]+1; parent[i]=j; }
+            if (dp[i]>maxLen) { maxLen=dp[i]; maxIdx=i; }
+        }
+        int[] result=new int[maxLen]; int k=maxLen-1;
+        for (int i=maxIdx;i>=0;i=parent[i]) { result[k--]=nums[i]; if(parent[i]==-1)break; }
+        return result;
+    }
+    public static void main(String[] args) {
+        int[] nums={10,9,2,5,3,7,101,18};
+        System.out.println("LIS length: "+lengthOfLIS(nums));          // 4
+        System.out.println("Actual LIS: "+java.util.Arrays.toString(reconstructLIS(nums))); // [2,5,7,101]
+        System.out.println(lengthOfLIS(new int[]{0,1,0,3,2,3}));       // 4
+        System.out.println(lengthOfLIS(new int[]{1,3,6,7,9,4,10,5,6}));// 6
+    }
+}`,out:`LIS length: 4
+Actual LIS: [2, 5, 7, 101]
+4
+6`},
+ ],
+ mistakes:['Tails array does NOT contain the actual LIS — it gives only the length. For the actual sequence use parent[]','Binary search must find the LEFTMOST position where tails[mid] >= num (not just any equal position)','For non-strictly increasing LIS: change tails[mid]<num to tails[mid]<=num in the binary search'],
+ tips:['Always mention: "This gives LIS length in O(n log n) but reconstructing the actual LIS needs O(n²) parent tracking"','The tails array trick is also called "Patience Sorting" — mentioning this name impresses interviewers']
+},
+
+// ══════════════════════════════════════
+// 3. NUMBER OF LIS
+// ══════════════════════════════════════
+{id:'p3',title:'Number of Longest Increasing Subsequences',lc:'LeetCode #673',
+ desc:'Given an integer array nums, return the NUMBER of longest increasing subsequences. If there are multiple LIS of the same maximum length, count all of them.',
+ state:'dp[i]=LIS length ending at i.  count[i]=number of LIS of length dp[i] ending at i',
+ rec:'if nums[j]<nums[i]: if dp[j]+1>dp[i]: dp[i]=dp[j]+1, count[i]=count[j]. if dp[j]+1==dp[i]: count[i]+=count[j]',
+ base:'dp[i]=1, count[i]=1 for all i',
+ extra:`<div class="p-sub">📊 dp[] and count[] for nums=[1,3,5,4,7]</div>
+<div class="dp-vis"><table>
+<tr><th>index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><td class="rh">nums</td><td>1</td><td>3</td><td>5</td><td>4</td><td>7</td></tr>
+<tr><td class="rh">dp[]</td><td class="base">1</td><td class="hl">2</td><td class="hl">3</td><td class="hl">3</td><td class="ans">4</td></tr>
+<tr><td class="rh">count[]</td><td class="base">1</td><td class="hl">1</td><td class="hl">1</td><td class="hl">1</td><td class="ans">2</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent2);margin-top:0.35rem;">Max LIS length=4. Both [1,3,5,7] and [1,3,4,7] have length 4 → count=2.</p>
+<div class="ibox key"><p><strong>The count update rule:</strong></p>
+<ul>
+<li>If <code>dp[j]+1 &gt; dp[i]</code>: found a LONGER LIS ending at i. Update dp[i] and set count[i]=count[j] (reset)</li>
+<li>If <code>dp[j]+1 == dp[i]</code>: found ANOTHER LIS of the SAME max length. ADD count[j] to count[i]</li>
+</ul></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class NumLISBrute {
+    static int maxLen=0, numLIS=0;
+    static void dfs(int[] nums, int idx, int last, int len) {
+        if (len>maxLen) { maxLen=len; numLIS=1; }
+        else if (len==maxLen) numLIS++;
+        for (int i=idx;i<nums.length;i++)
+            if (nums[i]>last) dfs(nums,i+1,nums[i],len+1);
+    }
+    public static void main(String[] args) {
+        int[] nums={1,3,5,4,7};
+        maxLen=0; numLIS=0; dfs(nums,0,Integer.MIN_VALUE,0);
+        System.out.println(numLIS); // 2
+        nums=new int[]{2,2,2,2,2};
+        maxLen=0; numLIS=0; dfs(nums,0,Integer.MIN_VALUE,0);
+        System.out.println(numLIS); // 5
+    }
+}`,out:`2
+5`},
+  {label:'Memoization',time:'O(n²)',space:'O(n²)',
+   code:`// Counting LIS with memoization requires returning (length, count) pairs
+import java.util.Arrays;
+public class NumLISMemo {
+    static int[] nums;
+    static int[][] memo; // memo[i][0]=length, memo[i][1]=count
+    static int[] dp(int i) {
+        if (memo[i][0]!=0) return memo[i];
+        memo[i]=new int[]{1,1};
+        for (int j=0;j<i;j++) {
+            if (nums[j]<nums[i]) {
+                int[] sub=dp(j);
+                if (sub[0]+1>memo[i][0]) memo[i]=new int[]{sub[0]+1,sub[1]};
+                else if (sub[0]+1==memo[i][0]) memo[i][1]+=sub[1];
+            }
+        }
+        return memo[i];
+    }
+    public static void main(String[] args) {
+        nums=new int[]{1,3,5,4,7};
+        memo=new int[nums.length][2];
+        int maxLen=0, total=0;
+        for (int i=0;i<nums.length;i++) { int[] r=dp(i); if(r[0]>maxLen){maxLen=r[0];total=r[1];}else if(r[0]==maxLen)total+=r[1];}
+        System.out.println(total); // 2
+    }
+}`,out:'2'},
+  {label:'Tabulation O(n²)',time:'O(n²)',space:'O(n)',
+   code:`public class NumLISTab {
+    static int findNumberOfLIS(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n], count=new int[n];
+        java.util.Arrays.fill(dp,1); java.util.Arrays.fill(count,1);
+        int maxLen=1;
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++) {
+                if (nums[j]<nums[i]) {
+                    if (dp[j]+1>dp[i]) {
+                        dp[i]=dp[j]+1;    // found longer LIS
+                        count[i]=count[j]; // reset count
+                    } else if (dp[j]+1==dp[i]) {
+                        count[i]+=count[j]; // another way to reach same length
+                    }
+                }
+            }
+            maxLen=Math.max(maxLen,dp[i]);
+        }
+        // Sum counts of all elements that achieve maxLen
+        int result=0;
+        for (int i=0;i<n;i++) if (dp[i]==maxLen) result+=count[i];
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println(findNumberOfLIS(new int[]{1,3,5,4,7})); // 2
+        System.out.println(findNumberOfLIS(new int[]{2,2,2,2,2})); // 5
+        System.out.println(findNumberOfLIS(new int[]{1,2,4,3,5,4,7,2})); // 3
+        System.out.println(findNumberOfLIS(new int[]{1}));           // 1
+    }
+}`,out:`2
+5
+3
+1`},
+  {label:'Dry Run Trace',time:'O(n²)',space:'O(n)',
+   code:`// Same tabulation with full trace for understanding
+public class NumLISTrace {
+    static int findNumberOfLIS(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n], cnt=new int[n];
+        java.util.Arrays.fill(dp,1); java.util.Arrays.fill(cnt,1);
+        int maxLen=1;
+        System.out.println("Processing nums="+java.util.Arrays.toString(nums));
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (nums[j]<nums[i]) {
+                    if (dp[j]+1>dp[i])      { dp[i]=dp[j]+1; cnt[i]=cnt[j]; }
+                    else if (dp[j]+1==dp[i]) { cnt[i]+=cnt[j]; }
+                }
+            maxLen=Math.max(maxLen,dp[i]);
+            System.out.printf("  i=%d num=%d  dp=%s cnt=%s%n",i,nums[i],
+                java.util.Arrays.toString(dp),java.util.Arrays.toString(cnt));
+        }
+        int result=0;
+        for (int i=0;i<n;i++) if (dp[i]==maxLen) result+=cnt[i];
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println("Answer: "+findNumberOfLIS(new int[]{1,3,5,4,7}));
+    }
+}`,out:`Processing nums=[1, 3, 5, 4, 7]
+  i=1 num=3  dp=[1, 2, 1, 1, 1] cnt=[1, 1, 1, 1, 1]
+  i=2 num=5  dp=[1, 2, 3, 1, 1] cnt=[1, 1, 1, 1, 1]
+  i=3 num=4  dp=[1, 2, 3, 3, 1] cnt=[1, 1, 1, 1, 1]
+  i=4 num=7  dp=[1, 2, 3, 3, 4] cnt=[1, 1, 1, 1, 2]
+Answer: 2`},
+  {label:'Best Interview ✅',time:'O(n²)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Number of LIS ═══
+public class NumLISInterview {
+    static int findNumberOfLIS(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n], count=new int[n];
+        java.util.Arrays.fill(dp,1);
+        java.util.Arrays.fill(count,1); // each element alone = 1 LIS of length 1
+        int maxLen=1;
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++) {
+                if (nums[j]<nums[i]) {
+                    if (dp[j]+1>dp[i]) {
+                        // Found a STRICTLY LONGER LIS ending at i
+                        dp[i]=dp[j]+1;
+                        count[i]=count[j]; // reset: only count[j] ways to form this
+                    } else if (dp[j]+1==dp[i]) {
+                        // Found ANOTHER way to form the same length LIS
+                        count[i]+=count[j]; // accumulate
+                    }
+                }
+            }
+            maxLen=Math.max(maxLen,dp[i]);
+        }
+        // Collect all indices that achieve the max LIS length
+        int result=0;
+        for (int i=0;i<n;i++) if (dp[i]==maxLen) result+=count[i];
+        return result;
+    }
+    public static void main(String[] args) {
+        System.out.println(findNumberOfLIS(new int[]{1,3,5,4,7}));        // 2
+        System.out.println(findNumberOfLIS(new int[]{2,2,2,2,2}));        // 5
+        System.out.println(findNumberOfLIS(new int[]{1,2,4,3,5,4,7,2})); // 3
+        System.out.println(findNumberOfLIS(new int[]{3,1,2}));             // 1
+    }
+}`,out:`2
+5
+3
+1`},
+ ],
+ mistakes:['Setting count[i]=count[j] when lengths are equal (should be +=), or += when lengths differ (should be =)','Forgetting to sum ALL dp[i]==maxLen elements at the end — not just the last one'],
+ tips:['The two-array trick (dp[] for length, count[] for frequency) is the definitive approach','No O(n log n) version for counting — the binary search approach cannot track counts easily']
+},
+
+// ══════════════════════════════════════
+// 4. RUSSIAN DOLL ENVELOPES
+// ══════════════════════════════════════
+{id:'p4',title:'Russian Doll Envelopes',lc:'LeetCode #354',
+ desc:'You have envelopes with dimensions [w,h]. One envelope can fit into another if and only if BOTH the width AND height are strictly greater. Find the maximum number of envelopes you can nest together.',
+ state:'After sorting, dp[i] = max envelopes ending at envelope i (sorted by w asc, h desc for same w)',
+ rec:'dp[i] = 1 + max(dp[j]) for all j<i where w[j]<w[i] AND h[j]<h[i]  (same as LIS on heights after sort)',
+ base:'dp[i]=1 for all i',
+ extra:`<div class="ibox key"><p><strong>The Crucial Sort Trick:</strong></p>
+<p>Sort by WIDTH ascending. For envelopes with the SAME width, sort by HEIGHT <strong>descending</strong>.</p>
+<p><strong>Why descending for same width?</strong> Two envelopes with the same width CANNOT nest (strict inequality needed). If we sorted heights ascending for same width, both [3,3] and [3,4] might appear in the LIS on heights, incorrectly suggesting one fits in the other. Descending ensures only one from each width group can be in the LIS.</p></div>
+<div class="p-sub">📊 Example: envelopes=[[5,4],[6,4],[6,7],[2,3]]</div>
+<div class="dp-vis"><table>
+<tr><th>Step</th><th>Envelope</th><th>Notes</th></tr>
+<tr><td class="base">Sort</td><td>[2,3],[5,4],[6,7],[6,4]</td><td>Width ASC. Same width 6: heights DESC (7 before 4)</td></tr>
+<tr><td class="hl">Heights</td><td>[3, 4, 7, 4]</td><td>Extract heights only for LIS</td></tr>
+<tr><td class="ans">LIS on heights</td><td>[3, 4, 7] length=3</td><td>LIS on [3,4,7,4]: skip the 4 at end (already have 7)</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent2);margin-top:0.35rem;">Answer=3: [2,3]⊂[5,4]⊂[6,7]. The [6,4] is skipped because w=6 equals [6,7]'s width.</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class RussianDollBrute {
+    static int maxEnvelopes(int[][] e) {
+        Arrays.sort(e,(a,b)->a[0]!=b[0]?a[0]-b[0]:a[1]-b[1]);
+        return dfs(e,-1,-1);
+    }
+    static int dfs(int[][] e, int lastW, int lastH) {
+        int best=0;
+        for (int[] env:e)
+            if (env[0]>lastW&&env[1]>lastH)
+                best=Math.max(best,1+dfs(e,env[0],env[1]));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxEnvelopes(new int[][]{{5,4},{6,4},{6,7},{2,3}})); // 3
+        System.out.println(maxEnvelopes(new int[][]{{1,1},{1,1},{1,1}}));        // 1
+    }
+}`,out:`3
+1`},
+  {label:'DP O(n²)',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class RussianDollDP {
+    static int maxEnvelopes(int[][] envelopes) {
+        // Sort: width ASC, same width → height DESC
+        Arrays.sort(envelopes,(a,b)->a[0]!=b[0]?a[0]-b[0]:b[1]-a[1]);
+        int n=envelopes.length, best=1;
+        int[] dp=new int[n]; Arrays.fill(dp,1);
+        for (int i=1;i<n;i++) {
+            for (int j=0;j<i;j++)
+                if (envelopes[j][1]<envelopes[i][1]) // only check heights (widths already sorted)
+                    dp[i]=Math.max(dp[i],dp[j]+1);
+            best=Math.max(best,dp[i]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxEnvelopes(new int[][]{{5,4},{6,4},{6,7},{2,3}}));  // 3
+        System.out.println(maxEnvelopes(new int[][]{{1,1},{1,1},{1,1}}));         // 1
+        System.out.println(maxEnvelopes(new int[][]{{2,100},{3,200},{4,300},{5,500},{5,400},{5,250},{6,370},{6,380}})); // 6
+    }
+}`,out:`3
+1
+6`},
+  {label:'O(n log n) ✅',time:'O(n log n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class RussianDollNLogN {
+    static int lengthOfLIS(int[] nums) {
+        int[] tails=new int[nums.length]; int size=0;
+        for (int num:nums) {
+            int lo=0,hi=size;
+            while(lo<hi){int mid=(lo+hi)/2;if(tails[mid]<num)lo=mid+1;else hi=mid;}
+            tails[lo]=num; if(lo==size) size++;
+        }
+        return size;
+    }
+    static int maxEnvelopes(int[][] envelopes) {
+        // Sort: width ASC, same width → height DESC (key trick!)
+        Arrays.sort(envelopes,(a,b)->a[0]!=b[0]?a[0]-b[0]:b[1]-a[1]);
+        // Extract heights and find LIS
+        int[] heights=new int[envelopes.length];
+        for (int i=0;i<envelopes.length;i++) heights[i]=envelopes[i][1];
+        return lengthOfLIS(heights);
+    }
+    public static void main(String[] args) {
+        System.out.println(maxEnvelopes(new int[][]{{5,4},{6,4},{6,7},{2,3}})); // 3
+        System.out.println(maxEnvelopes(new int[][]{{1,1},{1,1},{1,1}}));        // 1
+        System.out.println(maxEnvelopes(new int[][]{{46,89},{53,98},{11,57},{3,13}})); // 3
+    }
+}`,out:`3
+1
+3`},
+  {label:'Why DESC sort works',time:'O(n log n)',space:'O(n)',
+   code:`import java.util.Arrays;
+// Demonstrates WHY sorting same-width by height DESC is essential
+public class RussianDollWhy {
+    static int lisLength(int[] heights) {
+        int[] tails=new int[heights.length]; int size=0;
+        for (int h:heights) {
+            int lo=0,hi=size;
+            while(lo<hi){int mid=(lo+hi)/2;if(tails[mid]<h)lo=mid+1;else hi=mid;}
+            tails[lo]=h; if(lo==size)size++;
+        }
+        return size;
+    }
+    static int maxEnvelopes(int[][] env) {
+        Arrays.sort(env,(a,b)->a[0]!=b[0]?a[0]-b[0]:b[1]-a[1]); // DESC for same width
+        int[] h=new int[env.length]; for(int i=0;i<env.length;i++)h[i]=env[i][1];
+        return lisLength(h);
+    }
+    static int wrongMaxEnvelopes(int[][] env) {
+        Arrays.sort(env,(a,b)->a[0]!=b[0]?a[0]-b[0]:a[1]-b[1]); // ASC for same width (WRONG)
+        int[] h=new int[env.length]; for(int i=0;i<env.length;i++)h[i]=env[i][1];
+        return lisLength(h);
+    }
+    public static void main(String[] args) {
+        int[][] e={{3,3},{3,4},{3,5}}; // all same width, should NOT nest!
+        System.out.println("Correct (DESC): "+maxEnvelopes(e.clone()));     // 1
+        System.out.println("Wrong   (ASC):  "+wrongMaxEnvelopes(e.clone())); // 3 ← BUG!
+        e=new int[][]{{5,4},{6,4},{6,7},{2,3}};
+        System.out.println("Correct: "+maxEnvelopes(e));  // 3
+    }
+}`,out:`Correct (DESC): 1
+Wrong   (ASC):  3 ← BUG!
+Correct: 3`},
+  {label:'Best Interview ✅',time:'O(n log n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Russian Doll Envelopes ═══
+import java.util.Arrays;
+public class RussianDollInterview {
+    static int maxEnvelopes(int[][] envelopes) {
+        // Step 1: Sort — width ASC, SAME width → height DESC
+        // Reason for DESC: prevents two envelopes of equal width
+        // from both appearing in the LIS (strict inequality required)
+        Arrays.sort(envelopes,(a,b)->
+            a[0]!=b[0] ? a[0]-b[0] : b[1]-a[1]);
+        // Step 2: Find LIS on heights only
+        // (widths are already in ascending order after the sort)
+        int[] tails=new int[envelopes.length]; int size=0;
+        for (int[] env:envelopes) {
+            int h=env[1], lo=0, hi=size;
+            while (lo<hi) {
+                int mid=(lo+hi)>>>1;
+                if (tails[mid]<h) lo=mid+1; else hi=mid;
+            }
+            tails[lo]=h; if (lo==size) size++;
+        }
+        return size;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxEnvelopes(new int[][]{{5,4},{6,4},{6,7},{2,3}})); // 3
+        System.out.println(maxEnvelopes(new int[][]{{1,1},{1,1},{1,1}}));        // 1
+        System.out.println(maxEnvelopes(new int[][]{{1,2},{2,3},{3,4},{4,5}})); // 4
+        System.out.println(maxEnvelopes(new int[][]{{3,3},{3,4},{4,5}}));        // 2
+    }
+}`,out:`3
+1
+4
+2`},
+ ],
+ mistakes:['Sorting same-width heights ASCENDING instead of DESCENDING — causes wrong answer by allowing same-width envelopes to nest','Not extracting heights separately before LIS — comparing both dimensions inside LIS loop causes bugs'],
+ tips:['The DESC sort for same width is the entire difficulty of this problem — spend time explaining it','This pattern generalises: any 2D/multi-D "strictly fits inside" problem → sort + LIS. Mention this explicitly']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2ⁿ')||a.time.includes('2^')?'r':a.time.includes('n log n')||a.time.includes('nlogn')?'g':a.time.includes('n²')||a.time.includes('n²')?'y':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('✅')?'g':a.space.includes('O(n)')?'y':a.space.includes('n²')?'r':'y'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

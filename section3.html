@@ -1,0 +1,1201 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 3 — Memoization (Top-Down DP) | DP Masterclass</title>
+<style>
+:root{
+  --bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;
+  --border:#1e1e35;--border-hi:#2e2e55;
+  --accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;
+  --text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;
+  --kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;--cm:#64748b;--cls:#f9a8d4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.toc-sub{font-size:0.75rem;padding-left:1.5rem;}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+
+.section-hero{background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.12),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+
+.content h2{font-size:1.45rem;font-weight:800;margin:2.5rem 0 1rem;padding-top:0.5rem;line-height:1.3;background:linear-gradient(135deg,var(--text-1),var(--text-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.content h3{font-size:1.1rem;font-weight:700;margin:1.8rem 0 0.75rem;color:var(--accent2);}
+.content h4{font-size:0.97rem;font-weight:700;margin:1.2rem 0 0.5rem;color:var(--accent4);}
+.content p{color:var(--text-2);margin-bottom:0.9rem;font-size:0.93rem;line-height:1.8;}
+.content strong{color:var(--text-1);}
+.content ul,.content ol{color:var(--text-2);font-size:0.92rem;line-height:1.8;padding-left:1.4rem;margin-bottom:0.85rem;}
+.content li{margin-bottom:0.35rem;}
+.content li strong{color:var(--text-1);}
+.content code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.4rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85em;}
+
+.callout{border-radius:12px;padding:1.1rem 1.25rem;margin:1.2rem 0;border-left:4px solid;font-size:0.9rem;line-height:1.7;}
+.callout-title{font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;}
+.callout p,.callout ul{margin-bottom:0.3rem;color:var(--text-2);}
+.callout.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.callout.info .callout-title{color:var(--accent6);}
+.callout.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.callout.tip .callout-title{color:var(--accent3);}
+.callout.warn{background:rgba(245,158,11,0.07);border-color:var(--accent4);}
+.callout.warn .callout-title{color:var(--accent4);}
+.callout.danger{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.callout.danger .callout-title{color:var(--accent5);}
+.callout.purple{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.callout.purple .callout-title{color:var(--accent2);}
+
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:12px;margin:1rem 0;overflow:hidden;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.code-lang{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.code-label{font-size:0.72rem;color:var(--text-3);}
+.copy-btn{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent2);}
+pre{padding:1.2rem;overflow-x:auto;font-size:0.82rem;line-height:1.75;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#6ee7b7;}.num{color:#fcd34d;}.cm{color:#64748b;font-style:italic;}.cls{color:#f9a8d4;}
+
+.output-block{background:#050510;border:1px solid var(--border);border-radius:12px;margin:0.5rem 0 1.2rem;overflow:hidden;}
+.output-header{padding:0.5rem 1rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent3);display:flex;align-items:center;gap:0.5rem;}
+.output-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;}
+pre.output{padding:0.9rem 1.2rem;font-size:0.82rem;line-height:1.75;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+
+.tbl-wrap{overflow-x:auto;margin:1rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.7rem 0.9rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+tbody td{padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+tbody tr:hover td{background:rgba(124,106,245,0.04);}
+tbody td:first-child{color:var(--text-1);font-weight:600;}
+.green{color:var(--accent3)!important;}.red{color:var(--accent5)!important;}.yellow{color:var(--accent4)!important;}
+
+.collapsible{border:1px solid var(--border);border-radius:12px;margin:0.75rem 0;overflow:hidden;}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;background:var(--bg-card);transition:background 0.2s;user-select:none;}
+.collapsible-header:hover{background:rgba(124,106,245,0.05);}
+.collapsible-header h4{font-size:0.9rem;font-weight:700;color:var(--text-1);margin:0;}
+.collapsible-arrow{color:var(--accent2);font-size:0.9rem;transition:transform 0.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(90deg);}
+.collapsible-body{display:none;padding:1rem 1.2rem;border-top:1px solid var(--border);background:var(--bg-2);}
+.collapsible.open .collapsible-body{display:block;}
+
+.diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1.2rem 0;overflow-x:auto;text-align:center;}
+.diagram-title{font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+
+.complexity{display:inline-flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;}
+.cx-item{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.75rem;font-size:0.78rem;}
+.cx-label{color:var(--text-3);margin-right:0.3rem;}
+.cx-val{color:var(--accent4);font-weight:700;font-family:monospace;}
+
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0.75rem;margin:0.75rem 0;}
+.step{display:flex;gap:1rem;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;}
+.step::before{counter-increment:step;content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.step-text{font-size:0.86rem;color:var(--text-2);line-height:1.65;}
+.step-text strong{color:var(--text-1);}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.mini-card h4{font-size:0.86rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-1);}
+.mini-card p,.mini-card ul{font-size:0.8rem;color:var(--text-2);margin:0;line-height:1.6;}
+.mini-card ul{padding-left:1.1rem;}
+
+.highlight-box{background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(52,211,153,0.04));border:1px solid rgba(124,106,245,0.25);border-radius:12px;padding:1.2rem 1.4rem;margin:1rem 0;}
+.highlight-box h4{color:var(--accent2);font-size:0.9rem;margin-bottom:0.5rem;}
+
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
+.checklist li{display:flex;gap:0.5rem;font-size:0.86rem;color:var(--text-2);align-items:flex-start;}
+.checklist li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.checklist li.no::before{content:'✗';color:var(--accent5);}
+
+.dryrun{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:12px;padding:1.2rem;margin:1rem 0;}
+.dryrun-title{font-size:0.78rem;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;}
+.dryrun-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;font-size:0.82rem;color:var(--text-2);padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.dryrun-row:last-child{border-bottom:none;}
+.dryrun-row .label{color:var(--accent6);font-weight:700;min-width:130px;font-family:monospace;flex-shrink:0;}
+.dryrun-row .val{color:var(--text-1);flex:1;}
+.dryrun-row .note{color:var(--accent3);font-style:italic;font-size:0.78rem;font-weight:600;}
+.dryrun-row .cached{color:var(--accent4);font-style:italic;font-size:0.78rem;font-weight:700;}
+
+/* memo table visual */
+.memo-table-vis{display:flex;gap:0;margin:0.8rem 0;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.memo-cell{flex:1;padding:0.5rem 0.3rem;text-align:center;border-right:1px solid var(--border);background:var(--bg-2);}
+.memo-cell:last-child{border-right:none;}
+.memo-cell .idx{font-size:0.68rem;color:var(--text-3);font-family:monospace;}
+.memo-cell .val{font-size:0.88rem;font-weight:700;font-family:monospace;margin-top:0.2rem;}
+.memo-cell.filled{background:rgba(52,211,153,0.1);}
+.memo-cell.filled .val{color:var(--accent3);}
+.memo-cell.empty .val{color:var(--text-3);}
+.memo-cell.current{background:rgba(245,158,11,0.12);}
+.memo-cell.current .val{color:var(--accent4);}
+
+.section-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.grid2{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.main{padding:1rem 0.8rem 3rem;}pre{font-size:0.74rem;}.memo-table-vis{flex-wrap:wrap;}.memo-cell{min-width:50px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span>
+      <span>Section 3</span><span>›</span>
+      <span>Memoization</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section2.html" class="nav-pill">← Section 2</a>
+    <a href="section4.html" class="nav-pill primary">Section 4 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section2.html">← Section 2: Recursion</a>
+  <a href="section4.html">Section 4: Tabulation →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Table of Contents</div>
+  <a class="toc-item" href="#what-is-memo">1. What is Memoization?</a>
+  <a class="toc-item" href="#why-caching-works">2. Why Caching Works</a>
+  <a class="toc-item" href="#template">3. The Memoization Template</a>
+  <a class="toc-item" href="#fib-memo">4. Fibonacci — Full Walkthrough</a>
+  <a class="toc-item toc-sub" href="#before-memo">Before Memoization</a>
+  <a class="toc-item toc-sub" href="#after-memo">After Memoization</a>
+  <a class="toc-item toc-sub" href="#fib-dryrun">Step-by-step Dry Run</a>
+  <a class="toc-item toc-sub" href="#memo-table-fill">Memo Table Filling</a>
+  <a class="toc-item" href="#when-to-use">5. When to Use Memoization</a>
+  <a class="toc-item" href="#more-examples">6. More Examples</a>
+  <a class="toc-item toc-sub" href="#climbing-stairs">Climbing Stairs</a>
+  <a class="toc-item toc-sub" href="#min-cost">Min Cost Climbing Stairs</a>
+  <a class="toc-item toc-sub" href="#coin-change-intro">Coin Change (Intro)</a>
+  <a class="toc-item toc-sub" href="#grid-paths">Grid Paths</a>
+  <a class="toc-item" href="#hashmap-memo">7. Memoization with HashMap</a>
+  <a class="toc-item" href="#2d-memo">8. 2D Memoization</a>
+  <a class="toc-item" href="#memo-vs-tab">9. Memoization vs Tabulation</a>
+  <a class="toc-item" href="#complexity">10. Complexity Analysis</a>
+  <a class="toc-item" href="#interview-tips">11. Interview Tips</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 All Sections</div>
+  <a class="toc-item" href="index.html">🏠 Home</a>
+  <a class="toc-item" href="section1.html">1 · Introduction to DP</a>
+  <a class="toc-item" href="section2.html">2 · Recursion Foundation</a>
+  <a class="toc-item active" href="section3.html">3 · Memoization</a>
+  <a class="toc-item" href="section4.html">4 · Tabulation</a>
+  <a class="toc-item" href="section5.html">5 · Space Optimization</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 3 of 24 · Top-Down DP · Beginner Friendly</div>
+  <h1>Memoization — Top-Down Dynamic Programming</h1>
+  <p>Memoization is the simplest and most natural way to apply DP. You take a recursive solution you already know, add a single array to cache answers, and suddenly it becomes blazingly fast. This section teaches you exactly how to do that — with multiple complete examples.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱️ ~80 min read</div>
+    <div class="hero-chip">💻 6 complete Java programs</div>
+    <div class="hero-chip">📊 5 visual diagrams</div>
+    <div class="hero-chip">🎯 Core DP technique</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════ 1. WHAT IS MEMO ══════════════════════════ -->
+<h2 id="what-is-memo">1. What is Memoization?</h2>
+
+<p><strong>Memoization</strong> means: <em>remember (store) the result of a function call so you never have to compute the same thing twice.</em></p>
+
+<p>The word "memoization" comes from the Latin word <em>memorandum</em> — meaning "to be remembered". It is NOT the same as "memorization" (though the idea is similar).</p>
+
+<div class="callout info">
+  <div class="callout-title">📖 Simple Analogy — The Homework Copy</div>
+  <p>Imagine you are solving 100 math problems. Problem 47 asks: "What is 234 × 567?" You work it out: 132,678.</p>
+  <p>Later, problem 83 asks the SAME thing: "What is 234 × 567?"</p>
+  <p>Without memoization: you multiply again from scratch.</p>
+  <p>With memoization: you look at your notebook where you wrote the answer the first time → 132,678. Done in 1 second.</p>
+  <p>That notebook is your <strong>memo table</strong>.</p>
+</div>
+
+<h3>Memoization = Recursion + a Notebook (Cache)</h3>
+
+<p>There are only two changes you make to a recursive function to add memoization:</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-text">
+      <strong>Before computing:</strong> Check if the answer is already in the cache. If YES → return the cached answer immediately.
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-text">
+      <strong>After computing:</strong> Store the answer in the cache before returning it.
+    </div>
+  </div>
+</div>
+
+<p>That's really all there is to it. Two lines of code transform an exponential algorithm into a linear one.</p>
+
+<!-- ══════════════════════════ 2. WHY CACHING WORKS ══════════════════════════ -->
+<h2 id="why-caching-works">2. Why Does Caching Work?</h2>
+
+<p>Caching works because of a property called <strong>referential transparency</strong> — a fancy way of saying: <em>if you call a function with the same input, you always get the same output.</em></p>
+
+<div class="callout tip">
+  <div class="callout-title">💡 The Core Insight</div>
+  <p>If <code>fib(10)</code> is always 55, no matter when or how many times you call it, then you only need to compute it <strong>once</strong>. The second time someone asks for it, just hand back the answer you already have.</p>
+  <p>This is safe ONLY when the answer depends purely on the input — not on any global state, random numbers, or time. DP functions always satisfy this rule.</p>
+</div>
+
+<h3>When Does Caching NOT Work?</h3>
+<ul>
+  <li>Functions that depend on random numbers (output changes every call)</li>
+  <li>Functions that read from files or databases (data can change)</li>
+  <li>Functions with side effects (like printing — you'd skip the print on a cache hit)</li>
+</ul>
+<p>DP functions are <strong>pure functions</strong> — same input = same output, always. That's why caching is safe.</p>
+
+<!-- ══════════════════════════ 3. TEMPLATE ══════════════════════════ -->
+<h2 id="template">3. The Universal Memoization Template</h2>
+
+<p>Here is the exact template you can apply to almost any recursive function to add memoization:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Universal Memoization Template</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm">// STEP 1: Create a memo array (size depends on input range)</span>
+<span class="kw">int</span>[] memo = <span class="kw">new int</span>[MAX_N + <span class="num">1</span>];
+<span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>); <span class="cm">// -1 means "not computed yet"</span>
+
+<span class="kw">static int</span> <span class="fn">solve</span>(<span class="kw">int</span> n) {
+
+    <span class="cm">// STEP 2: Base case(s) — same as pure recursion</span>
+    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> BASE_VALUE;
+
+    <span class="cm">// STEP 3: Cache check — if already computed, return it</span>
+    <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) <span class="kw">return</span> memo[n];
+
+    <span class="cm">// STEP 4: Compute (same as pure recursion)</span>
+    <span class="kw">int</span> result = SOME_COMPUTATION_USING_solve(n - <span class="num">1</span>);
+
+    <span class="cm">// STEP 5: Store in cache before returning</span>
+    memo[n] = result;
+    <span class="kw">return</span> memo[n];
+}</pre>
+</div>
+
+<div class="callout purple">
+  <div class="callout-title">📌 Why use -1 as the "not computed" marker?</div>
+  <p>Because most DP problems return non-negative values (counts, lengths, costs ≥ 0). So -1 is a safe "empty" marker — it's a value that a valid answer would never be.</p>
+  <p>Exception: if the answer can be negative (e.g., stock problems), use <code>Integer.MIN_VALUE</code> or a separate boolean array <code>computed[]</code> instead.</p>
+</div>
+
+<!-- ══════════════════════════ 4. FIBONACCI ══════════════════════════ -->
+<h2 id="fib-memo">4. Fibonacci — The Complete Memoization Walkthrough</h2>
+
+<p>We established in Section 1 that naive recursive Fibonacci is horribly slow because it recomputes the same values over and over. Now we fix it.</p>
+
+<h3 id="before-memo">Before Memoization — The Problem Visualized</h3>
+
+<div class="diagram">
+  <div class="diagram-title">📊 fib(6) WITHOUT Memoization — Counting duplicates</div>
+  <svg viewBox="0 0 740 330" width="100%" style="max-width:740px;">
+    <defs>
+      <marker id="a1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#4a4a80"/>
+      </marker>
+    </defs>
+    <!-- fib(6) -->
+    <rect x="305" y="8" width="130" height="34" rx="7" fill="rgba(124,106,245,0.22)" stroke="#7c6af5" stroke-width="2"/>
+    <text x="370" y="30" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700" font-family="monospace">fib(6) = 8</text>
+
+    <!-- fib(5), fib(4) -->
+    <rect x="120" y="70" width="120" height="32" rx="7" fill="rgba(124,106,245,0.16)" stroke="#7c6af5" stroke-width="1.5"/>
+    <text x="180" y="91" text-anchor="middle" fill="#a78bfa" font-size="13" font-family="monospace">fib(5)=5</text>
+    <rect x="500" y="70" width="130" height="32" rx="7" fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="565" y="86" text-anchor="middle" fill="#f87171" font-size="12" font-family="monospace">fib(4)=3  🔴×2</text>
+
+    <!-- fib(4),fib(3) from fib(5) -->
+    <rect x="30" y="135" width="120" height="32" rx="7" fill="rgba(248,113,113,0.16)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="90" y="151" text-anchor="middle" fill="#f87171" font-size="12" font-family="monospace">fib(4)=3 🔴</text>
+    <rect x="210" y="135" width="120" height="32" rx="7" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="270" y="151" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(3)=2 🟡×3</text>
+
+    <!-- fib(3),fib(2) from right fib(4) -->
+    <rect x="420" y="135" width="120" height="32" rx="7" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="480" y="151" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">fib(3)=2 🟡</text>
+    <rect x="598" y="135" width="120" height="32" rx="7" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="658" y="151" text-anchor="middle" fill="#34d399" font-size="12" font-family="monospace">fib(2)=1 🟢×5</text>
+
+    <!-- Level 4 — partial -->
+    <rect x="0" y="200" width="100" height="28" rx="6" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="50" y="219" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="monospace">fib(3)=2 🟡</text>
+    <rect x="110" y="200" width="100" height="28" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+    <text x="160" y="219" text-anchor="middle" fill="#34d399" font-size="11" font-family="monospace">fib(2)=1 🟢</text>
+    <rect x="220" y="200" width="100" height="28" rx="6" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1"/>
+    <text x="270" y="219" text-anchor="middle" fill="#34d399" font-size="11" font-family="monospace">fib(2)=1 🟢</text>
+    <rect x="330" y="200" width="100" height="28" rx="6" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-width="1"/>
+    <text x="380" y="219" text-anchor="middle" fill="#a78bfa" font-size="11" font-family="monospace">fib(1)=1</text>
+
+    <!-- Edges -->
+    <line x1="340" y1="42" x2="225" y2="70" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="400" y1="42" x2="515" y2="70" stroke="#4a4a80" stroke-width="1.5"/>
+    <line x1="150" y1="102" x2="100" y2="135" stroke="#4a4a80" stroke-width="1.2"/>
+    <line x1="210" y1="102" x2="260" y2="135" stroke="#4a4a80" stroke-width="1.2"/>
+    <line x1="540" y1="102" x2="480" y2="135" stroke="#4a4a80" stroke-width="1.2"/>
+    <line x1="590" y1="102" x2="650" y2="135" stroke="#4a4a80" stroke-width="1.2"/>
+    <line x1="70" y1="167" x2="45" y2="200" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="110" y1="167" x2="155" y2="200" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="250" y1="167" x2="255" y2="200" stroke="#4a4a80" stroke-width="1"/>
+    <line x1="290" y1="167" x2="365" y2="200" stroke="#4a4a80" stroke-width="1"/>
+
+    <!-- Legend -->
+    <rect x="0" y="245" width="740" height="78" rx="8" fill="rgba(30,30,53,0.5)" stroke="var(--border)" stroke-width="1"/>
+    <text x="370" y="264" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700">🔴 fib(4) computed 2 times   🟡 fib(3) computed 3 times   🟢 fib(2) computed 5 times</text>
+    <text x="370" y="283" text-anchor="middle" fill="#text-3" font-size="11" fill="#5a5a80">Total calls for fib(6) = 25</text>
+    <text x="370" y="302" text-anchor="middle" fill="#34d399" font-size="11">With memoization: only 7 unique calls (one per distinct value 0..6)</text>
+    <text x="370" y="318" text-anchor="middle" fill="#a78bfa" font-size="11">Speedup: 25 calls → 7 calls. For fib(40): 331,160,281 calls → just 41 calls!</text>
+  </svg>
+</div>
+
+<h3 id="after-memo">After Memoization — How the Cache Eliminates Repeats</h3>
+
+<div class="diagram">
+  <div class="diagram-title">📊 fib(6) WITH Memoization — Each value computed exactly once</div>
+  <svg viewBox="0 0 680 290" width="100%" style="max-width:680px;">
+    <!-- Main path (left side — what actually gets computed) -->
+    <text x="170" y="20" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">✅ COMPUTED PATH (goes left)</text>
+    <text x="510" y="20" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">📦 CACHE HITS (instant lookup)</text>
+
+    <!-- Computed nodes -->
+    <rect x="110" y="35" width="120" height="34" rx="7" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="170" y="57" text-anchor="middle" fill="#34d399" font-size="13" font-family="monospace" font-weight="700">fib(6) → 8</text>
+
+    <rect x="30" y="100" width="120" height="32" rx="7" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="90" y="121" text-anchor="middle" fill="#34d399" font-size="13" font-family="monospace">fib(5) → 5</text>
+
+    <rect x="0" y="163" width="110" height="32" rx="7" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="55" y="184" text-anchor="middle" fill="#34d399" font-size="13" font-family="monospace">fib(4) → 3</text>
+
+    <rect x="0" y="226" width="100" height="28" rx="6" fill="rgba(52,211,153,0.08)" stroke="#34d399" stroke-width="1"/>
+    <text x="50" y="245" text-anchor="middle" fill="#34d399" font-size="12" font-family="monospace">fib(3) → 2</text>
+    <rect x="110" y="226" width="90" height="28" rx="6" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-width="1"/>
+    <text x="155" y="245" text-anchor="middle" fill="#a78bfa" font-size="12" font-family="monospace">fib(2)→1</text>
+    <rect x="210" y="226" width="80" height="28" rx="6" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1"/>
+    <text x="250" y="245" text-anchor="middle" fill="#a78bfa" font-size="12" font-family="monospace">fib(1)=1</text>
+    <rect x="0" y="262" width="80" height="24" rx="5" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="40" y="279" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="monospace">fib(2)=1</text>
+    <rect x="90" y="262" width="80" height="24" rx="5" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+    <text x="130" y="279" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="monospace">fib(1)=1</text>
+
+    <!-- Edges left path -->
+    <line x1="140" y1="69" x2="110" y2="100" stroke="#34d399" stroke-width="1.5"/>
+    <line x1="60" y1="132" x2="45" y2="163" stroke="#34d399" stroke-width="1.5"/>
+    <line x1="30" y1="195" x2="30" y2="226" stroke="#34d399" stroke-width="1.5"/>
+    <line x1="60" y1="254" x2="35" y2="262" stroke="#34d399" stroke-width="1"/>
+    <line x1="80" y1="254" x2="120" y2="262" stroke="#34d399" stroke-width="1"/>
+    <line x1="115" y1="195" x2="148" y2="226" stroke="#34d399" stroke-width="1.5"/>
+    <line x1="155" y1="254" x2="245" y2="226" stroke="#34d399" stroke-width="1"/>
+
+    <!-- Cache hit boxes -->
+    <rect x="360" y="100" width="155" height="32" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4"/>
+    <text x="437" y="121" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">📦 fib(4) from cache</text>
+    <rect x="380" y="160" width="155" height="32" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4"/>
+    <text x="457" y="181" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">📦 fib(3) from cache</text>
+    <rect x="400" y="220" width="155" height="32" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4"/>
+    <text x="477" y="241" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">📦 fib(2) from cache</text>
+
+    <!-- Right path arrows showing cache hits -->
+    <line x1="200" y1="57" x2="360" y2="116" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="120" y1="121" x2="380" y2="176" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="90" y1="184" x2="400" y2="236" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4"/>
+
+    <text x="440" y="118" fill="#f59e0b" font-size="10">← needed by fib(6)</text>
+    <text x="460" y="178" fill="#f59e0b" font-size="10">← needed by fib(5)</text>
+    <text x="476" y="238" fill="#f59e0b" font-size="10">← needed by fib(4)</text>
+
+    <!-- Key -->
+    <text x="340" y="275" fill="#34d399" font-size="11">🟢 = Computed fresh  |</text>
+    <text x="490" y="275" fill="#f59e0b" font-size="11">📦 = Read from cache (instant!)</text>
+  </svg>
+</div>
+
+<h3 id="fib-dryrun">Step-by-Step Dry Run with Cache</h3>
+
+<p>Let's trace <code>fib(5)</code> with memoization, step by step. Watch how the cache fills up and starts returning values immediately:</p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — fib(5) with memo[]</div>
+  <div class="dryrun-row"><span class="label">Call fib(5)</span><span class="val">memo[5] == -1 → compute → calls fib(4) and fib(3)</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(4)</span><span class="val">memo[4] == -1 → compute → calls fib(3) and fib(2)</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(3)</span><span class="val">memo[3] == -1 → compute → calls fib(2) and fib(1)</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(2)</span><span class="val">memo[2] == -1 → compute → calls fib(1) and fib(0)</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(1)</span><span class="val">BASE CASE → return 1</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(0)</span><span class="val">BASE CASE → return 0</span></div>
+  <div class="dryrun-row"><span class="label">↩ fib(2)</span><span class="val">= fib(1)+fib(0) = 1+0 = 1 → <strong>memo[2] = 1</strong> → return 1</span><span class="note">STORED!</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(1)</span><span class="val">BASE CASE → return 1</span></div>
+  <div class="dryrun-row"><span class="label">↩ fib(3)</span><span class="val">= fib(2)+fib(1) = 1+1 = 2 → <strong>memo[3] = 2</strong> → return 2</span><span class="note">STORED!</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(2)</span><span class="val">memo[2] == 1 → return 1 instantly!</span><span class="cached">📦 CACHE HIT</span></div>
+  <div class="dryrun-row"><span class="label">↩ fib(4)</span><span class="val">= fib(3)+fib(2) = 2+1 = 3 → <strong>memo[4] = 3</strong> → return 3</span><span class="note">STORED!</span></div>
+  <div class="dryrun-row"><span class="label">Call fib(3)</span><span class="val">memo[3] == 2 → return 2 instantly!</span><span class="cached">📦 CACHE HIT</span></div>
+  <div class="dryrun-row"><span class="label">↩ fib(5)</span><span class="val">= fib(4)+fib(3) = 3+2 = 5 → <strong>memo[5] = 5</strong> → return 5 ✓</span><span class="note">FINAL!</span></div>
+</div>
+
+<p><strong>Total calls with memoization: 9</strong> (vs 15 without it for fib(5)). For fib(40): <strong>79 calls</strong> instead of 331 million!</p>
+
+<h3 id="memo-table-fill">How the Memo Table Fills Up</h3>
+
+<p>Here's a visual of the memo array state after computing fib(6):</p>
+
+<div class="diagram">
+  <div class="diagram-title">📊 Memo Array State After fib(6)</div>
+  <div class="memo-table-vis">
+    <div class="memo-cell filled"><div class="idx">memo[0]</div><div class="val">0</div></div>
+    <div class="memo-cell filled"><div class="idx">memo[1]</div><div class="val">1</div></div>
+    <div class="memo-cell filled"><div class="idx">memo[2]</div><div class="val">1</div></div>
+    <div class="memo-cell filled"><div class="idx">memo[3]</div><div class="val">2</div></div>
+    <div class="memo-cell filled"><div class="idx">memo[4]</div><div class="val">3</div></div>
+    <div class="memo-cell filled"><div class="idx">memo[5]</div><div class="val">5</div></div>
+    <div class="memo-cell current"><div class="idx">memo[6]</div><div class="val">8</div></div>
+    <div class="memo-cell empty"><div class="idx">memo[7]</div><div class="val">-1</div></div>
+    <div class="memo-cell empty"><div class="idx">memo[8]</div><div class="val">-1</div></div>
+    <div class="memo-cell empty"><div class="idx">memo[9]</div><div class="val">-1</div></div>
+  </div>
+  <p style="font-size:0.78rem;color:var(--text-3);margin-top:0.5rem;text-align:center;">🟢 Green = filled during fib(6) &nbsp;|&nbsp; 🟡 Yellow = the answer we asked for &nbsp;|&nbsp; Gray = untouched (-1)</p>
+</div>
+
+<h3>The Complete Memoized Fibonacci Program</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Fibonacci — Complete Memoization Solution</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">FibMemo</span> {
+
+    <span class="kw">static int</span>[] memo;
+
+    <span class="kw">static long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+        <span class="cm">// Base cases</span>
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0L</span>;
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1L</span>;
+
+        <span class="cm">// Cache check — already computed?</span>
+        <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) <span class="kw">return</span> memo[n];
+
+        <span class="cm">// Compute, store, return</span>
+        memo[n] = (<span class="kw">int</span>) (<span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>));
+        <span class="kw">return</span> memo[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> maxN = <span class="num">50</span>;
+        memo = <span class="kw">new int</span>[maxN + <span class="num">1</span>];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Fibonacci numbers (memoized):"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">20</span>; i++) {
+            memo = <span class="kw">new int</span>[i + <span class="num">2</span>];
+            <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+            <span class="cls">System</span>.<span class="fn">out</span>.<span class="fn">printf</span>(<span class="str">"fib(%2d) = %d\n"</span>, i, <span class="fn">fib</span>(i));
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">Fibonacci numbers (memoized):
+fib( 0) = 0
+fib( 1) = 1
+fib( 2) = 1
+fib( 3) = 2
+fib( 4) = 3
+fib( 5) = 5
+fib( 6) = 8
+fib( 7) = 13
+fib( 8) = 21
+fib( 9) = 34
+fib(10) = 55
+fib(11) = 89
+fib(12) = 144
+fib(13) = 233
+fib(14) = 377
+fib(15) = 610
+fib(16) = 987
+fib(17) = 1597
+fib(18) = 2584
+fib(19) = 4181
+fib(20) = 6765</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n) — memo array + call stack</span></div>
+  <div class="cx-item"><span class="cx-label">Without memo:</span><span class="cx-val">O(2ⁿ)</span></div>
+</div>
+
+<!-- ══════════════════════════ 5. WHEN TO USE ══════════════════════════ -->
+<h2 id="when-to-use">5. When Should You Use Memoization?</h2>
+
+<div class="grid2">
+  <div class="mini-card">
+    <h4 class="green">✅ Use Memoization When:</h4>
+    <ul>
+      <li>You already have a working recursive solution</li>
+      <li>The recursion has overlapping subproblems</li>
+      <li>The function is pure (same input = same output)</li>
+      <li>You want to quickly convert recursion to DP without restructuring</li>
+      <li>The problem has natural recursive structure (tree, divide & conquer)</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4 class="red">❌ Avoid Memoization When:</h4>
+    <ul>
+      <li>Input is very large (n > 10,000) → risk of stack overflow</li>
+      <li>No overlapping subproblems (caching gives zero benefit)</li>
+      <li>Function has side effects (cache would skip them)</li>
+      <li>Memory is extremely constrained</li>
+      <li>Tabulation (bottom-up) is simpler for that problem</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 6. MORE EXAMPLES ══════════════════════════ -->
+<h2 id="more-examples">6. More Memoization Examples</h2>
+
+<!-- CLIMBING STAIRS -->
+<h3 id="climbing-stairs">Example 1: Climbing Stairs</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #70)</div>
+  <p>You are climbing a staircase. It takes <code>n</code> steps to reach the top. Each time you can climb either <strong>1 step</strong> or <strong>2 steps</strong>. How many distinct ways can you climb to the top?</p>
+  <p><strong>Input:</strong> n = 5 &nbsp; <strong>Output:</strong> 8</p>
+</div>
+
+<h4>Think Through It:</h4>
+<p>To reach step <code>n</code>, you either came from step <code>n-1</code> (took 1 step) or from step <code>n-2</code> (took 2 steps).</p>
+<p>So: <code>ways(n) = ways(n-1) + ways(n-2)</code></p>
+<p>This is literally Fibonacci in disguise! Base cases: <code>ways(1) = 1</code>, <code>ways(2) = 2</code></p>
+
+<div class="dryrun">
+  <div class="dryrun-title">🔍 Dry Run — n=5</div>
+  <div class="dryrun-row"><span class="label">ways(1) = 1</span><span class="val">Only one way: [1]</span></div>
+  <div class="dryrun-row"><span class="label">ways(2) = 2</span><span class="val">Two ways: [1,1] or [2]</span></div>
+  <div class="dryrun-row"><span class="label">ways(3) = 3</span><span class="val">= ways(2)+ways(1) = 2+1 = 3</span></div>
+  <div class="dryrun-row"><span class="label">ways(4) = 5</span><span class="val">= ways(3)+ways(2) = 3+2 = 5</span></div>
+  <div class="dryrun-row"><span class="label">ways(5) = 8</span><span class="val">= ways(4)+ways(3) = 5+3 = 8 ✓</span></div>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Climbing Stairs — Memoization</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">ClimbingStairs</span> {
+
+    <span class="kw">static int</span>[] memo;
+
+    <span class="kw">static int</span> <span class="fn">climbStairs</span>(<span class="kw">int</span> n) {
+        <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="cm">// only one way: [1]</span>
+        <span class="kw">if</span> (n == <span class="num">2</span>) <span class="kw">return</span> <span class="num">2</span>;  <span class="cm">// two ways: [1,1] or [2]</span>
+
+        <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) <span class="kw">return</span> memo[n]; <span class="cm">// cache hit</span>
+
+        memo[n] = <span class="fn">climbStairs</span>(n - <span class="num">1</span>) + <span class="fn">climbStairs</span>(n - <span class="num">2</span>);
+        <span class="kw">return</span> memo[n];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span>[] testCases = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">20</span>};
+        <span class="kw">for</span> (<span class="kw">int</span> n : testCases) {
+            memo = <span class="kw">new int</span>[n + <span class="num">1</span>];
+            <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"climbStairs(%2d) = %d\n"</span>, n, <span class="fn">climbStairs</span>(n));
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">climbStairs( 1) = 1
+climbStairs( 2) = 2
+climbStairs( 3) = 3
+climbStairs( 4) = 5
+climbStairs( 5) = 8
+climbStairs(10) = 89
+climbStairs(20) = 10946</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- MIN COST -->
+<h3 id="min-cost">Example 2: Min Cost Climbing Stairs</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #746)</div>
+  <p>Each step has a cost. You can start from step 0 or 1. From any step, you can take 1 or 2 steps. Find the minimum cost to reach the top (past the last step).</p>
+  <p><strong>Input:</strong> cost = [10, 15, 20] &nbsp; <strong>Output:</strong> 15</p>
+  <p><strong>Explanation:</strong> Start at index 1 (cost=15), take 2 steps → reach top. Total = 15.</p>
+</div>
+
+<p><strong>State:</strong> <code>minCost(i)</code> = minimum cost to reach step <code>i</code></p>
+<p><strong>Recurrence:</strong> <code>minCost(i) = cost[i] + min(minCost(i-1), minCost(i-2))</code></p>
+<p><strong>Base cases:</strong> <code>minCost(0) = cost[0]</code>, <code>minCost(1) = cost[1]</code></p>
+<p><strong>Answer:</strong> <code>min(minCost(n-1), minCost(n-2))</code> — we can take 1 or 2 final steps to "top"</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Min Cost Climbing Stairs — Memoization</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">MinCostClimbingStairs</span> {
+
+    <span class="kw">static int</span>[] cost;
+    <span class="kw">static int</span>[] memo;
+
+    <span class="cm">// minCost(i) = min total cost to stand on step i and pay its cost</span>
+    <span class="kw">static int</span> <span class="fn">minCost</span>(<span class="kw">int</span> i) {
+        <span class="cm">// Base cases: cost to reach step 0 or step 1</span>
+        <span class="kw">if</span> (i == <span class="num">0</span>) <span class="kw">return</span> cost[<span class="num">0</span>];
+        <span class="kw">if</span> (i == <span class="num">1</span>) <span class="kw">return</span> cost[<span class="num">1</span>];
+
+        <span class="kw">if</span> (memo[i] != -<span class="num">1</span>) <span class="kw">return</span> memo[i]; <span class="cm">// cache hit</span>
+
+        <span class="cm">// Pay cost[i] + minimum of coming from i-1 or i-2</span>
+        memo[i] = cost[i] + <span class="cls">Math</span>.<span class="fn">min</span>(<span class="fn">minCost</span>(i - <span class="num">1</span>), <span class="fn">minCost</span>(i - <span class="num">2</span>));
+        <span class="kw">return</span> memo[i];
+    }
+
+    <span class="kw">static int</span> <span class="fn">solve</span>(<span class="kw">int</span>[] c) {
+        cost = c;
+        <span class="kw">int</span> n = cost.length;
+        memo = <span class="kw">new int</span>[n];
+        <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);
+        <span class="cm">// Top is beyond the last step — choose min of last or second-last</span>
+        <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">min</span>(<span class="fn">minCost</span>(n - <span class="num">1</span>), <span class="fn">minCost</span>(n - <span class="num">2</span>));
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">solve</span>(<span class="kw">new int</span>[]{<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>}));        <span class="cm">// 15</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">solve</span>(<span class="kw">new int</span>[]{<span class="num">1</span>, <span class="num">100</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">100</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">100</span>, <span class="num">1</span>})); <span class="cm">// 6</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">15
+6</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(n)</span></div>
+</div>
+
+<!-- COIN CHANGE INTRO -->
+<h3 id="coin-change-intro">Example 3: Coin Change (Minimum Coins)</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #322)</div>
+  <p>Given coin denominations and a target amount, find the <strong>minimum number of coins</strong> to make up that amount. Return -1 if it's not possible.</p>
+  <p><strong>Input:</strong> coins = [1, 5, 6, 9], amount = 11 &nbsp; <strong>Output:</strong> 2 (5+6)</p>
+</div>
+
+<p><strong>State:</strong> <code>minCoins(amount)</code> = minimum coins needed to make exactly <code>amount</code></p>
+<p><strong>Recurrence:</strong> For each coin c: <code>minCoins(amount) = 1 + min over all coins c of minCoins(amount - c)</code></p>
+<p><strong>Base case:</strong> <code>minCoins(0) = 0</code> (zero coins needed to make amount 0)</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Coin Change — Memoization</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">CoinChangeMemo</span> {
+
+    <span class="kw">static int</span>[] coins;
+    <span class="kw">static int</span>[] memo;
+
+    <span class="kw">static int</span> <span class="fn">minCoins</span>(<span class="kw">int</span> amount) {
+        <span class="cm">// Base case: 0 coins needed to make amount 0</span>
+        <span class="kw">if</span> (amount == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (amount &lt; <span class="num">0</span>) <span class="kw">return</span> -<span class="num">1</span>; <span class="cm">// not possible</span>
+
+        <span class="cm">// Cache check</span>
+        <span class="kw">if</span> (memo[amount] != -<span class="num">2</span>) <span class="kw">return</span> memo[amount]; <span class="cm">// -2 = not computed</span>
+
+        <span class="kw">int</span> minSoFar = <span class="cls">Integer</span>.MAX_VALUE;
+
+        <span class="cm">// Try each coin</span>
+        <span class="kw">for</span> (<span class="kw">int</span> coin : coins) {
+            <span class="kw">int</span> sub = <span class="fn">minCoins</span>(amount - coin);
+            <span class="kw">if</span> (sub != -<span class="num">1</span> &amp;&amp; sub &lt; minSoFar) {
+                minSoFar = sub; <span class="cm">// update minimum</span>
+            }
+        }
+
+        <span class="cm">// If minSoFar never updated → impossible</span>
+        memo[amount] = (minSoFar == <span class="cls">Integer</span>.MAX_VALUE) ? -<span class="num">1</span> : minSoFar + <span class="num">1</span>;
+        <span class="kw">return</span> memo[amount];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        coins = <span class="kw">new int</span>[]{<span class="num">1</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">9</span>};
+
+        <span class="kw">int</span>[] amounts = {<span class="num">0</span>, <span class="num">3</span>, <span class="num">6</span>, <span class="num">11</span>, <span class="num">12</span>, <span class="num">15</span>};
+        <span class="kw">for</span> (<span class="kw">int</span> a : amounts) {
+            memo = <span class="kw">new int</span>[a + <span class="num">1</span>];
+            <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">2</span>); <span class="cm">// -2 = "not computed"</span>
+            <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"coins=%s  amount=%-3d  minCoins=%d\n"</span>,
+                <span class="cls">Arrays</span>.<span class="fn">toString</span>(coins), a, <span class="fn">minCoins</span>(a));
+        }
+
+        <span class="cm">// Test impossible case</span>
+        coins = <span class="kw">new int</span>[]{<span class="num">2</span>};
+        memo = <span class="kw">new int</span>[<span class="num">4</span>]; <span class="cls">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">2</span>);
+        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"\ncoins=[2]  amount=3  minCoins=%d (impossible)\n"</span>, <span class="fn">minCoins</span>(<span class="num">3</span>));
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">coins=[1, 5, 6, 9]  amount=0    minCoins=0
+coins=[1, 5, 6, 9]  amount=3    minCoins=3
+coins=[1, 5, 6, 9]  amount=6    minCoins=1
+coins=[1, 5, 6, 9]  amount=11   minCoins=2
+coins=[1, 5, 6, 9]  amount=12   minCoins=2
+coins=[1, 5, 6, 9]  amount=15   minCoins=2
+
+coins=[2]  amount=3  minCoins=-1 (impossible)</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(amount × coins)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(amount)</span></div>
+</div>
+
+<!-- GRID PATHS -->
+<h3 id="grid-paths">Example 4: Unique Paths in a Grid</h3>
+
+<div class="callout info">
+  <div class="callout-title">📌 Problem (LeetCode #62)</div>
+  <p>A robot starts at the top-left corner of an <code>m × n</code> grid. It can only move <strong>right</strong> or <strong>down</strong>. How many unique paths are there to reach the bottom-right corner?</p>
+  <p><strong>Input:</strong> m=3, n=3 &nbsp; <strong>Output:</strong> 6</p>
+</div>
+
+<p><strong>State:</strong> <code>paths(row, col)</code> = number of ways to reach cell (row,col) from (0,0)</p>
+<p><strong>Recurrence:</strong> <code>paths(r, c) = paths(r-1, c) + paths(r, c-1)</code> (came from above or left)</p>
+<p><strong>Base cases:</strong> <code>paths(0, c) = 1</code> and <code>paths(r, 0) = 1</code> (first row/col: only one way)</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">Unique Grid Paths — 2D Memoization</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="cls">UniquePaths</span> {
+
+    <span class="kw">static int</span>[][] memo;
+
+    <span class="kw">static int</span> <span class="fn">paths</span>(<span class="kw">int</span> r, <span class="kw">int</span> c) {
+        <span class="cm">// Base case: first row or first column — only one way to get there</span>
+        <span class="kw">if</span> (r == <span class="num">0</span> || c == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cm">// Cache check</span>
+        <span class="kw">if</span> (memo[r][c] != -<span class="num">1</span>) <span class="kw">return</span> memo[r][c];
+
+        <span class="cm">// Can come from above (r-1,c) or from left (r,c-1)</span>
+        memo[r][c] = <span class="fn">paths</span>(r - <span class="num">1</span>, c) + <span class="fn">paths</span>(r, c - <span class="num">1</span>);
+        <span class="kw">return</span> memo[r][c];
+    }
+
+    <span class="kw">static int</span> <span class="fn">uniquePaths</span>(<span class="kw">int</span> m, <span class="kw">int</span> n) {
+        memo = <span class="kw">new int</span>[m][n];
+        <span class="kw">for</span> (<span class="kw">int</span>[] row : memo)
+            java.util.<span class="cls">Arrays</span>.<span class="fn">fill</span>(row, -<span class="num">1</span>);
+        <span class="kw">return</span> <span class="fn">paths</span>(m - <span class="num">1</span>, n - <span class="num">1</span>); <span class="cm">// target is bottom-right</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Paths in 3×3 grid: "</span> + <span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">3</span>)); <span class="cm">// 6</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Paths in 3×7 grid: "</span> + <span class="fn">uniquePaths</span>(<span class="num">3</span>, <span class="num">7</span>)); <span class="cm">// 28</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Paths in 7×3 grid: "</span> + <span class="fn">uniquePaths</span>(<span class="num">7</span>, <span class="num">3</span>)); <span class="cm">// 28</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Paths in 1×1 grid: "</span> + <span class="fn">uniquePaths</span>(<span class="num">1</span>, <span class="num">1</span>)); <span class="cm">// 1</span>
+
+        <span class="cm">// Show full memo table for 3×3</span>
+        memo = <span class="kw">new int</span>[<span class="num">3</span>][<span class="num">3</span>];
+        <span class="kw">for</span> (<span class="kw">int</span>[] row : memo) java.util.<span class="cls">Arrays</span>.<span class="fn">fill</span>(row, -<span class="num">1</span>);
+        <span class="fn">paths</span>(<span class="num">2</span>, <span class="num">2</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\nMemo table for 3×3:"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span>[] row : memo) {
+            <span class="kw">for</span> (<span class="kw">int</span> v : row) <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"%3d"</span>, v == -<span class="num">1</span> ? <span class="num">0</span> : v);
+            <span class="cls">System</span>.out.<span class="fn">println</span>();
+        }
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">Paths in 3×3 grid: 6
+Paths in 3×7 grid: 28
+Paths in 7×3 grid: 28
+Paths in 1×1 grid: 1
+
+Memo table for 3×3:
+  1  1  1
+  1  2  3
+  1  3  6</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(m × n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(m × n) — 2D memo</span></div>
+</div>
+
+<!-- ══════════════════════════ 7. HASHMAP ══════════════════════════ -->
+<h2 id="hashmap-memo">7. Memoization with HashMap</h2>
+
+<p>Sometimes the input isn't a simple integer in a small range. For example, the state might be a pair (i, j), a string, or a combination of values. In these cases, use a <strong>HashMap</strong> as the memo instead of an array.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">HashMap Memoization — General Pattern</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">HashMap</span>;
+<span class="kw">import</span> java.util.<span class="cls">Map</span>;
+
+<span class="kw">public class</span> <span class="cls">HashMapMemoExample</span> {
+
+    <span class="cm">// Using HashMap for 2D state (row, col) as key string</span>
+    <span class="kw">static</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; memo = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;();
+
+    <span class="kw">static int</span> <span class="fn">paths</span>(<span class="kw">int</span> r, <span class="kw">int</span> c) {
+        <span class="kw">if</span> (r == <span class="num">0</span> || c == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+        <span class="cls">String</span> key = r + <span class="str">","</span> + c; <span class="cm">// build a unique key from (r, c)</span>
+
+        <span class="kw">if</span> (memo.<span class="fn">containsKey</span>(key)) <span class="kw">return</span> memo.<span class="fn">get</span>(key); <span class="cm">// cache hit</span>
+
+        <span class="kw">int</span> result = <span class="fn">paths</span>(r - <span class="num">1</span>, c) + <span class="fn">paths</span>(r, c - <span class="num">1</span>);
+        memo.<span class="fn">put</span>(key, result); <span class="cm">// store in map</span>
+        <span class="kw">return</span> result;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">paths</span>(<span class="num">5</span>, <span class="num">5</span>)); <span class="cm">// 70</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="fn">paths</span>(<span class="num">10</span>, <span class="num">10</span>)); <span class="cm">// 48620</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">70
+48620</pre>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">⚠️ Array vs HashMap — Which to Use?</div>
+  <ul>
+    <li><strong>Use an array</strong> when: the state is a single integer in a small, known range (e.g., 0 to n). Array is faster — O(1) lookup with no hashing overhead.</li>
+    <li><strong>Use a HashMap</strong> when: the state is complex (pairs, strings, large integers, sparse). HashMap is more flexible but slightly slower — O(1) average but with a larger constant.</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════ 8. 2D MEMO ══════════════════════════ -->
+<h2 id="2d-memo">8. 2D Memoization — When State Has Two Dimensions</h2>
+
+<p>Some problems require TWO things to describe the state — like position (row AND column), or two string positions. For these, use a 2D array: <code>memo[i][j]</code>.</p>
+
+<div class="callout info">
+  <div class="callout-title">📌 Example: Longest Common Subsequence (Preview)</div>
+  <p>To compare strings <code>s1</code> and <code>s2</code>, the state is: <em>how long is the LCS of the first i characters of s1 and first j characters of s2?</em></p>
+  <p>This requires <code>memo[i][j]</code> — a 2D array. We'll cover LCS fully in Section 9 and 12.</p>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="code-lang">Java</span><span class="code-label">2D Memoization Template</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.<span class="cls">Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">TwoDMemo</span> {
+
+    <span class="kw">static int</span>[][] memo;
+    <span class="kw">static</span> <span class="cls">String</span> s1, s2;
+
+    <span class="cm">// lcs(i, j) = LCS length of s1[0..i-1] and s2[0..j-1]</span>
+    <span class="kw">static int</span> <span class="fn">lcs</span>(<span class="kw">int</span> i, <span class="kw">int</span> j) {
+        <span class="cm">// Base case: if either string is empty, LCS = 0</span>
+        <span class="kw">if</span> (i == <span class="num">0</span> || j == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+
+        <span class="cm">// Cache check</span>
+        <span class="kw">if</span> (memo[i][j] != -<span class="num">1</span>) <span class="kw">return</span> memo[i][j];
+
+        <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i - <span class="num">1</span>) == s2.<span class="fn">charAt</span>(j - <span class="num">1</span>)) {
+            <span class="cm">// Last characters match: include them, recurse on the rest</span>
+            memo[i][j] = <span class="num">1</span> + <span class="fn">lcs</span>(i - <span class="num">1</span>, j - <span class="num">1</span>);
+        } <span class="kw">else</span> {
+            <span class="cm">// Last chars don't match: skip one from either string, take best</span>
+            memo[i][j] = <span class="cls">Math</span>.<span class="fn">max</span>(<span class="fn">lcs</span>(i - <span class="num">1</span>, j), <span class="fn">lcs</span>(i, j - <span class="num">1</span>));
+        }
+        <span class="kw">return</span> memo[i][j];
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        s1 = <span class="str">"ABCBDAB"</span>; s2 = <span class="str">"BDCAB"</span>;
+        memo = <span class="kw">new int</span>[s1.<span class="fn">length</span>() + <span class="num">1</span>][s2.<span class="fn">length</span>() + <span class="num">1</span>];
+        <span class="kw">for</span> (<span class="kw">int</span>[] row : memo) <span class="cls">Arrays</span>.<span class="fn">fill</span>(row, -<span class="num">1</span>);
+        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"LCS of \"%s\" and \"%s\" = %d\n"</span>, s1, s2,
+            <span class="fn">lcs</span>(s1.<span class="fn">length</span>(), s2.<span class="fn">length</span>())); <span class="cm">// 4 (BCAB or BDAB)</span>
+
+        s1 = <span class="str">"AGGTAB"</span>; s2 = <span class="str">"GXTXAYB"</span>;
+        memo = <span class="kw">new int</span>[s1.<span class="fn">length</span>() + <span class="num">1</span>][s2.<span class="fn">length</span>() + <span class="num">1</span>];
+        <span class="kw">for</span> (<span class="kw">int</span>[] row : memo) <span class="cls">Arrays</span>.<span class="fn">fill</span>(row, -<span class="num">1</span>);
+        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"LCS of \"%s\" and \"%s\" = %d\n"</span>, s1, s2,
+            <span class="fn">lcs</span>(s1.<span class="fn">length</span>(), s2.<span class="fn">length</span>())); <span class="cm">// 4 (GTAB)</span>
+    }
+}</pre>
+</div>
+
+<div class="output-block">
+  <div class="output-header">Output</div>
+<pre class="output">LCS of "ABCBDAB" and "BDCAB" = 4
+LCS of "AGGTAB" and "GXTXAYB" = 4</pre>
+</div>
+
+<div class="complexity">
+  <div class="cx-item"><span class="cx-label">Time:</span><span class="cx-val">O(m × n)</span></div>
+  <div class="cx-item"><span class="cx-label">Space:</span><span class="cx-val">O(m × n)</span></div>
+</div>
+
+<!-- ══════════════════════════ 9. MEMO VS TAB ══════════════════════════ -->
+<h2 id="memo-vs-tab">9. Memoization vs Tabulation — Side by Side</h2>
+
+<p>Both give the same answer. The difference is in <em>how</em> they get there:</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>Feature</th><th>Memoization (Top-Down)</th><th>Tabulation (Bottom-Up)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Direction</td><td>Start at big, go to small (n → 0)</td><td>Start at small, go to big (0 → n)</td></tr>
+    <tr><td>Uses recursion?</td><td class="green">Yes</td><td class="red">No</td></tr>
+    <tr><td>Computes only needed states?</td><td class="green">Yes — lazy evaluation</td><td class="red">No — computes all states</td></tr>
+    <tr><td>Risk of stack overflow?</td><td class="yellow">Yes (deep recursion)</td><td class="green">No</td></tr>
+    <tr><td>Easier to derive from recursion?</td><td class="green">Yes — just add cache</td><td class="yellow">Requires restructuring</td></tr>
+    <tr><td>Space efficiency</td><td class="yellow">O(n) + call stack</td><td class="green">O(n) only (optimizable to O(1))</td></tr>
+    <tr><td>Best for interview first attempt?</td><td class="green">Yes</td><td class="yellow">After memoization works</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">💡 Interview Strategy</div>
+  <p>In an interview, write memoization first — it's easier to derive from the recursive solution you've already reasoned about. Then, if the interviewer asks you to "optimize" or "avoid recursion", convert to tabulation.</p>
+  <p>Most interviewers accept either approach. Memoization is perfectly valid in interviews.</p>
+</div>
+
+<!-- ══════════════════════════ 10. COMPLEXITY ══════════════════════════ -->
+<h2 id="complexity">10. Complexity Analysis of Memoization</h2>
+
+<p>Analyzing memoized DP is straightforward using this formula:</p>
+
+<div class="highlight-box">
+  <h4>📊 Time Complexity Formula for Memoization</h4>
+  <p><strong>Time = Number of unique states × Work per state</strong></p>
+  <p>Because each state is computed exactly once and cached, the total work is simply the number of distinct (state, computation) pairs.</p>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>States</th><th>Work / State</th><th>Total Time</th><th>Space</th></tr></thead>
+  <tbody>
+    <tr><td>Fibonacci</td><td>n</td><td>O(1)</td><td class="green">O(n)</td><td class="yellow">O(n)</td></tr>
+    <tr><td>Climbing Stairs</td><td>n</td><td>O(1)</td><td class="green">O(n)</td><td class="yellow">O(n)</td></tr>
+    <tr><td>Coin Change</td><td>amount</td><td>O(coins)</td><td class="green">O(amount × coins)</td><td class="yellow">O(amount)</td></tr>
+    <tr><td>Unique Paths</td><td>m × n</td><td>O(1)</td><td class="green">O(m × n)</td><td class="yellow">O(m × n)</td></tr>
+    <tr><td>LCS (2 strings)</td><td>m × n</td><td>O(1)</td><td class="green">O(m × n)</td><td class="yellow">O(m × n)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Space complexity includes both the memo array AND the recursive call stack depth. For 1D problems, the call stack is O(n) deep, making total space O(n). This is why Tabulation can sometimes be more space-efficient.</p>
+
+<!-- ══════════════════════════ 11. INTERVIEW TIPS ══════════════════════════ -->
+<h2 id="interview-tips">11. Interview Tips for Memoization</h2>
+
+<div class="collapsible" id="c1">
+  <div class="collapsible-header" onclick="toggleCollapse('c1')">
+    <h4>🎯 How to Present Memoization in an Interview</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <div class="steps">
+      <div class="step"><div class="step-text"><strong>Start with recursion:</strong> "Let me first think about this recursively. The function will look like..." Write the pure recursive solution first.</div></div>
+      <div class="step"><div class="step-text"><strong>Identify the problem:</strong> "I notice that <code>solve(3)</code> is called multiple times in different branches. This is overlapping subproblems."</div></div>
+      <div class="step"><div class="step-text"><strong>Add memoization:</strong> "I'll add a memo array. Before computing, I check if the answer is cached. After computing, I store it." Add the two lines.</div></div>
+      <div class="step"><div class="step-text"><strong>State the complexity:</strong> "Now each state is computed only once. Time complexity is O(n), space is O(n) for the memo plus O(n) call stack."</div></div>
+      <div class="step"><div class="step-text"><strong>Offer to optimize:</strong> "If needed, I can convert this to a bottom-up tabulation to avoid the recursion overhead."</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="collapsible" id="c2">
+  <div class="collapsible-header" onclick="toggleCollapse('c2')">
+    <h4>🚨 Common Memoization Mistakes</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul class="checklist">
+      <li class="no">Using 0 as the "not computed" sentinel when 0 is a valid answer — use -1 or a separate boolean array instead</li>
+      <li class="no">Forgetting to initialize the memo array (Java gives 0s by default — danger!)</li>
+      <li class="no">Memo array too small — make sure size is at least n+1 if you access memo[n]</li>
+      <li class="no">Storing in memo BEFORE the recursive calls — store AFTER you have the result</li>
+      <li class="no">Not resetting memo between test cases in the same program</li>
+      <li class="no">Using global memo when the function is called multiple times with different inputs</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c3">
+  <div class="collapsible-header" onclick="toggleCollapse('c3')">
+    <h4>❓ Follow-Up Questions Interviewers Ask</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>"What if you needed to print the actual path (not just the count)?" — path reconstruction</li>
+      <li>"Can you convert this to bottom-up DP?" — yes, they're equivalent</li>
+      <li>"What happens if n is 10 million?" — stack overflow, need tabulation</li>
+      <li>"Is your memo thread-safe?" — No. For multi-threaded use, need synchronization</li>
+      <li>"What if the answer can be 0 or negative?" — use Integer.MIN_VALUE or a boolean array</li>
+    </ul>
+  </div>
+</div>
+
+<div class="collapsible" id="c4">
+  <div class="collapsible-header" onclick="toggleCollapse('c4')">
+    <h4>🧪 Edge Cases to Test</h4>
+    <span class="collapsible-arrow">▶</span>
+  </div>
+  <div class="collapsible-body">
+    <ul>
+      <li>n = 0 (should hit base case immediately — memo never filled)</li>
+      <li>n = 1 (should hit base case, no recursion needed)</li>
+      <li>Negative input (validate input or handle in base case)</li>
+      <li>Amount = 0 in coin change (answer is always 0)</li>
+      <li>No possible solution (e.g., coins = [2], amount = 3 → should return -1)</li>
+      <li>Very large n — check for integer overflow (use long if needed)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="highlight-box" style="margin-top:2rem;">
+  <h4>🏆 Section 3 — Key Takeaways</h4>
+  <ul class="checklist">
+    <li>Memoization = recursion + a cache (array or HashMap) that stores already-computed answers</li>
+    <li>Only two code changes needed: check cache before computing, store in cache after computing</li>
+    <li>Works because DP functions are pure — same input always gives the same output</li>
+    <li>Turns exponential O(2ⁿ) recursion into O(n) or O(n²) DP</li>
+    <li>Use -1 as the "not computed yet" marker (assumes answers are non-negative)</li>
+    <li>Use a 2D array <code>memo[i][j]</code> when the state has two dimensions</li>
+    <li>Use HashMap when states are complex, sparse, or non-integer</li>
+    <li>Memoization is the easiest first step from recursion — use it in interviews</li>
+    <li>Main downside: uses call stack — can overflow for large n. Fix: use Tabulation (Section 4)</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section2.html" class="sfooter-btn">← Section 2: Recursion</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Section Complete</button>
+  <a href="section4.html" class="sfooter-btn primary">Section 4: Tabulation →</a>
+</div>
+
+</div>
+</main>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function toggleCollapse(id){document.getElementById(id).classList.toggle('open');}
+function copyCode(btn){
+  const t=btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='Copied!';btn.style.color='#34d399';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);
+  });
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tocItems.forEach(t=>t.classList.remove('active'));
+      const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);
+      if(l)l.classList.add('active');
+    }
+  });
+},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400);
+});
+function markDone(){
+  let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(!d.includes(3)){d.push(3);localStorage.setItem('dp_completed',JSON.stringify(d));}
+  const b=document.getElementById('markDoneBtn');
+  b.textContent='✅ Section Complete!';b.classList.add('done');
+}
+(function(){
+  const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');
+  if(d.includes(3)){
+    const b=document.getElementById('markDoneBtn');
+    if(b){b.textContent='✅ Section Complete!';b.classList.add('done');}
+  }
+})();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

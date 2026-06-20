@@ -1,0 +1,1355 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 12 — String Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+.section-hero{background:linear-gradient(135deg,rgba(56,189,248,0.07),rgba(124,106,245,0.05));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.1),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent6);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* string pattern map */
+.str-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.75rem;margin:1rem 0 2rem;}
+.str-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem;}
+.str-card h4{font-size:0.82rem;font-weight:700;color:var(--accent6);margin-bottom:0.35rem;}
+.str-card p{font-size:0.76rem;color:var(--text-2);line-height:1.55;margin:0;}
+.str-card code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.82em;}
+/* prob card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(56,189,248,0.05),rgba(124,106,245,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-rec{background:rgba(124,106,245,0.1);color:var(--accent2);border:1px solid rgba(124,106,245,0.2);}
+.badge-base{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(56,189,248,0.12);border-color:var(--accent6);color:var(--accent6);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent6);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+pre.cb-pre::-webkit-scrollbar{height:4px;}
+pre.cb-pre::-webkit-scrollbar-track{background:transparent;}
+pre.cb-pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+pre.cb-pre::-webkit-scrollbar-thumb:hover{background:var(--accent6);}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.cx-table-wrap::-webkit-scrollbar{height:4px;}
+.cx-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.cx-table-wrap::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.cx-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--accent6);}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(56,189,248,0.1);color:var(--accent6);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(56,189,248,0.2);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(56,189,248,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox ul{color:var(--text-2);margin:0;padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox p{color:var(--text-2);margin:0 0 0.3rem;}
+.ibox strong{color:var(--text-1);}
+.ibox code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:3px;padding:0.05rem 0.3rem;font-family:monospace;font-size:0.85em;}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';}
+.ibox.key{background:rgba(167,139,250,0.07);border-color:var(--accent2);}
+.ibox.key::before{content:'🔑 ';}
+.dp-vis{overflow-x:auto;margin:0.75rem 0;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.dp-vis::-webkit-scrollbar{height:4px;}
+.dp-vis::-webkit-scrollbar-track{background:transparent;}
+.dp-vis::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.dp-vis::-webkit-scrollbar-thumb:hover{background:var(--accent6);}
+.dp-vis table{border-collapse:collapse;font-size:0.76rem;min-width:100%;}
+.dp-vis th{background:rgba(56,189,248,0.1);color:var(--accent6);padding:0.4rem 0.6rem;text-align:center;font-size:0.68rem;border:1px solid var(--border);}
+.dp-vis td{padding:0.35rem 0.55rem;border:1px solid var(--border);text-align:center;font-family:monospace;color:var(--text-2);}
+.dp-vis td.hl{background:rgba(52,211,153,0.12);color:var(--accent3);font-weight:700;}
+.dp-vis td.base{background:rgba(56,189,248,0.1);color:var(--accent6);font-weight:700;}
+.dp-vis td.ans{background:rgba(124,106,245,0.18);color:var(--accent2);font-weight:700;}
+.dp-vis .rh{background:rgba(56,189,248,0.08);color:var(--accent6);font-size:0.68rem;padding:0.35rem 0.5rem;font-weight:700;}
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent6);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(56,189,248,0.1);color:var(--accent6);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+.takeaway{background:linear-gradient(135deg,rgba(56,189,248,0.07),rgba(124,106,245,0.04));border:1px solid rgba(56,189,248,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent6);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}.str-map{grid-template-columns:1fr;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center"><div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Section 12</span><span>›</span><span>String DP</span></div></div>
+  <div class="nav-right">
+    <a href="section11.html" class="nav-pill">← Section 11</a>
+    <a href="section13.html" class="nav-pill primary">Section 13 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section11.html">← Section 11: Unbounded Knapsack</a>
+  <a href="section13.html">Section 13: Grid DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Problems</div>
+  <a class="toc-item" href="#p1">1. Longest Common Subsequence</a>
+  <a class="toc-item" href="#p2">2. Longest Common Substring</a>
+  <a class="toc-item" href="#p3">3. Edit Distance</a>
+  <a class="toc-item" href="#p4">4. Longest Palindromic Subsequence</a>
+  <a class="toc-item" href="#p5">5. Palindromic Substrings</a>
+  <a class="toc-item" href="#p6">6. Distinct Subsequences</a>
+  <a class="toc-item" href="#p7">7. Shortest Common Supersequence</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section11.html">11 · Unbounded Knapsack</a>
+  <a class="toc-item active" href="section12.html">12 · String DP</a>
+  <a class="toc-item" href="section13.html">13 · Grid DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 12 of 24 · String DP · 7 Problems · 5 Approaches Each</div>
+  <h1>String Dynamic Programming</h1>
+  <p>String DP problems compare, transform, or partition strings. They almost all use a 2D dp[i][j] table where i and j are positions in two strings (or both ends of one string). Master these 7 problems and you cover the majority of string DP asked in interviews.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 7 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">🔤 2D string tables</div>
+    <div class="hero-chip">🎯 Top interview problems</div>
+  </div>
+</div>
+
+<!-- Pattern Map -->
+<div class="str-map">
+  <div class="str-card"><h4>🔤 Two-String Compare</h4><p>State: <code>dp[i][j]</code> = answer for <code>s1[0..i-1]</code> and <code>s2[0..j-1]</code>. Match extends diagonal. Mismatch takes best of up/left. Examples: LCS, Edit Distance, SCS, Distinct Subsequences.</p></div>
+  <div class="str-card"><h4>🔁 Single-String Interval</h4><p>State: <code>dp[i][j]</code> = answer for <code>s[i..j]</code>. Fill by increasing length. Used when the sub-problem is a substring range. Examples: LPS, Count Palindromes, Palindrome Partitioning.</p></div>
+  <div class="str-card"><h4>📏 Subsequence vs Substring</h4><p>Subsequence: characters don't need to be contiguous. On mismatch → <code>max(skip left, skip right)</code>. Substring: characters must be contiguous. On mismatch → <code>reset to 0</code>.</p></div>
+  <div class="str-card"><h4>🗃️ Fill Direction</h4><p>Two-string problems: fill top-left → bottom-right, row by row. Interval problems (single string): fill by increasing interval length (length 1, then 2, then 3...).</p></div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 12 — Key Takeaways</h4>
+  <ul>
+    <li>All string DP uses 2D state: dp[i][j] for two-string or dp[i][j] for interval [i..j]</li>
+    <li>LCS: match → 1+diagonal. No match → max(up, left). Space-optimize with "prev" diagonal variable</li>
+    <li>LCSubstring: match → 1+diagonal. No match → 0 (RESET). Track global max, don't return dp[m][n]</li>
+    <li>Edit Distance: match → free (diagonal). No match → 1+min(replace, delete, insert)</li>
+    <li>LPS: if s[i]==s[j] → 2+dp[i+1][j-1]. Else → max(dp[i+1][j], dp[i][j-1]). Fill by length</li>
+    <li>LPS alternative: LPS(s) = LCS(s, reverse(s)) — elegant one-liner approach</li>
+    <li>Palindromic Substrings: expand-around-center in O(n²) time O(1) space — no DP needed!</li>
+    <li>Distinct Subsequences: match → dp[i-1][j-1]+dp[i-1][j]. No match → dp[i-1][j]. Answers grow fast — use long</li>
+    <li>SCS length: m + n − LCS(s1,s2). Reconstruct by tracing dp table same way as LCS</li>
+    <li>Space optimization: all two-string problems can reduce from O(m×n) to O(n) using 1D rolling array</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section11.html" class="sfooter-btn">← Section 11: Unbounded Knapsack</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section13.html" class="sfooter-btn primary">Section 13: Grid DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(12)){d.push(12);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(12)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    });
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(id,idx){
+  document.querySelectorAll(`#${id} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${id} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${en.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+function codeBlock(label,code,output){
+  return`<div class="cb"><div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div><pre class="cb-pre">${hl(code)}</pre></div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+const PROBLEMS=[
+
+// ══════════════════════════════════
+// 1. LCS
+// ══════════════════════════════════
+{id:'p1',title:'Longest Common Subsequence',lc:'LeetCode #1143',
+ desc:'Find the length of the longest common subsequence of two strings. A subsequence keeps characters in order but they need not be contiguous. E.g. LCS("ABCBDAB","BDCAB")=4 ("BCAB").',
+ state:'dp[i][j] = LCS length of s1[0..i-1] and s2[0..j-1]',
+ rec:'if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]  else: max(dp[i-1][j], dp[i][j-1])',
+ base:'dp[0][j]=0, dp[i][0]=0 — empty string has LCS 0 with anything',
+ extra:`<div class="p-sub">📊 LCS Table — s1="ABCB", s2="BCB"</div>
+<div class="dp-vis"><table>
+<tr><th>i\\j</th><th>""</th><th>B</th><th>C</th><th>B</th></tr>
+<tr><td class="rh">""</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td></tr>
+<tr><td class="rh">A</td><td class="base">0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">B</td><td class="base">0</td><td class="hl">1</td><td>1</td><td class="hl">1</td></tr>
+<tr><td class="rh">C</td><td class="base">0</td><td>1</td><td class="hl">2</td><td>2</td></tr>
+<tr><td class="rh">B</td><td class="base">0</td><td>1</td><td>2</td><td class="ans">3</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent3);margin-top:0.3rem;">Answer=3: LCS="BCB". Highlighted=cells where match occurred (diagonal+1).</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class LCSBrute {
+    static int lcs(String s1, String s2, int i, int j) {
+        if (i==0||j==0) return 0; // empty string → LCS=0
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return 1+lcs(s1,s2,i-1,j-1); // match: take it
+        return Math.max(lcs(s1,s2,i-1,j), // skip s1[i-1]
+                        lcs(s1,s2,i,j-1)); // skip s2[j-1]
+    }
+    public static void main(String[] args) {
+        System.out.println(lcs("ABCBDAB","BDCAB",7,5));  // 4
+        System.out.println(lcs("AGGTAB","GXTXAYB",6,7)); // 4
+    }
+}`,out:`4
+4`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class LCSMemo {
+    static Integer[][] memo;
+    static int lcs(String s1, String s2, int i, int j) {
+        if (i==0||j==0) return 0;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return memo[i][j]=1+lcs(s1,s2,i-1,j-1);
+        return memo[i][j]=Math.max(lcs(s1,s2,i-1,j),lcs(s1,s2,i,j-1));
+    }
+    public static void main(String[] args) {
+        String a="ABCBDAB",b="BDCAB";
+        memo=new Integer[a.length()+1][b.length()+1];
+        System.out.println(lcs(a,b,a.length(),b.length())); // 4
+    }
+}`,out:'4'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class LCSTab {
+    static int longestCommonSubsequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                if (s1.charAt(i-1)==s2.charAt(j-1))
+                    dp[i][j]=1+dp[i-1][j-1]; // match: diagonal+1
+                else
+                    dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]); // skip one
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubsequence("ABCBDAB","BDCAB"));  // 4
+        System.out.println(longestCommonSubsequence("abc","abc"));          // 3
+        System.out.println(longestCommonSubsequence("abc","def"));          // 0
+        System.out.println(longestCommonSubsequence("AGGTAB","GXTXAYB"));  // 4
+    }
+}`,out:`4
+3
+0
+4`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n) — rolling array',
+   code:`public class LCSOpt {
+    static int longestCommonSubsequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[] dp=new int[n+1];
+        for (int i=1;i<=m;i++) {
+            int prev=0; // saves dp[i-1][j-1] before it's overwritten
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j]; // save current dp[i-1][j]
+                if (s1.charAt(i-1)==s2.charAt(j-1))
+                    dp[j]=1+prev; // diagonal value
+                else
+                    dp[j]=Math.max(dp[j],dp[j-1]); // max(above, left)
+                prev=temp; // prev = old dp[i-1][j] for next j
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubsequence("ABCBDAB","BDCAB")); // 4
+        System.out.println(longestCommonSubsequence("AGGTAB","GXTXAYB"));// 4
+        System.out.println(longestCommonSubsequence("bl","yby"));         // 1
+    }
+}`,out:`4
+4
+1`},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: LCS ═══
+// + reconstruct the actual subsequence
+public class LCSInterview {
+    static int lcs(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[] dp=new int[n+1];
+        for (int i=1;i<=m;i++) {
+            int prev=0;
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j];
+                dp[j]=(s1.charAt(i-1)==s2.charAt(j-1))?1+prev:Math.max(dp[j],dp[j-1]);
+                prev=temp;
+            }
+        }
+        return dp[n];
+    }
+    // Bonus: reconstruct actual LCS string using 2D dp
+    static String lcsString(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                dp[i][j]=(s1.charAt(i-1)==s2.charAt(j-1))?1+dp[i-1][j-1]:Math.max(dp[i-1][j],dp[i][j-1]);
+        StringBuilder sb=new StringBuilder();
+        int i=m,j=n;
+        while (i>0&&j>0) {
+            if (s1.charAt(i-1)==s2.charAt(j-1)){ sb.append(s1.charAt(i-1)); i--; j--; }
+            else if (dp[i-1][j]>dp[i][j-1]) i--;
+            else j--;
+        }
+        return sb.reverse().toString();
+    }
+    public static void main(String[] args) {
+        System.out.println(lcs("ABCBDAB","BDCAB"));         // 4
+        System.out.println(lcsString("ABCBDAB","BDCAB"));   // BCAB or BDAB
+        System.out.println(lcs("AGGTAB","GXTXAYB"));        // 4
+        System.out.println(lcsString("AGGTAB","GXTXAYB"));  // GTAB
+    }
+}`,out:`4
+BCAB
+4
+GTAB`},
+ ],
+ mistakes:['Confusing LCS (non-contiguous) with LCSubstring (contiguous) — completely different on mismatch','The "prev" diagonal variable in space-optimized version is essential — missing it gives wrong answers'],
+ tips:['LCS is the foundation for SCS (shortest common supersequence), Edit Distance derivation, and Diff tools','Follow-up always comes: "Print the actual LCS" — trace back through the 2D dp table']
+},
+
+// ══════════════════════════════════
+// 2. LONGEST COMMON SUBSTRING
+// ══════════════════════════════════
+{id:'p2',title:'Longest Common Substring',lc:'Classic DP Problem',
+ desc:'Find the length of the longest common SUBSTRING of two strings. Unlike LCS, the substring must be contiguous — characters must appear consecutively in both strings. E.g. LCSubstring("ABAB","BABA")=3 ("BAB" or "ABA").',
+ state:'dp[i][j] = length of longest common substring ENDING at s1[i-1] and s2[j-1]',
+ rec:'if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]  else: dp[i][j]=0  (RESET to zero!)',
+ base:'dp[i][0]=0, dp[0][j]=0. Answer = global maximum of all dp[i][j] values.',
+ extra:`<div class="ibox key"><p><strong>LCS vs LCSubstring — The ONE difference:</strong></p>
+<ul>
+<li>LCS on mismatch: <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code> — skip one char</li>
+<li>LCSubstring on mismatch: <code>dp[i][j] = 0</code> — RESET the streak</li>
+</ul>
+<p style="margin-top:0.4rem;">Also: LCS answer is at <code>dp[m][n]</code>. LCSubstring answer is the <strong>max cell value in the entire table</strong>.</p></div>
+<div class="p-sub">📊 LCSubstring Table — s1="ABAB", s2="BABA"</div>
+<div class="dp-vis"><table>
+<tr><th>i\\j</th><th>""</th><th>B</th><th>A</th><th>B</th><th>A</th></tr>
+<tr><td class="rh">""</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td></tr>
+<tr><td class="rh">A</td><td class="base">0</td><td>0</td><td class="hl">1</td><td>0</td><td class="hl">1</td></tr>
+<tr><td class="rh">B</td><td class="base">0</td><td class="hl">1</td><td>0</td><td class="hl">2</td><td>0</td></tr>
+<tr><td class="rh">A</td><td class="base">0</td><td>0</td><td class="hl">2</td><td>0</td><td class="ans">3</td></tr>
+<tr><td class="rh">B</td><td class="base">0</td><td class="hl">1</td><td>0</td><td class="hl">3</td><td>0</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent3);margin-top:0.3rem;">Max cell=3 (appears twice). Longest common substring="ABA" or "BAB", length 3.</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(m²×n)',space:'O(1)',
+   code:`public class LCSubstrBrute {
+    static int lcSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        for (int i=0;i<m;i++)
+            for (int j=0;j<n;j++) {
+                int len=0;
+                while (i+len<m&&j+len<n&&s1.charAt(i+len)==s2.charAt(j+len)) len++;
+                best=Math.max(best,len);
+            }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(lcSubstring("ABAB","BABA")); // 3
+        System.out.println(lcSubstring("abc","xyz"));   // 0
+        System.out.println(lcSubstring("abcde","abfce"));// 2
+    }
+}`,out:`3
+0
+2`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class LCSubstrMemo {
+    static String s1, s2;
+    static int[][] memo;
+    // dp(i,j) = length of common substr ending at s1[i-1],s2[j-1]
+    static int dp(int i, int j) {
+        if (i==0||j==0) return 0;
+        if (memo[i][j]!=-1) return memo[i][j];
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return memo[i][j]=1+dp(i-1,j-1);
+        return memo[i][j]=0; // RESET — not contiguous
+    }
+    public static void main(String[] args) {
+        s1="ABAB"; s2="BABA";
+        int m=s1.length(), n=s2.length(), best=0;
+        memo=new int[m+1][n+1]; for(int[]r:memo)Arrays.fill(r,-1);
+        for (int i=1;i<=m;i++) for (int j=1;j<=n;j++) best=Math.max(best,dp(i,j));
+        System.out.println(best); // 3
+    }
+}`,out:'3'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class LCSubstrTab {
+    static int longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                if (s1.charAt(i-1)==s2.charAt(j-1)) {
+                    dp[i][j]=1+dp[i-1][j-1]; // extend the match
+                    best=Math.max(best,dp[i][j]);
+                }
+                // else dp[i][j]=0 already — Java default
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA"));    // 3
+        System.out.println(longestCommonSubstring("abcde","abfce"));  // 2 ("ab")
+        System.out.println(longestCommonSubstring("abc","xyz"));       // 0
+        System.out.println(longestCommonSubstring("abcdef","bcdef"));  // 5
+    }
+}`,out:`3
+2
+0
+5`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n)',
+   code:`public class LCSubstrOpt {
+    static int longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length(), best=0;
+        int[] dp=new int[n+1];
+        for (int i=1;i<=m;i++) {
+            int prev=0; // dp[i-1][j-1]
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j];
+                if (s1.charAt(i-1)==s2.charAt(j-1)) {
+                    dp[j]=prev+1;
+                    best=Math.max(best,dp[j]);
+                } else {
+                    dp[j]=0; // RESET
+                }
+                prev=temp;
+            }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA"));  // 3
+        System.out.println(longestCommonSubstring("GeeksforGeeks","GeeksQuiz")); // 5
+    }
+}`,out:`3
+5`},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: LCSubstring ═══
+// + bonus: print the actual substring
+public class LCSubstrInterview {
+    static String longestCommonSubstring(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int best=0, endIdx=0; // track where best ends in s1
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                if (s1.charAt(i-1)==s2.charAt(j-1)) {
+                    dp[i][j]=dp[i-1][j-1]+1;
+                    if (dp[i][j]>best) { best=dp[i][j]; endIdx=i; }
+                } // else dp[i][j]=0 (already)
+        return s1.substring(endIdx-best, endIdx); // extract substring
+    }
+    public static void main(String[] args) {
+        System.out.println(longestCommonSubstring("ABAB","BABA"));   // ABA or BAB
+        System.out.println(longestCommonSubstring("abcxyz","xyzabc")); // abc or xyz
+        System.out.println(longestCommonSubstring("abc","xyz"));       // "" (empty)
+        System.out.println(longestCommonSubstring("abcdef","bcdef"));  // bcdef
+    }
+}`,out:`ABA
+abc
+
+bcdef`},
+ ],
+ mistakes:['Not tracking a global "best" — the answer is NOT dp[m][n], it is the max cell in the table','Forgetting to reset dp[i][j]=0 on mismatch — this is the key difference from LCS'],
+ tips:['Track endIdx to reconstruct: s1.substring(endIdx-best, endIdx) gives the actual substring','Can also solve with suffix arrays in O(n log n) — mention this for bonus points in hard interviews']
+},
+
+// ══════════════════════════════════
+// 3. EDIT DISTANCE
+// ══════════════════════════════════
+{id:'p3',title:'Edit Distance (Levenshtein Distance)',lc:'LeetCode #72',
+ desc:'Given two strings, return the minimum number of operations to convert word1 to word2. Operations: Insert a character, Delete a character, Replace a character. Each costs 1 operation.',
+ state:'dp[i][j] = min operations to convert word1[0..i-1] to word2[0..j-1]',
+ rec:'if match: dp[i][j]=dp[i-1][j-1]. else: 1+min(dp[i-1][j-1] replace, dp[i-1][j] delete, dp[i][j-1] insert)',
+ base:'dp[i][0]=i (delete i chars from word1). dp[0][j]=j (insert j chars of word2)',
+ extra:`<div class="p-sub">📊 Edit Distance: "horse" → "ros" (answer=3)</div>
+<div class="dp-vis"><table>
+<tr><th>i\\j</th><th>""</th><th>r</th><th>o</th><th>s</th></tr>
+<tr><td class="rh">""</td><td class="base">0</td><td class="base">1</td><td class="base">2</td><td class="base">3</td></tr>
+<tr><td class="rh">h</td><td class="base">1</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td class="rh">o</td><td class="base">2</td><td>2</td><td class="hl">1</td><td>2</td></tr>
+<tr><td class="rh">r</td><td class="base">3</td><td class="hl">2</td><td>2</td><td>2</td></tr>
+<tr><td class="rh">s</td><td class="base">4</td><td>3</td><td>3</td><td class="hl">2</td></tr>
+<tr><td class="rh">e</td><td class="base">5</td><td>4</td><td>4</td><td class="ans">3</td></tr>
+</table></div>
+<div class="ibox info"><p><strong>The 3 operations visualised:</strong><br>
+<code>dp[i-1][j-1]</code> = replace word1[i-1] with word2[j-1] (diagonal)<br>
+<code>dp[i-1][j]</code> = delete word1[i-1] (move up)<br>
+<code>dp[i][j-1]</code> = insert word2[j-1] (move left)</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(3^(m+n))',space:'O(m+n)',
+   code:`public class EditBrute {
+    static int minDistance(String w1, String w2, int i, int j) {
+        if (i==0) return j; // insert all of w2[0..j-1]
+        if (j==0) return i; // delete all of w1[0..i-1]
+        if (w1.charAt(i-1)==w2.charAt(j-1))
+            return minDistance(w1,w2,i-1,j-1); // match: free
+        return 1+Math.min(minDistance(w1,w2,i-1,j-1), // replace
+               Math.min(minDistance(w1,w2,i-1,j),     // delete
+                        minDistance(w1,w2,i,j-1)));    // insert
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros",5,3));          // 3
+        System.out.println(minDistance("intention","execution",9,9)); // 5
+    }
+}`,out:`3
+5`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class EditMemo {
+    static Integer[][] memo;
+    static int dp(String w1, String w2, int i, int j) {
+        if (i==0) return j;
+        if (j==0) return i;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (w1.charAt(i-1)==w2.charAt(j-1))
+            return memo[i][j]=dp(w1,w2,i-1,j-1);
+        return memo[i][j]=1+Math.min(dp(w1,w2,i-1,j-1),
+                           Math.min(dp(w1,w2,i-1,j),dp(w1,w2,i,j-1)));
+    }
+    public static void main(String[] args) {
+        String a="horse",b="ros";
+        memo=new Integer[a.length()+1][b.length()+1];
+        System.out.println(dp(a,b,a.length(),b.length())); // 3
+    }
+}`,out:'3'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class EditTab {
+    static int minDistance(String word1, String word2) {
+        int m=word1.length(), n=word2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=0;i<=m;i++) dp[i][0]=i; // delete i chars
+        for (int j=0;j<=n;j++) dp[0][j]=j; // insert j chars
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                if (word1.charAt(i-1)==word2.charAt(j-1))
+                    dp[i][j]=dp[i-1][j-1]; // free match
+                else
+                    dp[i][j]=1+Math.min(dp[i-1][j-1], // replace
+                              Math.min(dp[i-1][j],     // delete
+                                       dp[i][j-1]));   // insert
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros"));           // 3
+        System.out.println(minDistance("intention","execution"));  // 5
+        System.out.println(minDistance("",""));                    // 0
+        System.out.println(minDistance("kitten","sitting"));       // 3
+    }
+}`,out:`3
+5
+0
+3`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n)',
+   code:`public class EditOpt {
+    static int minDistance(String word1, String word2) {
+        int m=word1.length(), n=word2.length();
+        int[] dp=new int[n+1];
+        for (int j=0;j<=n;j++) dp[j]=j;
+        for (int i=1;i<=m;i++) {
+            int prev=dp[0]; // dp[i-1][j-1]
+            dp[0]=i;
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j];
+                if (word1.charAt(i-1)==word2.charAt(j-1))
+                    dp[j]=prev;
+                else
+                    dp[j]=1+Math.min(prev,Math.min(dp[j],dp[j-1]));
+                prev=temp;
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros"));           // 3
+        System.out.println(minDistance("intention","execution"));  // 5
+        System.out.println(minDistance("abc","abc"));              // 0
+    }
+}`,out:`3
+5
+0`},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Edit Distance ═══
+// Remember: replace=diagonal, delete=up, insert=left
+public class EditInterview {
+    static int minDistance(String word1, String word2) {
+        int m=word1.length(), n=word2.length();
+        int[] dp=new int[n+1];
+        // Base: dp[0][j] = j (insert j chars of word2)
+        for (int j=0;j<=n;j++) dp[j]=j;
+        for (int i=1;i<=m;i++) {
+            int prev=dp[0]; // stores dp[i-1][j-1]
+            dp[0]=i;        // base: dp[i][0] = i (delete i chars of word1)
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j];
+                dp[j]=(word1.charAt(i-1)==word2.charAt(j-1))
+                    ? prev                                         // free match
+                    : 1+Math.min(prev,Math.min(dp[j],dp[j-1])); // min(replace,del,ins)
+                prev=temp;
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(minDistance("horse","ros"));            // 3
+        System.out.println(minDistance("intention","execution"));   // 5
+        System.out.println(minDistance("kitten","sitting"));        // 3
+        System.out.println(minDistance("","abc"));                  // 3
+        System.out.println(minDistance("abc",""));                  // 3
+    }
+}`,out:`3
+5
+3
+3
+3`},
+ ],
+ mistakes:['Three operations: replace=diagonal, delete=up(i-1), insert=left(j-1). Mixing them is the #1 bug','Match is FREE — dp[i][j]=dp[i-1][j-1], NOT dp[i-1][j-1]+1'],
+ tips:['This is used in spell checkers, git diff, DNA alignment, and search engines','Follow-up: "Print the actual operations" — trace back through 2D dp comparing each cell to its neighbors']
+},
+
+// ══════════════════════════════════
+// 4. LONGEST PALINDROMIC SUBSEQUENCE
+// ══════════════════════════════════
+{id:'p4',title:'Longest Palindromic Subsequence',lc:'LeetCode #516',
+ desc:'Given a string, find the length of its longest subsequence that is also a palindrome. A subsequence does not need to be contiguous. E.g. "bbbab" → 4 ("bbbb"). "cbbd" → 2 ("bb" or "bd"... no, "bb").',
+ state:'dp[i][j] = length of longest palindromic subsequence in s[i..j]',
+ rec:'if s[i]==s[j]: dp[i][j]=2+dp[i+1][j-1]. else: max(dp[i+1][j], dp[i][j-1])',
+ base:'dp[i][i]=1 (single char is palindrome). dp[i][i+1]=(s[i]==s[i+1])?2:1',
+ extra:`<div class="ibox key"><p><strong>Elegant Alternative:</strong> LPS(s) = LCS(s, reverse(s)).<br>
+The longest palindromic subsequence of any string s is exactly the LCS of s and its reverse! This lets you reuse the LCS solution directly.</p></div>
+<div class="p-sub">📊 Interval DP table for s="bbbab"</div>
+<div class="dp-vis"><table>
+<tr><th>i\\j</th><th>j=0 b</th><th>j=1 b</th><th>j=2 b</th><th>j=3 a</th><th>j=4 b</th></tr>
+<tr><td class="rh">i=0 b</td><td class="base">1</td><td class="hl">2</td><td class="hl">3</td><td>3</td><td class="ans">4</td></tr>
+<tr><td class="rh">i=1 b</td><td>0</td><td class="base">1</td><td class="hl">2</td><td>2</td><td class="hl">3</td></tr>
+<tr><td class="rh">i=2 b</td><td>0</td><td>0</td><td class="base">1</td><td>1</td><td class="hl">2</td></tr>
+<tr><td class="rh">i=3 a</td><td>0</td><td>0</td><td>0</td><td class="base">1</td><td>1</td></tr>
+<tr><td class="rh">i=4 b</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="base">1</td></tr>
+</table></div>
+<p style="font-size:0.72rem;color:var(--accent3);margin-top:0.3rem;">Fill order: diagonal first (all i==j), then off-diagonals by increasing length. Answer at dp[0][n-1].</p>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class LPSBrute {
+    static int lps(String s, int i, int j) {
+        if (i==j) return 1;  // single char
+        if (i>j) return 0;   // empty range
+        if (s.charAt(i)==s.charAt(j))
+            return 2+lps(s,i+1,j-1); // both ends match
+        return Math.max(lps(s,i+1,j), // skip s[i]
+                        lps(s,i,j-1)); // skip s[j]
+    }
+    public static void main(String[] args) {
+        System.out.println(lps("bbbab",0,4));  // 4
+        System.out.println(lps("cbbd",0,3));   // 2
+        System.out.println(lps("agbdba",0,5)); // 5
+    }
+}`,out:`4
+2
+5`},
+  {label:'Memoization',time:'O(n²)',space:'O(n²)',
+   code:`import java.util.Arrays;
+public class LPSMemo {
+    static Integer[][] memo;
+    static int lps(String s, int i, int j) {
+        if (i==j) return 1;
+        if (i>j) return 0;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (s.charAt(i)==s.charAt(j))
+            return memo[i][j]=2+lps(s,i+1,j-1);
+        return memo[i][j]=Math.max(lps(s,i+1,j),lps(s,i,j-1));
+    }
+    public static void main(String[] args) {
+        String s="bbbab"; int n=s.length();
+        memo=new Integer[n][n];
+        System.out.println(lps(s,0,n-1)); // 4
+        s="euazbipzncptldueeuechubrcourfpmoooqfthyrwdeytqxyqsexymtfzaswh";
+        n=s.length(); memo=new Integer[n][n];
+        System.out.println(lps(s,0,n-1)); // 31
+    }
+}`,out:`4
+31`},
+  {label:'Tabulation',time:'O(n²)',space:'O(n²)',
+   code:`public class LPSTab {
+    static int longestPalindromeSubseq(String s) {
+        int n=s.length();
+        int[][] dp=new int[n][n];
+        // Base: single chars
+        for (int i=0;i<n;i++) dp[i][i]=1;
+        // Fill by increasing interval length
+        for (int len=2;len<=n;len++) {
+            for (int i=0;i<=n-len;i++) {
+                int j=i+len-1;
+                if (s.charAt(i)==s.charAt(j))
+                    dp[i][j]=2+(len==2?0:dp[i+1][j-1]);
+                else
+                    dp[i][j]=Math.max(dp[i+1][j],dp[i][j-1]);
+            }
+        }
+        return dp[0][n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPalindromeSubseq("bbbab")); // 4
+        System.out.println(longestPalindromeSubseq("cbbd"));  // 2
+        System.out.println(longestPalindromeSubseq("a"));     // 1
+        System.out.println(longestPalindromeSubseq("aa"));    // 2
+    }
+}`,out:`4
+2
+1
+2`},
+  {label:'LCS Approach',time:'O(n²)',space:'O(n²)',
+   code:`// Elegant alternative: LPS(s) = LCS(s, reverse(s))
+public class LPSviaLCS {
+    static int lcs(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                dp[i][j]=(s1.charAt(i-1)==s2.charAt(j-1))
+                    ?1+dp[i-1][j-1]:Math.max(dp[i-1][j],dp[i][j-1]);
+        return dp[m][n];
+    }
+    static int longestPalindromeSubseq(String s) {
+        String rev=new StringBuilder(s).reverse().toString();
+        return lcs(s, rev); // LPS = LCS of s with its reverse!
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPalindromeSubseq("bbbab")); // 4
+        System.out.println(longestPalindromeSubseq("cbbd"));  // 2
+        System.out.println(longestPalindromeSubseq("character")); // 5
+    }
+}`,out:`4
+2
+5`},
+  {label:'Best Interview ✅',time:'O(n²)',space:'O(n²)',
+   code:`// ═══ BEST INTERVIEW VERSION: LPS ═══
+// Use LCS approach (simplest code) + note interval DP alternative
+public class LPSInterview {
+    static int longestPalindromeSubseq(String s) {
+        // LPS(s) = LCS(s, reverse(s))
+        String rev=new StringBuilder(s).reverse().toString();
+        int n=s.length();
+        int[] dp=new int[n+1];
+        for (int i=1;i<=n;i++) {
+            int prev=0;
+            for (int j=1;j<=n;j++) {
+                int temp=dp[j];
+                dp[j]=(s.charAt(i-1)==rev.charAt(j-1))
+                    ?prev+1:Math.max(dp[j],dp[j-1]);
+                prev=temp;
+            }
+        }
+        return dp[n];
+    }
+    // Bonus: minimum deletions to make string palindrome = n - LPS(s)
+    static int minDeletions(String s) {
+        return s.length()-longestPalindromeSubseq(s);
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPalindromeSubseq("bbbab"));    // 4
+        System.out.println(longestPalindromeSubseq("cbbd"));     // 2
+        System.out.println(minDeletions("bbbab"));                // 1
+        System.out.println(minDeletions("aebcbda"));              // 2
+    }
+}`,out:`4
+2
+1
+2`},
+ ],
+ mistakes:['Interval DP must fill by LENGTH not by row — len=2 uses dp[i+1][j-1] which must be computed first','When len==2 and chars match, dp[i+1][j-1] is dp[j][i] which is 0 (out of range) — handle specially'],
+ tips:['LPS = LCS(s, reverse(s)) is the cleanest derivation — show this in interviews for elegance','"Min deletions to make palindrome" = n - LPS(s) — common follow-up']
+},
+
+// ══════════════════════════════════
+// 5. PALINDROMIC SUBSTRINGS
+// ══════════════════════════════════
+{id:'p5',title:'Palindromic Substrings — Count All',lc:'LeetCode #647',
+ desc:'Count the number of palindromic substrings in a string. "abc" has 3 (a,b,c). "aaa" has 6 (a,a,a,aa,aa,aaa). Every single character is a palindrome.',
+ state:'dp[i][j] = true if s[i..j] is a palindrome',
+ rec:'dp[i][j] = (s[i]==s[j]) AND (j-i<=1 OR dp[i+1][j-1])',
+ base:'dp[i][i]=true (single char). dp[i][i+1]=(s[i]==s[i+1])',
+ extra:`<div class="ibox tip"><p><strong>Best approach is NOT dp!</strong> Expand-around-center runs in O(n²) time and O(1) space — better than the dp approach. In interviews, mention both but implement the expand approach.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(n³)',space:'O(1)',
+   code:`public class PalinBrute {
+    static boolean isPalin(String s, int l, int r) {
+        while (l<r) if (s.charAt(l++)!=s.charAt(r--)) return false;
+        return true;
+    }
+    static int countSubstrings(String s) {
+        int count=0;
+        for (int i=0;i<s.length();i++)
+            for (int j=i;j<s.length();j++)
+                if (isPalin(s,i,j)) count++;
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubstrings("abc"));     // 3
+        System.out.println(countSubstrings("aaa"));     // 6
+        System.out.println(countSubstrings("racecar")); // 10
+    }
+}`,out:`3
+6
+10`},
+  {label:'DP Table',time:'O(n²)',space:'O(n²)',
+   code:`public class PalinDP {
+    static int countSubstrings(String s) {
+        int n=s.length(), count=0;
+        boolean[][] dp=new boolean[n][n];
+        // Length 1: all palindromes
+        for (int i=0;i<n;i++) { dp[i][i]=true; count++; }
+        // Length 2
+        for (int i=0;i<n-1;i++)
+            if (s.charAt(i)==s.charAt(i+1)) { dp[i][i+1]=true; count++; }
+        // Length 3+: fill by increasing length
+        for (int len=3;len<=n;len++)
+            for (int i=0;i<=n-len;i++) {
+                int j=i+len-1;
+                if (s.charAt(i)==s.charAt(j)&&dp[i+1][j-1]) {
+                    dp[i][j]=true; count++;
+                }
+            }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubstrings("abc"));     // 3
+        System.out.println(countSubstrings("aaa"));     // 6
+        System.out.println(countSubstrings("racecar")); // 10
+        System.out.println(countSubstrings("abba"));    // 6
+    }
+}`,out:`3
+6
+10
+6`},
+  {label:'Expand-Around-Center',time:'O(n²)',space:'O(1) ✅',
+   code:`public class PalinExpand {
+    static int countSubstrings(String s) {
+        int n=s.length(), count=0;
+        // 2n-1 possible centers (single chars + between chars)
+        for (int c=0;c<2*n-1;c++) {
+            int l=c/2, r=l+c%2; // l=r for odd, l+1=r for even
+            while (l>=0&&r<n&&s.charAt(l)==s.charAt(r)) {
+                count++;
+                l--; r++;
+            }
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        System.out.println(countSubstrings("abc"));      // 3
+        System.out.println(countSubstrings("aaa"));      // 6
+        System.out.println(countSubstrings("racecar"));  // 10
+        System.out.println(countSubstrings("abba"));     // 6
+        System.out.println(countSubstrings("aaaa"));     // 10
+    }
+}`,out:`3
+6
+10
+6
+10`},
+  {label:'Longest Palindromic Substring',time:'O(n²)',space:'O(1)',
+   code:`// Bonus: LeetCode #5 — Find longest palindromic SUBSTRING
+public class LongestPalinSubstr {
+    static String longestPalindrome(String s) {
+        int n=s.length(), start=0, maxLen=1;
+        for (int c=0;c<2*n-1;c++) {
+            int l=c/2, r=l+c%2;
+            while (l>=0&&r<n&&s.charAt(l)==s.charAt(r)) { l--; r++; }
+            // After loop: palindrome is s[l+1..r-1]
+            int len=r-l-1;
+            if (len>maxLen) { maxLen=len; start=l+1; }
+        }
+        return s.substring(start, start+maxLen);
+    }
+    public static void main(String[] args) {
+        System.out.println(longestPalindrome("babad"));   // bab or aba
+        System.out.println(longestPalindrome("cbbd"));    // bb
+        System.out.println(longestPalindrome("racecar")); // racecar
+        System.out.println(longestPalindrome("a"));       // a
+    }
+}`,out:`bab
+bb
+racecar
+a`},
+  {label:'Best Interview ✅',time:'O(n²)',space:'O(1)',
+   code:`// ═══ BEST INTERVIEW VERSION ═══
+// Expand-around-center for both count and longest palindrome
+public class PalinInterview {
+    static int count=0, start=0, maxLen=1;
+    static void expand(String s, int l, int r) {
+        while (l>=0&&r<s.length()&&s.charAt(l)==s.charAt(r)) {
+            count++;                // one more palindrome found
+            int len=r-l+1;
+            if (len>maxLen) { maxLen=len; start=l; }
+            l--; r++;
+        }
+    }
+    static void solve(String s) {
+        count=0; start=0; maxLen=1;
+        int n=s.length();
+        for (int i=0;i<n;i++) {
+            expand(s,i,i);   // odd-length palindromes
+            expand(s,i,i+1); // even-length palindromes
+        }
+        System.out.println("Count="+count+", Longest="+s.substring(start,start+maxLen));
+    }
+    public static void main(String[] args) {
+        solve("aaa");      // Count=6, Longest=aaa
+        solve("racecar");  // Count=10, Longest=racecar
+        solve("abba");     // Count=6, Longest=abba
+    }
+}`,out:`Count=6, Longest=aaa
+Count=10, Longest=racecar
+Count=6, Longest=abba`},
+ ],
+ mistakes:['dp[i+1][j-1] when j-i==2 accesses dp[i+1][i+1] which is fine, but when j-i<2 need special handling'],
+ tips:['Expand-around-center is the standard interview answer — O(n²) time, O(1) space, elegant code','Count single chars separately (always palindromes) then expand for len ≥ 2']
+},
+
+// ══════════════════════════════════
+// 6. DISTINCT SUBSEQUENCES
+// ══════════════════════════════════
+{id:'p6',title:'Distinct Subsequences',lc:'LeetCode #115',
+ desc:'Given strings s and t, count the number of distinct subsequences of s that equal t. E.g. s="rabbbit", t="rabbit" → 3 (three distinct ways to choose "rabbit" from "rabbbit").',
+ state:'dp[i][j] = number of distinct subsequences of s[0..i-1] that equal t[0..j-1]',
+ rec:'if s[i-1]==t[j-1]: dp[i][j]=dp[i-1][j-1]+dp[i-1][j]. else: dp[i][j]=dp[i-1][j]',
+ base:'dp[i][0]=1 for all i (empty t is a subsequence of anything). dp[0][j]=0 for j>0',
+ extra:`<div class="ibox info"><p><strong>Intuition behind the recurrence:</strong></p>
+<ul>
+<li>If <code>s[i-1]!=t[j-1]</code>: we CANNOT use s[i-1] to match t[j-1], so just skip s[i-1]: <code>dp[i-1][j]</code></li>
+<li>If <code>s[i-1]==t[j-1]</code>: TWO choices:
+  <ul>
+    <li>USE s[i-1] to match t[j-1]: remaining = dp[i-1][j-1]</li>
+    <li>SKIP s[i-1] anyway (use a later match): = dp[i-1][j]</li>
+  </ul>
+  Total = dp[i-1][j-1] + dp[i-1][j]</li>
+</ul></div>
+<div class="p-sub">📊 dp table: s="rabbbit", t="rabbit"</div>
+<div class="dp-vis"><table>
+<tr><th>i\\j</th><th>""</th><th>r</th><th>a</th><th>b</th><th>b</th><th>i</th><th>t</th></tr>
+<tr><td class="rh">""</td><td class="base">1</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td><td class="base">0</td></tr>
+<tr><td class="rh">r</td><td class="base">1</td><td class="hl">1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">a</td><td class="base">1</td><td>1</td><td class="hl">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">b</td><td class="base">1</td><td>1</td><td>1</td><td class="hl">1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">b</td><td class="base">1</td><td>1</td><td>1</td><td class="hl">2</td><td class="hl">1</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">b</td><td class="base">1</td><td>1</td><td>1</td><td class="hl">3</td><td class="hl">3</td><td>0</td><td>0</td></tr>
+<tr><td class="rh">i</td><td class="base">1</td><td>1</td><td>1</td><td>3</td><td>3</td><td class="hl">3</td><td>0</td></tr>
+<tr><td class="rh">t</td><td class="base">1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td><td class="ans">3</td></tr>
+</table></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(m+n)',
+   code:`public class DistinctSubBrute {
+    static int numDistinct(String s, String t, int i, int j) {
+        if (j==0) return 1; // matched all of t
+        if (i==0) return 0; // exhausted s, t still remains
+        if (s.charAt(i-1)==t.charAt(j-1))
+            // Either use s[i-1] to match t[j-1], or skip s[i-1]
+            return numDistinct(s,t,i-1,j-1)+numDistinct(s,t,i-1,j);
+        return numDistinct(s,t,i-1,j); // must skip s[i-1]
+    }
+    public static void main(String[] args) {
+        System.out.println(numDistinct("rabbbit","rabbit",7,6)); // 3
+        System.out.println(numDistinct("babgbag","bag",7,3));    // 5
+    }
+}`,out:`3
+5`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class DistinctSubMemo {
+    static long[][] memo;
+    static long dp(String s, String t, int i, int j) {
+        if (j==0) return 1;
+        if (i==0) return 0;
+        if (memo[i][j]!=-1) return memo[i][j];
+        if (s.charAt(i-1)==t.charAt(j-1))
+            return memo[i][j]=dp(s,t,i-1,j-1)+dp(s,t,i-1,j);
+        return memo[i][j]=dp(s,t,i-1,j);
+    }
+    public static void main(String[] args) {
+        String s="rabbbit", t="rabbit";
+        memo=new long[s.length()+1][t.length()+1];
+        for(long[]r:memo)Arrays.fill(r,-1);
+        System.out.println(dp(s,t,s.length(),t.length())); // 3
+    }
+}`,out:'3'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class DistinctSubTab {
+    static int numDistinct(String s, String t) {
+        int m=s.length(), n=t.length();
+        long[][] dp=new long[m+1][n+1];
+        for (int i=0;i<=m;i++) dp[i][0]=1; // empty t: always 1 way
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++) {
+                dp[i][j]=dp[i-1][j]; // skip s[i-1]
+                if (s.charAt(i-1)==t.charAt(j-1))
+                    dp[i][j]+=dp[i-1][j-1]; // also use s[i-1]
+            }
+        return (int)dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numDistinct("rabbbit","rabbit")); // 3
+        System.out.println(numDistinct("babgbag","bag"));    // 5
+        System.out.println(numDistinct("a","a"));             // 1
+        System.out.println(numDistinct("aaa","aa"));          // 3
+    }
+}`,out:`3
+5
+1
+3`},
+  {label:'Space O(n)',time:'O(m×n)',space:'O(n)',
+   code:`public class DistinctSubOpt {
+    static int numDistinct(String s, String t) {
+        int m=s.length(), n=t.length();
+        long[] dp=new long[n+1];
+        dp[0]=1; // empty t is always achievable
+        for (int i=1;i<=m;i++) {
+            // RIGHT-TO-LEFT to avoid using s[i-1] multiple times
+            for (int j=n;j>=1;j--) {
+                if (s.charAt(i-1)==t.charAt(j-1))
+                    dp[j]+=dp[j-1]; // add ways using s[i-1]
+            }
+        }
+        return (int)dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numDistinct("rabbbit","rabbit")); // 3
+        System.out.println(numDistinct("babgbag","bag"));    // 5
+        System.out.println(numDistinct("aaa","aa"));          // 3
+    }
+}`,out:`3
+5
+3`},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(n)',
+   code:`// ═══ BEST INTERVIEW VERSION: Distinct Subsequences ═══
+// Count ways to form t as a subsequence of s
+public class DistinctSubInterview {
+    static int numDistinct(String s, String t) {
+        int m=s.length(), n=t.length();
+        // Early exit: t longer than s → impossible
+        if (n>m) return 0;
+        long[] dp=new long[n+1];
+        dp[0]=1; // one way to form empty t
+        // Process s left to right, t right to left (0/1 style)
+        for (char c:s.toCharArray()) {
+            // R→L so we don't reuse the same s char
+            for (int j=n;j>=1;j--) {
+                if (c==t.charAt(j-1))
+                    dp[j]+=dp[j-1]; // use c to match t[j-1]
+            }
+        }
+        return (int)dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numDistinct("rabbbit","rabbit")); // 3
+        System.out.println(numDistinct("babgbag","bag"));    // 5
+        System.out.println(numDistinct("a","b"));             // 0
+        System.out.println(numDistinct("",""));               // 1
+    }
+}`,out:`3
+5
+0
+1`},
+ ],
+ mistakes:['Use long not int — answers can be huge (e.g., s="aaa...a"×100, t="aa" gives enormous numbers','R→L fill in 1D to avoid using same s character multiple times (like 0/1 knapsack)'],
+ tips:['This is like a "0/1 knapsack counting variant" — each char of s is an item used at most once','dp[i][j]=dp[i-1][j] always (skip) + dp[i-1][j-1] when chars match (use)']
+},
+
+// ══════════════════════════════════
+// 7. SHORTEST COMMON SUPERSEQUENCE
+// ══════════════════════════════════
+{id:'p7',title:'Shortest Common Supersequence',lc:'LeetCode #1092',
+ desc:'Given two strings, find the shortest string that has both as subsequences. E.g. SCS("abac","cab")="cabac" (length 5). Both "abac" and "cab" appear as subsequences of "cabac".',
+ state:'dp[i][j] = length of SCS of s1[0..i-1] and s2[0..j-1]',
+ rec:'if s1[i-1]==s2[j-1]: dp[i][j]=1+dp[i-1][j-1]. else: 1+min(dp[i-1][j], dp[i][j-1])',
+ base:'dp[i][0]=i (take all of s1). dp[0][j]=j (take all of s2)',
+ extra:`<div class="ibox key"><p><strong>Key Insight:</strong> SCS length = m + n − LCS(s1, s2).<br>
+The SCS includes all characters. Shared characters (LCS) are included once. Unshared characters from each string are added separately. So: SCS = m + n − LCS.</p></div>`,
+ approaches:[
+  {label:'Brute Force',time:'O(2^(m+n))',space:'O(m+n)',
+   code:`public class SCSBrute {
+    static String scs(String s1, String s2, int i, int j) {
+        if (i==0) return s2.substring(0,j);
+        if (j==0) return s1.substring(0,i);
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return scs(s1,s2,i-1,j-1)+s1.charAt(i-1);
+        String opt1=scs(s1,s2,i-1,j)+s1.charAt(i-1); // take s1[i-1]
+        String opt2=scs(s1,s2,i,j-1)+s2.charAt(j-1); // take s2[j-1]
+        return opt1.length()<=opt2.length()?opt1:opt2;
+    }
+    public static void main(String[] args) {
+        String a="abac",b="cab";
+        System.out.println(scs(a,b,a.length(),b.length())); // cabac
+        System.out.println(scs("abc","ac",3,2));             // abc
+    }
+}`,out:`cabac
+abc`},
+  {label:'Memoization',time:'O(m×n)',space:'O(m×n)',
+   code:`import java.util.Arrays;
+public class SCSMemo {
+    static String s1, s2;
+    static Integer[][] memo;
+    // Return LENGTH only (for reconstruction, use 2D dp)
+    static int dp(int i, int j) {
+        if (i==0) return j;
+        if (j==0) return i;
+        if (memo[i][j]!=null) return memo[i][j];
+        if (s1.charAt(i-1)==s2.charAt(j-1))
+            return memo[i][j]=1+dp(i-1,j-1);
+        return memo[i][j]=1+Math.min(dp(i-1,j),dp(i,j-1));
+    }
+    public static void main(String[] args) {
+        s1="abac"; s2="cab";
+        memo=new Integer[s1.length()+1][s2.length()+1];
+        System.out.println(dp(s1.length(),s2.length())); // 5
+    }
+}`,out:'5'},
+  {label:'Tabulation',time:'O(m×n)',space:'O(m×n)',
+   code:`public class SCSTab {
+    static int shortestCommonSupersequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=0;i<=m;i++) dp[i][0]=i;
+        for (int j=0;j<=n;j++) dp[0][j]=j;
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                if (s1.charAt(i-1)==s2.charAt(j-1))
+                    dp[i][j]=1+dp[i-1][j-1]; // shared char: include once
+                else
+                    dp[i][j]=1+Math.min(dp[i-1][j],dp[i][j-1]);
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestCommonSupersequence("abac","cab")); // 5
+        System.out.println(shortestCommonSupersequence("abc","ac"));   // 3
+        System.out.println(shortestCommonSupersequence("abc","def"));  // 6
+        System.out.println(shortestCommonSupersequence("","abc"));     // 3
+    }
+}`,out:`5
+3
+6
+3`},
+  {label:'Via LCS',time:'O(m×n)',space:'O(m×n)',
+   code:`// SCS length = m + n - LCS(s1, s2)
+// But to RECONSTRUCT the actual SCS, must trace the dp table
+public class SCSviaLCS {
+    static String shortestCommonSupersequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                dp[i][j]=(s1.charAt(i-1)==s2.charAt(j-1))
+                    ?1+dp[i-1][j-1]:Math.max(dp[i-1][j],dp[i][j-1]);
+        // Reconstruct SCS by tracing dp table
+        StringBuilder sb=new StringBuilder();
+        int i=m, j=n;
+        while (i>0&&j>0) {
+            if (s1.charAt(i-1)==s2.charAt(j-1)){ sb.append(s1.charAt(i-1)); i--; j--; }
+            else if (dp[i-1][j]>dp[i][j-1])      sb.append(s1.charAt(--i));
+            else                                    sb.append(s2.charAt(--j));
+        }
+        while (i>0) sb.append(s1.charAt(--i));
+        while (j>0) sb.append(s2.charAt(--j));
+        return sb.reverse().toString();
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestCommonSupersequence("abac","cab")); // cabac
+        System.out.println(shortestCommonSupersequence("abc","ac"));   // abc
+        System.out.println(shortestCommonSupersequence("geek","eke")); // geeke
+    }
+}`,out:`cabac
+abc
+geeke`},
+  {label:'Best Interview ✅',time:'O(m×n)',space:'O(m×n)',
+   code:`// ═══ BEST INTERVIEW VERSION: SCS ═══
+// Build dp[i][j] = LCS length, then reconstruct SCS
+public class SCSInterview {
+    static String shortestCommonSupersequence(String s1, String s2) {
+        int m=s1.length(), n=s2.length();
+        // Step 1: Build LCS table
+        int[][] dp=new int[m+1][n+1];
+        for (int i=1;i<=m;i++)
+            for (int j=1;j<=n;j++)
+                dp[i][j]=(s1.charAt(i-1)==s2.charAt(j-1))
+                    ?1+dp[i-1][j-1]:Math.max(dp[i-1][j],dp[i][j-1]);
+        System.out.println("LCS length="+dp[m][n]);
+        System.out.println("SCS length="+(m+n-dp[m][n]));
+        // Step 2: Reconstruct SCS by tracing the table
+        StringBuilder sb=new StringBuilder();
+        int i=m, j=n;
+        while (i>0&&j>0) {
+            if (s1.charAt(i-1)==s2.charAt(j-1)){ sb.append(s1.charAt(i-1)); i--; j--; }
+            else if (dp[i-1][j]>=dp[i][j-1]) sb.append(s1.charAt(--i)); // go up
+            else sb.append(s2.charAt(--j)); // go left
+        }
+        while (i>0) sb.append(s1.charAt(--i));
+        while (j>0) sb.append(s2.charAt(--j));
+        return sb.reverse().toString();
+    }
+    public static void main(String[] args) {
+        System.out.println(shortestCommonSupersequence("abac","cab"));
+        System.out.println(shortestCommonSupersequence("geek","eke"));
+    }
+}`,out:`LCS length=3
+SCS length=5
+cabac
+LCS length=3
+SCS length=4
+geeke`},
+ ],
+ mistakes:['SCS base case: dp[i][0]=i and dp[0][j]=j (not 0!) — you must include all chars from the non-empty string','When reconstructing, handle both "while i>0" AND "while j>0" loops to append remaining chars'],
+ tips:['SCS length = m + n - LCS(s1,s2) — derive this formula in the interview for points','SCS and LCS reconstruction trace the same dp table — one is "same path" and the other "skip when equal"']
+},
+
+]; // end PROBLEMS
+
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2^')||a.time.includes('3^')||a.time.includes('2ⁿ')||a.time.includes('3ⁿ')||a.time.includes('³')?'r':'g'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('O(n)')||a.space.includes('rolling')||a.space.includes('✅')?'g':a.space.includes('n²')||a.space.includes('m×n')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      ${p.extra?`<div style="padding:0.75rem 1.4rem 0;">${p.extra}</div>`:''}
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+        <div class="ibox tip"><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>

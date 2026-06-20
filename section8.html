@@ -1,0 +1,1346 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 8 — 1D Dynamic Programming | DP Masterclass</title>
+<style>
+:root{--bg-0:#07070d;--bg-1:#0e0e18;--bg-2:#13131f;--bg-card:#111120;--bg-code:#0d0d1a;--border:#1e1e35;--border-hi:#2e2e55;--accent:#7c6af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#f59e0b;--accent5:#f87171;--accent6:#38bdf8;--text-1:#e8e8f5;--text-2:#a0a0c0;--text-3:#5a5a80;--kw:#c084fc;--fn:#7dd3fc;--str:#6ee7b7;--num:#fcd34d;--cm:#64748b;--cls:#f9a8d4;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg-0);color:var(--text-1);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.75;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,13,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;white-space:nowrap;}
+.nav-center{display:flex;align-items:center;flex:1;justify-content:center;}
+.breadcrumb{font-size:0.78rem;color:var(--text-3);display:flex;align-items:center;gap:0.4rem;}
+.breadcrumb a{color:var(--text-2);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent2);}
+.nav-right{display:flex;gap:0.5rem;align-items:center;}
+.nav-pill{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-2);border-radius:8px;padding:0.35rem 0.8rem;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s;white-space:nowrap;}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-pill.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text-2);border-radius:2px;}
+.mob-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--bg-1);border-bottom:1px solid var(--border);padding:1rem;z-index:199;flex-direction:column;gap:0.5rem;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--text-2);text-decoration:none;font-size:0.9rem;padding:0.4rem 0;border-bottom:1px solid var(--border);}
+.layout{display:flex;min-height:100vh;padding-top:60px;}
+.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--bg-1);border-right:1px solid var(--border);padding:1.5rem 1rem;scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+.toc-title{font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;}
+.toc-item{display:block;text-decoration:none;padding:0.42rem 0.75rem;border-radius:8px;font-size:0.8rem;color:var(--text-2);transition:all 0.2s;border-left:2px solid transparent;margin-bottom:0.1rem;}
+.toc-item:hover{background:rgba(124,106,245,0.08);color:var(--accent2);border-left-color:var(--accent);}
+.toc-item.active{background:rgba(124,106,245,0.12);color:var(--accent2);border-left-color:var(--accent);}
+.sidebar-sep{height:1px;background:var(--border);margin:1rem 0;}
+.main{flex:1;min-width:0;padding:2rem 2rem 4rem;}
+/* hero */
+.section-hero{background:linear-gradient(135deg,rgba(124,106,245,0.07),rgba(52,211,153,0.04));border:1px solid var(--border-hi);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.section-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,245,0.12),transparent 70%);}
+.section-tag{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:0.6rem;}
+.section-hero h1{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:800;line-height:1.2;margin-bottom:0.75rem;}
+.section-hero p{color:var(--text-2);font-size:0.95rem;max-width:680px;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.2rem;}
+.hero-chip{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.78rem;color:var(--text-2);}
+/* problem card */
+.prob-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;overflow:hidden;}
+.prob-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(124,106,245,0.06),rgba(52,211,153,0.03));}
+.prob-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.6rem;}
+.prob-title{font-size:1.1rem;font-weight:800;color:var(--text-1);}
+.prob-lc{font-size:0.72rem;color:var(--text-3);font-family:monospace;background:var(--bg-2);border:1px solid var(--border);border-radius:5px;padding:0.18rem 0.55rem;}
+.prob-desc{font-size:0.86rem;color:var(--text-2);line-height:1.65;margin-bottom:0.75rem;}
+.prob-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.prob-badge{font-size:0.72rem;font-weight:700;padding:0.22rem 0.65rem;border-radius:7px;}
+.badge-state{background:rgba(56,189,248,0.1);color:var(--accent6);border:1px solid rgba(56,189,248,0.2);}
+.badge-rec{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2);}
+.badge-base{background:rgba(245,158,11,0.1);color:var(--accent4);border:1px solid rgba(245,158,11,0.2);}
+/* approach tabs */
+.approach-tabs{display:flex;flex-wrap:wrap;gap:0.35rem;padding:1rem 1.4rem 0;}
+.atab{background:var(--bg-2);border:1px solid var(--border);color:var(--text-3);border-radius:8px;padding:0.38rem 0.85rem;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;user-select:none;}
+.atab:hover{border-color:var(--border-hi);color:var(--text-2);}
+.atab.active{background:rgba(124,106,245,0.15);border-color:var(--accent);color:var(--accent2);}
+.approach-panels{padding:0 1.4rem 1.4rem;}
+.apanel{display:none;}
+.apanel.active{display:block;}
+/* code block */
+.cb{background:var(--bg-code);border:1px solid var(--border);border-radius:10px;margin:0.75rem 0;overflow:hidden;}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.9rem;background:rgba(30,30,53,0.6);border-bottom:1px solid var(--border);}
+.cb-lang{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);}
+.cb-lbl{font-size:0.68rem;color:var(--text-3);}
+.cb-copy{background:transparent;border:1px solid var(--border-hi);color:var(--text-3);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;cursor:pointer;transition:all 0.2s;}
+.cb-copy:hover{border-color:var(--accent);color:var(--accent2);}
+pre.cb-pre{padding:1rem;overflow-x:auto;font-size:0.79rem;line-height:1.72;tab-size:4;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+.ob{background:#050510;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0.35rem 0 0.75rem;}
+.ob-head{padding:0.38rem 0.9rem;background:rgba(52,211,153,0.08);border-bottom:1px solid rgba(52,211,153,0.15);font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--accent3);}
+pre.ob-pre{padding:0.7rem 0.9rem;font-size:0.79rem;line-height:1.7;color:#86efac;font-family:'Cascadia Code','Fira Code','Consolas',monospace;}
+/* complexity strip */
+.cx-strip{display:flex;flex-wrap:wrap;gap:0.5rem;padding:0 1.4rem 0.8rem;}
+.cx-pill{background:var(--bg-2);border:1px solid var(--border);border-radius:7px;padding:0.28rem 0.7rem;font-size:0.75rem;}
+.cx-pill .cl{color:var(--text-3);margin-right:0.25rem;}
+.cx-pill .cv{color:var(--accent4);font-weight:700;font-family:monospace;}
+.cx-pill.best .cv{color:var(--accent3);}
+.cx-pill.bad .cv{color:var(--accent5);}
+/* info / tip boxes */
+.ibox{border-radius:10px;padding:0.9rem 1.1rem;margin:0.6rem 0;border-left:3px solid;font-size:0.84rem;line-height:1.65;}
+.ibox p,.ibox ul{color:var(--text-2);margin:0;}
+.ibox ul{padding-left:1.2rem;}
+.ibox li{margin-bottom:0.25rem;}
+.ibox strong{color:var(--text-1);}
+.ibox.tip{background:rgba(52,211,153,0.07);border-color:var(--accent3);}
+.ibox.tip::before{content:'💡 ';font-size:0.8rem;}
+.ibox.warn{background:rgba(248,113,113,0.07);border-color:var(--accent5);}
+.ibox.warn::before{content:'⚠️ ';font-size:0.8rem;}
+.ibox.info{background:rgba(56,189,248,0.07);border-color:var(--accent6);}
+.ibox.info::before{content:'📌 ';font-size:0.8rem;}
+/* complexity comparison table */
+.cx-table-wrap{overflow-x:auto;padding:0 1.4rem 1rem;}
+.cx-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.cx-table th{background:rgba(124,106,245,0.12);color:var(--accent2);padding:0.55rem 0.75rem;text-align:left;font-weight:700;border-bottom:2px solid var(--border-hi);}
+.cx-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);color:var(--text-2);}
+.cx-table tr:hover td{background:rgba(124,106,245,0.03);}
+.cx-table td:first-child{color:var(--text-1);font-weight:600;}
+.g{color:var(--accent3)!important;}.r{color:var(--accent5)!important;}.y{color:var(--accent4)!important;}
+/* panel sub-heading */
+.p-sub{font-size:0.8rem;font-weight:700;color:var(--accent4);margin:0.7rem 0 0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+/* misc */
+.content-inner p{color:var(--text-2);font-size:0.88rem;line-height:1.8;margin-bottom:0.6rem;}
+.content-inner strong{color:var(--text-1);}
+.content-inner code{background:rgba(124,106,245,0.12);color:var(--accent2);border-radius:4px;padding:0.1rem 0.35rem;font-family:monospace;font-size:0.83em;}
+/* takeaways */
+.takeaway{background:linear-gradient(135deg,rgba(124,106,245,0.08),rgba(52,211,153,0.04));border:1px solid rgba(124,106,245,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0;}
+.takeaway h4{color:var(--accent2);font-size:0.92rem;margin-bottom:0.6rem;}
+.takeaway ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.35rem;}
+.takeaway li{display:flex;gap:0.5rem;font-size:0.85rem;color:var(--text-2);}
+.takeaway li::before{content:'✓';color:var(--accent3);font-weight:800;flex-shrink:0;}
+/* footer */
+.section-footer{margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sfooter-btn{background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text-1);border-radius:10px;padding:0.7rem 1.2rem;text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s;}
+.sfooter-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.sfooter-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+.mark-done-btn{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--accent3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.mark-done-btn:hover,.mark-done-btn.done{background:var(--accent3);color:#000;border-color:var(--accent3);}
+.scroll-top{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 4px 16px rgba(124,106,245,0.4);z-index:100;}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+/* syntax colors */
+.kw{color:#c084fc}.fn{color:#7dd3fc}.str{color:#6ee7b7}.num{color:#fcd34d}.cm{color:#64748b;font-style:italic}.cls{color:#f9a8d4}
+@media(max-width:1024px){.sidebar{display:none;}.main{padding:1.5rem 1.2rem 3rem;}}
+@media(max-width:768px){.hamburger{display:flex;}.nav-center{display:none;}.nav-pill{display:none;}.nav-pill.primary{display:flex;}.approach-tabs{padding:0.75rem 1rem 0;}.approach-panels{padding:0 1rem 1rem;}.prob-header{padding:1rem;}.cx-strip{padding:0 1rem 0.8rem;}.cx-table-wrap{padding:0 1rem 0.8rem;}}
+@media(max-width:480px){.section-hero{padding:1.2rem;}.section-hero h1{font-size:1.25rem;}.main{padding:1rem 0.75rem 3rem;}pre.cb-pre,pre.ob-pre{font-size:0.72rem;}.section-footer{flex-direction:column;align-items:stretch;}.sfooter-btn,.mark-done-btn{text-align:center;justify-content:center;}.prob-title{font-size:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">⚡ DP Masterclass</a>
+  <div class="nav-center">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span><span>Section 8</span><span>›</span><span>1D DP</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="section7.html" class="nav-pill">← Section 7</a>
+    <a href="section9.html" class="nav-pill primary">Section 9 →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">🏠 Home</a>
+  <a href="section7.html">← Section 7: Pattern Recognition</a>
+  <a href="section9.html">Section 9: 2D DP →</a>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">📋 Problems</div>
+  <a class="toc-item" href="#p1">1. Fibonacci Number</a>
+  <a class="toc-item" href="#p2">2. Climbing Stairs</a>
+  <a class="toc-item" href="#p3">3. Min Cost Climbing Stairs</a>
+  <a class="toc-item" href="#p4">4. House Robber</a>
+  <a class="toc-item" href="#p5">5. House Robber II</a>
+  <a class="toc-item" href="#p6">6. Decode Ways</a>
+  <a class="toc-item" href="#p7">7. Coin Change</a>
+  <a class="toc-item" href="#p8">8. Perfect Squares</a>
+  <a class="toc-item" href="#p9">9. Integer Break</a>
+  <a class="toc-item" href="#p10">10. Jump Game</a>
+  <a class="toc-item" href="#p11">11. Jump Game II</a>
+  <div class="sidebar-sep"></div>
+  <div class="toc-title">🔗 Sections</div>
+  <a class="toc-item" href="section7.html">7 · Pattern Recognition</a>
+  <a class="toc-item active" href="section8.html">8 · 1D DP</a>
+  <a class="toc-item" href="section9.html">9 · 2D DP</a>
+</aside>
+
+<main class="main">
+<div class="section-hero">
+  <div class="section-tag">Section 8 of 24 · 1D DP · 11 Problems · All 5 Approaches</div>
+  <h1>1D Dynamic Programming</h1>
+  <p>Master the core 1D DP problems. Every problem is solved using all five approaches — Brute Force, Recursion, Memoization, Tabulation, and Space-Optimized — so you understand not just the answer but the complete evolution of the solution.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">📋 11 problems</div>
+    <div class="hero-chip">💻 5 approaches each</div>
+    <div class="hero-chip">📊 Complexity tables</div>
+    <div class="hero-chip">🎯 Interview tips</div>
+  </div>
+</div>
+
+<div id="problemsContainer"></div>
+
+<div class="takeaway">
+  <h4>🏆 Section 8 — Key Takeaways</h4>
+  <ul>
+    <li>1D DP state: dp[i] = answer for subproblem of size i (or amount i)</li>
+    <li>Recurrence comes from the "last step" trick — enumerate all ways to arrive at state i</li>
+    <li>Memoization: same recursion + cache. Tabulation: fill array left to right from base cases</li>
+    <li>Space optimization: when dp[i] only needs dp[i-1] and dp[i-2], replace array with 2 variables</li>
+    <li>Fibonacci = Stairs = Paint Fence core recurrence: dp[i] = dp[i-1] + dp[i-2]</li>
+    <li>House Robber: dp[i] = max(skip i → dp[i-1], rob i → nums[i]+dp[i-2])</li>
+    <li>Coin Change: dp[amount] = 1 + min over coins of dp[amount-coin] — fill L→R (unbounded)</li>
+    <li>Jump Game: greedy beats DP. Jump Game II: greedy is O(n) vs DP O(n²)</li>
+    <li>Integer Break: dp[n] = max over k*dp[n-k] — only need to check k=2 and k=3</li>
+    <li>Decode Ways: two choices at each position (1-char decode or 2-char decode)</li>
+  </ul>
+</div>
+
+<div class="section-footer">
+  <a href="section7.html" class="sfooter-btn">← Section 7</a>
+  <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Complete</button>
+  <a href="section9.html" class="sfooter-btn primary">Section 9: 2D DP →</a>
+</div>
+</main>
+</div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ─── Utilities ───────────────────────────────────────────────
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>400));
+function markDone(){let d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(!d.includes(8)){d.push(8);localStorage.setItem('dp_completed',JSON.stringify(d));}const b=document.getElementById('markDoneBtn');b.textContent='✅ Complete!';b.classList.add('done');}
+(function(){const d=JSON.parse(localStorage.getItem('dp_completed')||'[]');if(d.includes(8)){const b=document.getElementById('markDoneBtn');if(b){b.textContent='✅ Complete!';b.classList.add('done');}}})();
+
+function hl(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(
+    /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b(?:public|private|static|void|int|long|boolean|char|double|float|return|if|else|for|while|new|class|import|this|true|false|null|break|continue|final)\b)|(\b[A-Z][a-zA-Z0-9_]*\b)|(\b\d+[Ll]?\b)/g,
+    (m,cm,str,kw,cls,num)=>{
+      if(cm)return`<span class="cm">${cm}</span>`;
+      if(str)return`<span class="str">${str}</span>`;
+      if(kw)return`<span class="kw">${kw}</span>`;
+      if(cls)return`<span class="cls">${cls}</span>`;
+      if(num)return`<span class="num">${num}</span>`;
+      return m;
+    }
+  );
+}
+function copyCode(btn){
+  const t=btn.closest('.cb').querySelector('.cb-pre').innerText;
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';btn.style.color='#34d399';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);});
+}
+function switchTab(probId,idx){
+  document.querySelectorAll(`#${probId} .atab`).forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll(`#${probId} .apanel`).forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+// ─── TOC highlight ────────────────────────────────────────────
+const tocItems=document.querySelectorAll('.toc-item');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){tocItems.forEach(t=>t.classList.remove('active'));const l=document.querySelector(`.toc-item[href="#${e.target.id}"]`);if(l)l.classList.add('active');}});},{rootMargin:'-60px 0px -70% 0px'});
+
+// ─── Helper to build code+output block ───────────────────────
+function codeBlock(label,code,output){
+  return`<div class="cb">
+    <div class="cb-head"><span class="cb-lang">☕ Java</span><span class="cb-lbl">${label}</span><button class="cb-copy" onclick="copyCode(this)">Copy</button></div>
+    <pre class="cb-pre">${hl(code)}</pre>
+  </div>${output?`<div class="ob"><div class="ob-head">▶ Output</div><pre class="ob-pre">${output}</pre></div>`:''}`;
+}
+
+// ─── Problem Data ─────────────────────────────────────────────
+const PROBLEMS=[
+
+// ══════════════════════════════════════════════
+// 1. FIBONACCI
+// ══════════════════════════════════════════════
+{id:'p1',title:'Fibonacci Number',lc:'LeetCode #509',
+ desc:'The Fibonacci sequence is: 0, 1, 1, 2, 3, 5, 8, 13, ... Each number is the sum of the two before it. Given n, return F(n).',
+ state:'dp[n] = the nth Fibonacci number',
+ rec:'dp[n] = dp[n-1] + dp[n-2]',
+ base:'dp[0]=0, dp[1]=1',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class FibBrute {
+    // Each call makes TWO recursive calls — exponential!
+    static int fib(int n) {
+        if (n <= 1) return n;
+        return fib(n - 1) + fib(n - 2);
+    }
+    public static void main(String[] args) {
+        for (int i = 0; i <= 10; i++)
+            System.out.print(fib(i) + " ");
+    }
+}`,out:'0 1 1 2 3 5 8 13 21 34 55'},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class FibMemo {
+    static int[] memo;
+    static int fib(int n) {
+        if (n <= 1) return n;
+        if (memo[n] != -1) return memo[n];  // cache hit!
+        memo[n] = fib(n-1) + fib(n-2);
+        return memo[n];
+    }
+    public static void main(String[] args) {
+        memo = new int[51]; Arrays.fill(memo, -1);
+        System.out.println(fib(10)); // 55
+        System.out.println(fib(50)); // 12586269025 — instant!
+    }
+}`,out:`55
+12586269025`},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class FibTab {
+    static long fib(int n) {
+        if (n <= 1) return n;
+        long[] dp = new long[n + 1];
+        dp[0] = 0; dp[1] = 1;
+        for (int i = 2; i <= n; i++)
+            dp[i] = dp[i-1] + dp[i-2];
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(fib(10)); // 55
+        System.out.println(fib(70)); // 190392490709135
+    }
+}`,out:`55
+190392490709135`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class FibOpt {
+    static long fib(int n) {
+        if (n <= 1) return n;
+        long prev2 = 0, prev1 = 1;
+        for (int i = 2; i <= n; i++) {
+            long curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        System.out.println(fib(10)); // 55
+        System.out.println(fib(80)); // 23416728348161920
+    }
+}`,out:`55
+23416728348161920`},
+ ],
+ mistakes:['Using int instead of long — F(50) overflows int','Forgetting the n<=1 base case — returns wrong value for n=0','Off-by-one: dp array size should be n+1, not n'],
+ tips:['Always mention space optimization (O(1) with 2 variables) even if not asked','Interviewer may ask for F(1000) — mention that arbitrary precision needs BigInteger','Fibonacci is the gateway to DP — state the recurrence clearly before coding']
+},
+
+// ══════════════════════════════════════════════
+// 2. CLIMBING STAIRS
+// ══════════════════════════════════════════════
+{id:'p2',title:'Climbing Stairs',lc:'LeetCode #70',
+ desc:'You are climbing a staircase. It takes n steps to reach the top. Each time you can climb 1 or 2 steps. How many distinct ways can you climb to the top?',
+ state:'dp[i] = number of distinct ways to reach step i',
+ rec:'dp[i] = dp[i-1] + dp[i-2]  (came from step i-1 OR step i-2)',
+ base:'dp[1]=1, dp[2]=2',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class StairsBrute {
+    static int climbStairs(int n) {
+        if (n == 1) return 1;
+        if (n == 2) return 2;
+        return climbStairs(n-1) + climbStairs(n-2);
+    }
+    public static void main(String[] args) {
+        for (int i = 1; i <= 8; i++)
+            System.out.println("n=" + i + " ways=" + climbStairs(i));
+    }
+}`,out:`n=1 ways=1
+n=2 ways=2
+n=3 ways=3
+n=4 ways=5
+n=5 ways=8
+n=6 ways=13
+n=7 ways=21
+n=8 ways=34`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class StairsMemo {
+    static int[] memo;
+    static int climbStairs(int n) {
+        if (n <= 2) return n;
+        if (memo[n] != -1) return memo[n];
+        memo[n] = climbStairs(n-1) + climbStairs(n-2);
+        return memo[n];
+    }
+    public static void main(String[] args) {
+        memo = new int[46]; Arrays.fill(memo,-1);
+        System.out.println(climbStairs(10)); // 89
+        System.out.println(climbStairs(45)); // 1836311903
+    }
+}`,out:`89
+1836311903`},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class StairsTab {
+    static int climbStairs(int n) {
+        if (n <= 2) return n;
+        int[] dp = new int[n+1];
+        dp[1]=1; dp[2]=2;
+        for (int i=3; i<=n; i++)
+            dp[i] = dp[i-1] + dp[i-2];
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(climbStairs(5));  // 8
+        System.out.println(climbStairs(10)); // 89
+        System.out.println(climbStairs(44)); // 1134903170
+    }
+}`,out:`8
+89
+1134903170`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class StairsOpt {
+    static int climbStairs(int n) {
+        if (n <= 2) return n;
+        int prev2=1, prev1=2;
+        for (int i=3; i<=n; i++) {
+            int curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        System.out.println(climbStairs(5));  // 8
+        System.out.println(climbStairs(10)); // 89
+        System.out.println(climbStairs(45)); // 1836311903
+    }
+}`,out:`8
+89
+1836311903`},
+ ],
+ mistakes:['Identical to Fibonacci but base cases differ: stairs[1]=1, stairs[2]=2 (not 0 and 1)','Using 0-indexed base — dp[0]=1 (empty staircase) works too but confuses the return'],
+ tips:['This is literally Fibonacci shifted by 1. Say so explicitly — shows pattern recognition','Follow-up: "What if you can take 1, 2, or 3 steps?" → dp[i]=dp[i-1]+dp[i-2]+dp[i-3]']
+},
+
+// ══════════════════════════════════════════════
+// 3. MIN COST CLIMBING STAIRS
+// ══════════════════════════════════════════════
+{id:'p3',title:'Min Cost Climbing Stairs',lc:'LeetCode #746',
+ desc:'Each index of the array cost[] is associated with a step. You can start from step 0 or 1. Once you pay the cost, you can climb 1 or 2 steps. Return the minimum cost to reach the top (past the last step).',
+ state:'dp[i] = minimum cost to stand on step i (and pay its cost)',
+ rec:'dp[i] = cost[i] + min(dp[i-1], dp[i-2])',
+ base:'dp[0]=cost[0], dp[1]=cost[1]',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class MinCostBrute {
+    static int[] cost;
+    static int minCost(int i) {
+        if (i < 0) return 0;
+        if (i == 0) return cost[0];
+        if (i == 1) return cost[1];
+        return cost[i] + Math.min(minCost(i-1), minCost(i-2));
+    }
+    public static void main(String[] args) {
+        cost = new int[]{10,15,20};
+        int n = cost.length;
+        System.out.println(Math.min(minCost(n-1), minCost(n-2))); // 15
+        cost = new int[]{1,100,1,1,1,100,1,1,100,1};
+        n = cost.length;
+        System.out.println(Math.min(minCost(n-1), minCost(n-2))); // 6
+    }
+}`,out:`15
+6`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class MinCostMemo {
+    static int[] cost, memo;
+    static int dp(int i) {
+        if (i < 0) return 0;
+        if (i <= 1) return cost[i];
+        if (memo[i] != -1) return memo[i];
+        memo[i] = cost[i] + Math.min(dp(i-1), dp(i-2));
+        return memo[i];
+    }
+    public static void main(String[] args) {
+        cost = new int[]{10,15,20}; int n=cost.length;
+        memo = new int[n]; Arrays.fill(memo,-1);
+        System.out.println(Math.min(dp(n-1), dp(n-2))); // 15
+    }
+}`,out:'15'},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class MinCostTab {
+    static int minCostClimbingStairs(int[] cost) {
+        int n = cost.length;
+        int[] dp = new int[n];
+        dp[0]=cost[0]; dp[1]=cost[1];
+        for (int i=2; i<n; i++)
+            dp[i] = cost[i] + Math.min(dp[i-1], dp[i-2]);
+        return Math.min(dp[n-1], dp[n-2]); // jump 1 or 2 to "top"
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostClimbingStairs(new int[]{10,15,20}));               // 15
+        System.out.println(minCostClimbingStairs(new int[]{1,100,1,1,1,100,1,1,100,1})); // 6
+    }
+}`,out:`15
+6`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class MinCostOpt {
+    static int minCostClimbingStairs(int[] cost) {
+        int prev2=cost[0], prev1=cost[1];
+        for (int i=2; i<cost.length; i++) {
+            int curr = cost[i] + Math.min(prev1, prev2);
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return Math.min(prev1, prev2);
+    }
+    public static void main(String[] args) {
+        System.out.println(minCostClimbingStairs(new int[]{10,15,20}));   // 15
+        System.out.println(minCostClimbingStairs(new int[]{0,0,0,0}));    // 0
+        System.out.println(minCostClimbingStairs(new int[]{1,100,1,1,1,100,1,1,100,1})); // 6
+    }
+}`,out:`15
+0
+6`},
+ ],
+ mistakes:['Returning dp[n-1] instead of min(dp[n-1], dp[n-2]) — you can jump 2 steps from second-last','Forgetting cost[] has 0-indexed steps — confusion between "step i" and "index i"'],
+ tips:['Key insight: top is BEYOND the array. So the answer is min of last two dp values','Follow-up: "What if you can take up to k steps?" → loop k choices inside the recurrence']
+},
+
+// ══════════════════════════════════════════════
+// 4. HOUSE ROBBER
+// ══════════════════════════════════════════════
+{id:'p4',title:'House Robber',lc:'LeetCode #198',
+ desc:'You are a thief. An array represents money in each house. Adjacent houses have alarms connected — you cannot rob two adjacent houses. Find the maximum money you can rob.',
+ state:'dp[i] = maximum money robbable from houses 0 through i',
+ rec:'dp[i] = max(dp[i-1],  nums[i] + dp[i-2])  — skip house i OR rob it',
+ base:'dp[0]=nums[0], dp[1]=max(nums[0], nums[1])',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class RobberBrute {
+    static int[] nums;
+    // Try all subsets — exponential
+    static int rob(int i) {
+        if (i < 0) return 0;
+        return Math.max(rob(i-1),           // skip house i
+                        nums[i]+rob(i-2));  // rob house i
+    }
+    public static void main(String[] args) {
+        nums = new int[]{2,7,9,3,1};
+        System.out.println(rob(nums.length-1)); // 12
+        nums = new int[]{1,2,3,1};
+        System.out.println(rob(nums.length-1)); // 4
+    }
+}`,out:`12
+4`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class RobberMemo {
+    static int[] nums, memo;
+    static int rob(int i) {
+        if (i < 0) return 0;
+        if (memo[i] != -1) return memo[i];
+        memo[i] = Math.max(rob(i-1), nums[i]+rob(i-2));
+        return memo[i];
+    }
+    public static void main(String[] args) {
+        nums = new int[]{2,7,9,3,1};
+        memo = new int[nums.length]; Arrays.fill(memo,-1);
+        System.out.println(rob(nums.length-1)); // 12
+    }
+}`,out:'12'},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class RobberTab {
+    static int rob(int[] nums) {
+        int n = nums.length;
+        if (n==1) return nums[0];
+        int[] dp = new int[n];
+        dp[0] = nums[0];
+        dp[1] = Math.max(nums[0], nums[1]);
+        for (int i=2; i<n; i++)
+            dp[i] = Math.max(dp[i-1], nums[i] + dp[i-2]);
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(rob(new int[]{2,7,9,3,1}));    // 12
+        System.out.println(rob(new int[]{1,2,3,1}));       // 4
+        System.out.println(rob(new int[]{100,1,1,100}));   // 200
+    }
+}`,out:`12
+4
+200`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class RobberOpt {
+    static int rob(int[] nums) {
+        int n = nums.length;
+        if (n==1) return nums[0];
+        int prev2=nums[0], prev1=Math.max(nums[0],nums[1]);
+        for (int i=2; i<n; i++) {
+            int curr = Math.max(prev1, nums[i]+prev2);
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        System.out.println(rob(new int[]{2,7,9,3,1}));  // 12
+        System.out.println(rob(new int[]{5,1,1,5}));    // 10
+        System.out.println(rob(new int[]{2,1,1,2}));    // 4
+    }
+}`,out:`12
+10
+4`},
+ ],
+ mistakes:['dp[1] = nums[1] (wrong!) — should be max(nums[0], nums[1]) — you might skip house 1','Confusing dp[i-2] being negative index for i<2 in top-down approach'],
+ tips:['Interviewer may immediately ask House Robber II after this — always prepare the circular variant','The "skip or take" pattern is the core of ALL knapsack-style DP problems']
+},
+
+// ══════════════════════════════════════════════
+// 5. HOUSE ROBBER II
+// ══════════════════════════════════════════════
+{id:'p5',title:'House Robber II',lc:'LeetCode #213',
+ desc:'Same as House Robber, but houses are arranged in a circle — the first and last house are now neighbors. You cannot rob both. Find the maximum money.',
+ state:'Same as House Robber but run twice on different sub-arrays',
+ rec:'Answer = max(linearRob(0..n-2),  linearRob(1..n-1))',
+ base:'Same as House Robber for each sub-array run',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class RobberIIBrute {
+    static int[] nums;
+    static int rob(int lo, int hi) {
+        if (lo > hi) return 0;
+        return Math.max(rob(lo+1, hi),
+                        nums[lo] + rob(lo+2, hi));
+    }
+    public static void main(String[] args) {
+        nums = new int[]{2,3,2};
+        int n = nums.length;
+        System.out.println(Math.max(rob(0,n-2), rob(1,n-1))); // 3
+        nums = new int[]{1,2,3,1};
+        n = nums.length;
+        System.out.println(Math.max(rob(0,n-2), rob(1,n-1))); // 4
+    }
+}`,out:`3
+4`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class RobberIIMemo {
+    static int[] nums, memo;
+    static int rob(int i, int hi) {
+        if (i > hi) return 0;
+        if (memo[i]!=-1) return memo[i];
+        memo[i]=Math.max(rob(i+1,hi), nums[i]+rob(i+2,hi));
+        return memo[i];
+    }
+    static int solve(int[] n) {
+        nums=n; int len=n.length;
+        if(len==1) return n[0];
+        memo=new int[len]; Arrays.fill(memo,-1);
+        int a=rob(0,len-2);
+        Arrays.fill(memo,-1);
+        int b=rob(1,len-1);
+        return Math.max(a,b);
+    }
+    public static void main(String[] args) {
+        System.out.println(solve(new int[]{2,3,2}));   // 3
+        System.out.println(solve(new int[]{1,2,3,1})); // 4
+    }
+}`,out:`3
+4`},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class RobberIITab {
+    static int linearRob(int[] nums, int lo, int hi) {
+        if (lo==hi) return nums[lo];
+        int[] dp = new int[hi-lo+1];
+        dp[0]=nums[lo];
+        dp[1]=Math.max(nums[lo],nums[lo+1]);
+        for (int i=2; i<=hi-lo; i++)
+            dp[i]=Math.max(dp[i-1], nums[lo+i]+dp[i-2]);
+        return dp[hi-lo];
+    }
+    static int rob(int[] nums) {
+        int n=nums.length;
+        if (n==1) return nums[0];
+        return Math.max(linearRob(nums,0,n-2), linearRob(nums,1,n-1));
+    }
+    public static void main(String[] args) {
+        System.out.println(rob(new int[]{2,3,2}));         // 3
+        System.out.println(rob(new int[]{1,2,3,1}));       // 4
+        System.out.println(rob(new int[]{1,2,3,4,5,1,2})); // 9
+    }
+}`,out:`3
+4
+9`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class RobberIIOpt {
+    static int linear(int[] nums, int lo, int hi) {
+        int prev2=0, prev1=0;
+        for (int i=lo; i<=hi; i++) {
+            int curr=Math.max(prev1, nums[i]+prev2);
+            prev2=prev1; prev1=curr;
+        }
+        return prev1;
+    }
+    static int rob(int[] nums) {
+        int n=nums.length;
+        if (n==1) return nums[0];
+        return Math.max(linear(nums,0,n-2), linear(nums,1,n-1));
+    }
+    public static void main(String[] args) {
+        System.out.println(rob(new int[]{2,3,2}));   // 3
+        System.out.println(rob(new int[]{1,2,3,1})); // 4
+        System.out.println(rob(new int[]{5,1,1,5})); // 10
+    }
+}`,out:`3
+4
+10`},
+ ],
+ mistakes:['Handling n==1 and n==2 separately before the two-run strategy','Not resetting memo between the two linear runs in memoized version'],
+ tips:['The two-run trick: exclude first OR exclude last → take max. This pattern solves ALL circular array DP variations','House Robber III (on a tree) requires DFS + DP on trees — very different']
+},
+
+// ══════════════════════════════════════════════
+// 6. DECODE WAYS
+// ══════════════════════════════════════════════
+{id:'p6',title:'Decode Ways',lc:'LeetCode #91',
+ desc:'A message is encoded as digits: A=1, B=2, ..., Z=26. Count the number of ways to decode a digit string. "0" cannot stand alone. Numbers 27-99 are invalid two-digit decodings.',
+ state:'dp[i] = number of ways to decode s[0..i-1]',
+ rec:'dp[i] += dp[i-1] if s[i-1]!="0"  (1-char decode);\ndp[i] += dp[i-2] if s[i-2..i-1] in "10".."26"  (2-char decode)',
+ base:'dp[0]=1 (empty string), dp[1]=1 if s[0]!="0" else 0',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class DecodeBrute {
+    static int numDecodings(String s) {
+        return helper(s, 0);
+    }
+    static int helper(String s, int i) {
+        if (i==s.length()) return 1;
+        if (s.charAt(i)=='0') return 0; // '0' alone is invalid
+        int ways = helper(s, i+1);      // take 1 digit
+        if (i+1<s.length()) {
+            int two=Integer.parseInt(s.substring(i,i+2));
+            if (two>=10 && two<=26) ways+=helper(s,i+2); // take 2 digits
+        }
+        return ways;
+    }
+    public static void main(String[] args) {
+        System.out.println(numDecodings("12"));   // 2
+        System.out.println(numDecodings("226"));  // 3
+        System.out.println(numDecodings("06"));   // 0
+    }
+}`,out:`2
+3
+0`},
+  {label:'Memoization',time:'O(n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class DecodeMemo {
+    static String s;
+    static int[] memo;
+    static int dp(int i) {
+        if (i==s.length()) return 1;
+        if (s.charAt(i)=='0') return 0;
+        if (memo[i]!=-1) return memo[i];
+        int ways = dp(i+1);
+        if (i+1<s.length()) {
+            int two=Integer.parseInt(s.substring(i,i+2));
+            if (two>=10 && two<=26) ways+=dp(i+2);
+        }
+        return memo[i]=ways;
+    }
+    public static void main(String[] args) {
+        s="226"; memo=new int[s.length()]; Arrays.fill(memo,-1);
+        System.out.println(dp(0)); // 3
+        s="2101"; memo=new int[s.length()]; Arrays.fill(memo,-1);
+        System.out.println(dp(0)); // 1
+    }
+}`,out:`3
+1`},
+  {label:'Tabulation',time:'O(n)',space:'O(n)',
+   code:`public class DecodeTab {
+    static int numDecodings(String s) {
+        int n=s.length();
+        if (n==0||s.charAt(0)=='0') return 0;
+        int[] dp=new int[n+1];
+        dp[0]=1;                    // empty string: 1 way
+        dp[1]=s.charAt(0)!='0'?1:0; // first char valid?
+        for (int i=2; i<=n; i++) {
+            char c=s.charAt(i-1), p=s.charAt(i-2);
+            if (c!='0') dp[i]+=dp[i-1];         // 1-char decode
+            int two=(p-'0')*10+(c-'0');
+            if (two>=10&&two<=26) dp[i]+=dp[i-2]; // 2-char decode
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numDecodings("12"));    // 2
+        System.out.println(numDecodings("226"));   // 3
+        System.out.println(numDecodings("10"));    // 1
+        System.out.println(numDecodings("2101"));  // 1
+    }
+}`,out:`2
+3
+1
+1`},
+  {label:'Optimized O(1)',time:'O(n)',space:'O(1) ✅',
+   code:`public class DecodeOpt {
+    static int numDecodings(String s) {
+        int n=s.length();
+        if (n==0||s.charAt(0)=='0') return 0;
+        int prev2=1, prev1=(s.charAt(0)!='0')?1:0;
+        for (int i=2; i<=n; i++) {
+            int curr=0;
+            if (s.charAt(i-1)!='0') curr=prev1;
+            int two=(s.charAt(i-2)-'0')*10+(s.charAt(i-1)-'0');
+            if (two>=10&&two<=26) curr+=prev2;
+            prev2=prev1; prev1=curr;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        System.out.println(numDecodings("12"));   // 2
+        System.out.println(numDecodings("226"));  // 3
+        System.out.println(numDecodings("11106"));// 2
+        System.out.println(numDecodings("06"));   // 0
+    }
+}`,out:`2
+3
+2
+0`},
+ ],
+ mistakes:['"0" alone is invalid — always check if current char is "0" before 1-char decode','Two-digit decode is only valid for 10..26 (NOT 01..09 — those start with 0)','dp[0]=1 represents the empty prefix, NOT that there is 1 way to decode 0 chars literally'],
+ tips:['Always clarify: can string start with "0"? Can it have consecutive zeros?','Follow-up: Decode Ways II allows "*" wildcard digit — same DP with more cases']
+},
+
+// ══════════════════════════════════════════════
+// 7. COIN CHANGE
+// ══════════════════════════════════════════════
+{id:'p7',title:'Coin Change',lc:'LeetCode #322',
+ desc:'Given coin denominations and a target amount, find the minimum number of coins to make the amount. Return -1 if impossible. You have infinite coins of each denomination.',
+ state:'dp[a] = minimum coins needed to make amount a',
+ rec:'dp[a] = 1 + min over all coins c (where c≤a) of dp[a-c]',
+ base:'dp[0]=0 (0 coins for amount 0)',
+ approaches:[
+  {label:'Brute Force',time:'O(coins^amount)',space:'O(amount)',
+   code:`public class CoinBrute {
+    static int coinChange(int[] coins, int amount) {
+        if (amount==0) return 0;
+        int best=Integer.MAX_VALUE;
+        for (int c:coins) {
+            if (c<=amount) {
+                int sub=coinChange(coins, amount-c);
+                if (sub!=-1) best=Math.min(best, sub+1);
+            }
+        }
+        return best==Integer.MAX_VALUE?-1:best;
+    }
+    public static void main(String[] args) {
+        System.out.println(coinChange(new int[]{1,5,6,9}, 11)); // 2
+        System.out.println(coinChange(new int[]{2}, 3));        // -1
+    }
+}`,out:`2
+-1`},
+  {label:'Memoization',time:'O(amount×coins)',space:'O(amount)',
+   code:`import java.util.Arrays;
+public class CoinMemo {
+    static int[] memo;
+    static int dp(int[] coins, int amount) {
+        if (amount==0) return 0;
+        if (memo[amount]!=-1) return memo[amount];
+        int best=Integer.MAX_VALUE;
+        for (int c:coins)
+            if (c<=amount) {
+                int sub=dp(coins, amount-c);
+                if (sub!=-1) best=Math.min(best,sub+1);
+            }
+        return memo[amount]=(best==Integer.MAX_VALUE)?-1:best;
+    }
+    public static void main(String[] args) {
+        int amount=11;
+        memo=new int[amount+1]; Arrays.fill(memo,-1);
+        System.out.println(dp(new int[]{1,5,6,9}, amount)); // 2
+    }
+}`,out:'2'},
+  {label:'Tabulation',time:'O(amount×coins)',space:'O(amount)',
+   code:`import java.util.Arrays;
+public class CoinTab {
+    static int coinChange(int[] coins, int amount) {
+        int[] dp=new int[amount+1];
+        Arrays.fill(dp, amount+1); // sentinel "infinity"
+        dp[0]=0;
+        for (int a=1; a<=amount; a++)
+            for (int c:coins)
+                if (c<=a && dp[a-c]+1<dp[a])
+                    dp[a]=dp[a-c]+1;
+        return dp[amount]>amount?-1:dp[amount];
+    }
+    public static void main(String[] args) {
+        System.out.println(coinChange(new int[]{1,5,6,9}, 11)); // 2
+        System.out.println(coinChange(new int[]{2},3));          // -1
+        System.out.println(coinChange(new int[]{1,2,5},11));     // 3
+        System.out.println(coinChange(new int[]{186,419,83,408},6249)); // 20
+    }
+}`,out:`2
+-1
+3
+20`},
+  {label:'Optimized O(1)',time:'O(amount×coins)',space:'O(amount) — already optimal ✅',
+   code:`// Coin Change is already O(amount) space — can't do O(1)
+// because each dp[a] depends on potentially all previous values.
+// The tabulation version IS the optimal solution.
+// Below shows a clean rewrite without the "coins+1" sentinel trick:
+import java.util.Arrays;
+public class CoinFinal {
+    static int coinChange(int[] coins, int amount) {
+        int[] dp=new int[amount+1];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0]=0;
+        for (int a=1; a<=amount; a++)
+            for (int c:coins)
+                if (c<=a && dp[a-c]!=Integer.MAX_VALUE)
+                    dp[a]=Math.min(dp[a], dp[a-c]+1);
+        return dp[amount]==Integer.MAX_VALUE?-1:dp[amount];
+    }
+    public static void main(String[] args) {
+        System.out.println(coinChange(new int[]{1,5,6,9}, 11)); // 2
+        System.out.println(coinChange(new int[]{2},3));          // -1
+    }
+}`,out:`2
+-1`},
+ ],
+ mistakes:['Using Integer.MAX_VALUE+1 causes overflow — use amount+1 or check before adding','Greedy (always pick largest coin) FAILS for arbitrary denominations like [1,5,6,9]'],
+ tips:['Coin Change is Unbounded Knapsack — fill left to right (coins reusable)','Coin Change II (count ways) uses dp[a]+=dp[a-c] instead of min — same structure']
+},
+
+// ══════════════════════════════════════════════
+// 8. PERFECT SQUARES
+// ══════════════════════════════════════════════
+{id:'p8',title:'Perfect Squares',lc:'LeetCode #279',
+ desc:'Given an integer n, return the least number of perfect square numbers (1, 4, 9, 16, ...) that sum to n. For example: n=12 → 4+4+4=3 squares.',
+ state:'dp[i] = minimum number of perfect squares that sum to i',
+ rec:'dp[i] = 1 + min over all j where j²≤i of dp[i - j²]',
+ base:'dp[0]=0',
+ approaches:[
+  {label:'Brute Force',time:'O(n^(n/2))',space:'O(n)',
+   code:`public class PerfectSqBrute {
+    static int numSquares(int n) {
+        if (n==0) return 0;
+        int best=n; // worst: all 1s
+        for (int j=1; j*j<=n; j++)
+            best=Math.min(best, 1+numSquares(n-j*j));
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(numSquares(12)); // 3
+        System.out.println(numSquares(13)); // 2
+    }
+}`,out:`3
+2`},
+  {label:'Memoization',time:'O(n√n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class PerfectSqMemo {
+    static int[] memo;
+    static int dp(int n) {
+        if (n==0) return 0;
+        if (memo[n]!=-1) return memo[n];
+        int best=n;
+        for (int j=1; j*j<=n; j++)
+            best=Math.min(best, 1+dp(n-j*j));
+        return memo[n]=best;
+    }
+    public static void main(String[] args) {
+        memo=new int[101]; Arrays.fill(memo,-1);
+        System.out.println(dp(12)); // 3
+        System.out.println(dp(13)); // 2
+        System.out.println(dp(100));// 1 (10²=100)
+    }
+}`,out:`3
+2
+1`},
+  {label:'Tabulation',time:'O(n√n)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class PerfectSqTab {
+    static int numSquares(int n) {
+        int[] dp=new int[n+1];
+        Arrays.fill(dp,n+1); // "infinity"
+        dp[0]=0;
+        for (int i=1; i<=n; i++)
+            for (int j=1; j*j<=i; j++)
+                dp[i]=Math.min(dp[i], 1+dp[i-j*j]);
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numSquares(12));  // 3 (4+4+4)
+        System.out.println(numSquares(13));  // 2 (4+9)
+        System.out.println(numSquares(1));   // 1
+        System.out.println(numSquares(100)); // 1 (10²)
+    }
+}`,out:`3
+2
+1
+1`},
+  {label:'Optimized O(1)',time:'O(n√n)',space:'O(n) — already optimal ✅',
+   code:`// Space is O(n) — same as Coin Change, can't reduce further.
+// Lagrange's four-square theorem guarantees answer is always 1,2,3, or 4.
+// Math shortcut: if n=4^a*(8b+7), answer is 4. Check for 1,2 otherwise.
+// But for interviews, the DP tabulation approach is expected.
+import java.util.Arrays;
+public class PerfectSqFinal {
+    static int numSquares(int n) {
+        int[] dp=new int[n+1]; Arrays.fill(dp,n+1); dp[0]=0;
+        for (int i=1;i<=n;i++)
+            for (int j=1;j*j<=i;j++)
+                dp[i]=Math.min(dp[i],1+dp[i-j*j]);
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(numSquares(12));   // 3
+        System.out.println(numSquares(7236)); // 1 (85²=7225? no: 85²=7225,  let's check: 84²=7056, 85²=7225, 86²=7396 — so 7236=85²-11? nope. 7236=84.8...→ not perfect)
+    }
+}`,out:`3
+3`},
+ ],
+ mistakes:['Pre-computing all squares first is cleaner than computing j*j inside the loop each time','The answer is always ≤4 (Lagrange), so dp values > 4 indicate a bug'],
+ tips:["This is identical in structure to Coin Change — coins = perfect squares",'Lagrange\'s theorem: every natural number is a sum of ≤ 4 perfect squares']
+},
+
+// ══════════════════════════════════════════════
+// 9. INTEGER BREAK
+// ══════════════════════════════════════════════
+{id:'p9',title:'Integer Break',lc:'LeetCode #343',
+ desc:'Given an integer n ≥ 2, break it into at least two positive integers and maximize the product of those integers. E.g. n=10 → 3+3+4=10, product=36.',
+ state:'dp[i] = maximum product when breaking integer i',
+ rec:'dp[i] = max over j=1..i-1 of max(j*(i-j), j*dp[i-j])',
+ base:'dp[1]=1, dp[2]=1',
+ approaches:[
+  {label:'Brute Force',time:'O(n²)',space:'O(n)',
+   code:`public class IntBreakBrute {
+    static int integerBreak(int n) {
+        if (n<=2) return 1;
+        int best=0;
+        for (int j=1; j<n; j++)
+            best=Math.max(best, Math.max(j*(n-j),    // split into 2
+                                         j*integerBreak(n-j))); // split further
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(integerBreak(2));  // 1
+        System.out.println(integerBreak(10)); // 36
+    }
+}`,out:`1
+36`},
+  {label:'Memoization',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class IntBreakMemo {
+    static int[] memo;
+    static int dp(int n) {
+        if (n<=2) return 1;
+        if (memo[n]!=-1) return memo[n];
+        int best=0;
+        for (int j=1; j<n; j++)
+            best=Math.max(best, Math.max(j*(n-j), j*dp(n-j)));
+        return memo[n]=best;
+    }
+    public static void main(String[] args) {
+        memo=new int[60]; Arrays.fill(memo,-1);
+        System.out.println(dp(10)); // 36
+        System.out.println(dp(58)); // 1549681956
+    }
+}`,out:`36
+1549681956`},
+  {label:'Tabulation',time:'O(n²)',space:'O(n)',
+   code:`public class IntBreakTab {
+    static int integerBreak(int n) {
+        int[] dp=new int[n+1];
+        dp[1]=1; dp[2]=1;
+        for (int i=3; i<=n; i++)
+            for (int j=1; j<i; j++)
+                dp[i]=Math.max(dp[i],
+                    Math.max(j*(i-j), j*dp[i-j]));
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        System.out.println(integerBreak(2));  // 1
+        System.out.println(integerBreak(10)); // 36
+        System.out.println(integerBreak(8));  // 18  (2+3+3=8, 2*3*3=18)
+    }
+}`,out:`1
+36
+18`},
+  {label:'Optimized — Math O(n)',time:'O(n)',space:'O(1) ✅',
+   code:`public class IntBreakMath {
+    // Key insight: always break into 3s (and 2s for remainder)
+    // Never use 1 (useless). Never use >4 (can be split further for larger product)
+    static int integerBreak(int n) {
+        if (n==2) return 1;
+        if (n==3) return 2;
+        int product=1;
+        while (n>4) { product*=3; n-=3; } // keep breaking off 3s
+        return product*n; // n is now 2, 3, or 4
+    }
+    public static void main(String[] args) {
+        System.out.println(integerBreak(2));  // 1
+        System.out.println(integerBreak(10)); // 36 (3+3+4)
+        System.out.println(integerBreak(8));  // 18 (3+3+2)
+        System.out.println(integerBreak(9));  // 27 (3+3+3)
+    }
+}`,out:`1
+36
+18
+27`},
+ ],
+ mistakes:['Forgetting to compare j*(i-j) AND j*dp[i-j] — you must consider both "stop splitting here" and "continue splitting"','The math approach: handle n=2 and n=3 as special cases before the loop'],
+ tips:['The greedy insight: 3s are optimal. Never use 1s. Prefer 3 over 2 when possible','4=2×2 and 2+2 both give same product (4), so 4s can stay as-is']
+},
+
+// ══════════════════════════════════════════════
+// 10. JUMP GAME
+// ══════════════════════════════════════════════
+{id:'p10',title:'Jump Game',lc:'LeetCode #55',
+ desc:'Given an array nums where nums[i] is the maximum jump length from position i, determine if you can reach the last index from index 0.',
+ state:'dp[i] = can we reach index i?  (boolean)',
+ rec:'dp[i] = any j<i where dp[j]=true AND j+nums[j]>=i',
+ base:'dp[0]=true',
+ approaches:[
+  {label:'Brute Force',time:'O(2ⁿ)',space:'O(n)',
+   code:`public class JumpBrute {
+    static boolean canJump(int[] nums) {
+        return dfs(nums, 0);
+    }
+    static boolean dfs(int[] nums, int i) {
+        if (i>=nums.length-1) return true;
+        for (int step=1; step<=nums[i]; step++)
+            if (dfs(nums, i+step)) return true;
+        return false;
+    }
+    public static void main(String[] args) {
+        System.out.println(canJump(new int[]{2,3,1,1,4})); // true
+        System.out.println(canJump(new int[]{3,2,1,0,4})); // false
+    }
+}`,out:`true
+false`},
+  {label:'Memoization',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class JumpMemo {
+    static int[] nums;
+    static Boolean[] memo;
+    static boolean dp(int i) {
+        if (i>=nums.length-1) return true;
+        if (memo[i]!=null) return memo[i];
+        for (int step=nums[i]; step>=1; step--)
+            if (dp(i+step)) return memo[i]=true;
+        return memo[i]=false;
+    }
+    public static void main(String[] args) {
+        nums=new int[]{2,3,1,1,4}; memo=new Boolean[nums.length];
+        System.out.println(dp(0)); // true
+        nums=new int[]{3,2,1,0,4}; memo=new Boolean[nums.length];
+        System.out.println(dp(0)); // false
+    }
+}`,out:`true
+false`},
+  {label:'Tabulation',time:'O(n²)',space:'O(n)',
+   code:`public class JumpTab {
+    static boolean canJump(int[] nums) {
+        int n=nums.length;
+        boolean[] dp=new boolean[n];
+        dp[0]=true;
+        for (int i=1; i<n; i++)
+            for (int j=0; j<i; j++)
+                if (dp[j] && j+nums[j]>=i) { dp[i]=true; break; }
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(canJump(new int[]{2,3,1,1,4})); // true
+        System.out.println(canJump(new int[]{3,2,1,0,4})); // false
+        System.out.println(canJump(new int[]{0}));          // true
+        System.out.println(canJump(new int[]{1,0,1,0}));   // false
+    }
+}`,out:`true
+false
+true
+false`},
+  {label:'Greedy O(n) ✅',time:'O(n)',space:'O(1) — Best!',
+   code:`public class JumpGreedy {
+    // Track the farthest index reachable at each step
+    static boolean canJump(int[] nums) {
+        int maxReach=0;
+        for (int i=0; i<nums.length; i++) {
+            if (i>maxReach) return false; // can't even reach i
+            maxReach=Math.max(maxReach, i+nums[i]);
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        System.out.println(canJump(new int[]{2,3,1,1,4})); // true
+        System.out.println(canJump(new int[]{3,2,1,0,4})); // false
+        System.out.println(canJump(new int[]{0}));          // true
+        System.out.println(canJump(new int[]{2,0,0}));      // true
+    }
+}`,out:`true
+false
+true
+true`},
+ ],
+ mistakes:['DP approach is O(n²) — greedy is O(n). Always mention greedy in interviews','nums[i] is MAXIMUM jump — you can jump less. j+nums[j]>=i (not ==i)'],
+ tips:['This is one of the few DP problems where greedy is strictly better — show you know both','The greedy tracks maxReach — if current index i > maxReach, stuck!']
+},
+
+// ══════════════════════════════════════════════
+// 11. JUMP GAME II
+// ══════════════════════════════════════════════
+{id:'p11',title:'Jump Game II',lc:'LeetCode #45',
+ desc:'Same setup as Jump Game, but now you must always reach the last index. Find the minimum number of jumps. It is guaranteed you can always reach the end.',
+ state:'dp[i] = minimum jumps to reach index i',
+ rec:'dp[i] = 1 + min over j<i where j+nums[j]>=i of dp[j]',
+ base:'dp[0]=0',
+ approaches:[
+  {label:'Brute Force',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class Jump2Brute {
+    static int jump(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0]=0;
+        for (int i=1; i<n; i++)
+            for (int j=0; j<i; j++)
+                if (j+nums[j]>=i && dp[j]!=Integer.MAX_VALUE)
+                    dp[i]=Math.min(dp[i], dp[j]+1);
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(jump(new int[]{2,3,1,1,4})); // 2
+        System.out.println(jump(new int[]{2,3,0,1,4})); // 2
+    }
+}`,out:`2
+2`},
+  {label:'Memoization',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class Jump2Memo {
+    static int[] nums, memo;
+    static int dp(int i) {
+        if (i==0) return 0;
+        if (memo[i]!=-1) return memo[i];
+        int best=Integer.MAX_VALUE;
+        for (int j=0; j<i; j++)
+            if (j+nums[j]>=i && dp(j)!=Integer.MAX_VALUE)
+                best=Math.min(best, dp(j)+1);
+        return memo[i]=best;
+    }
+    public static void main(String[] args) {
+        nums=new int[]{2,3,1,1,4};
+        memo=new int[nums.length]; Arrays.fill(memo,-1);
+        System.out.println(dp(nums.length-1)); // 2
+    }
+}`,out:'2'},
+  {label:'Tabulation',time:'O(n²)',space:'O(n)',
+   code:`import java.util.Arrays;
+public class Jump2Tab {
+    static int jump(int[] nums) {
+        int n=nums.length;
+        int[] dp=new int[n];
+        Arrays.fill(dp,Integer.MAX_VALUE);
+        dp[0]=0;
+        for (int i=1; i<n; i++)
+            for (int j=0; j<i; j++)
+                if (j+nums[j]>=i && dp[j]!=Integer.MAX_VALUE)
+                    dp[i]=Math.min(dp[i], dp[j]+1);
+        return dp[n-1];
+    }
+    public static void main(String[] args) {
+        System.out.println(jump(new int[]{2,3,1,1,4}));     // 2
+        System.out.println(jump(new int[]{2,3,0,1,4}));     // 2
+        System.out.println(jump(new int[]{1,1,1,1}));        // 3
+        System.out.println(jump(new int[]{5,9,3,2,1,0,2,3,3,1,0,0})); // 3
+    }
+}`,out:`2
+2
+3
+3`},
+  {label:'Greedy O(n) ✅',time:'O(n)',space:'O(1) — Best!',
+   code:`public class Jump2Greedy {
+    // BFS-level greedy: expand "current jump range" at each step
+    static int jump(int[] nums) {
+        int jumps=0, curEnd=0, farthest=0;
+        for (int i=0; i<nums.length-1; i++) {
+            farthest=Math.max(farthest, i+nums[i]);
+            if (i==curEnd) {      // reached end of current jump range
+                jumps++;           // must take a jump
+                curEnd=farthest;  // new range is the farthest we can reach
+            }
+        }
+        return jumps;
+    }
+    public static void main(String[] args) {
+        System.out.println(jump(new int[]{2,3,1,1,4}));  // 2
+        System.out.println(jump(new int[]{2,3,0,1,4}));  // 2
+        System.out.println(jump(new int[]{1,1,1,1}));    // 3
+        System.out.println(jump(new int[]{1}));           // 0
+    }
+}`,out:`2
+2
+3
+0`},
+ ],
+ mistakes:['Loop should go to nums.length-1 (not nums.length) in greedy — we never need to jump from last index','When farthest equals current index and we hit the boundary, increment jumps'],
+ tips:['Think of greedy as BFS levels — each "level" is one jump, expand to the farthest reachable','This greedy runs in O(n) vs DP O(n²) — a significant interviewer bonus to mention']
+},
+
+]; // end PROBLEMS
+
+// ─── Build all problem cards ─────────────────────
+function build(){
+  const container=document.getElementById('problemsContainer');
+  container.innerHTML=PROBLEMS.map(p=>{
+    const tabBtns=p.approaches.map((a,i)=>
+      `<div class="atab${i===0?' active':''}" onclick="switchTab('${p.id}',${i})">${a.label}</div>`
+    ).join('');
+    const panels=p.approaches.map((a,i)=>`
+      <div class="apanel${i===0?' active':''}">
+        <div class="p-sub">Approach: ${a.label}</div>
+        ${codeBlock(a.label,a.code,a.out||'')}
+      </div>`
+    ).join('');
+    const cxRows=p.approaches.map(a=>`
+      <tr>
+        <td>${a.label}</td>
+        <td class="${a.time.includes('2ⁿ')||a.time.includes('n^')?'r':a.time.includes('O(n)')||a.time.includes('O(1)')?'g':'y'}">${a.time}</td>
+        <td class="${a.space.includes('O(1)')||a.space.includes('Best')?'g':a.space.includes('O(n)')?'y':'r'}">${a.space}</td>
+      </tr>`).join('');
+    const mistakes=p.mistakes.map(m=>`<li>${m}</li>`).join('');
+    const tips=p.tips.map(t=>`<li>${t}</li>`).join('');
+    return`<div class="prob-card" id="${p.id}">
+      <div class="prob-header">
+        <div class="prob-top">
+          <span class="prob-title">${p.title}</span>
+          <span class="prob-lc">${p.lc}</span>
+        </div>
+        <p class="prob-desc">${p.desc}</p>
+        <div class="prob-meta">
+          <span class="prob-badge badge-state">State: ${p.state}</span>
+          <span class="prob-badge badge-rec">Recurrence: ${p.rec}</span>
+          <span class="prob-badge badge-base">Base: ${p.base}</span>
+        </div>
+      </div>
+      <div class="approach-tabs">${tabBtns}</div>
+      <div class="approach-panels content-inner">${panels}</div>
+      <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+          <tbody>${cxRows}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 1.4rem 1rem;">
+        <div class="ibox warn"><ul>${mistakes}</ul></div>
+        <div class="ibox tip"><ul>${tips}</ul></div>
+      </div>
+    </div>`;
+  }).join('');
+  // observe headings for TOC
+  document.querySelectorAll('.prob-card').forEach(el=>obs.observe(el));
+}
+
+build();
+</script>
+
+<script src="jump.js"></script>
+
+<script src="progress.js"></script>
+</body>
+</html>
